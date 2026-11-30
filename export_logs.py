@@ -42,19 +42,55 @@ if "exercise_id" not in conversation_columns:
     for conversation in data["conversations"]:
         conversation["exercise_id"] = None
 
-# Add code-run outcome and timing fields to the event exports.
+# Add code-run and transcription-analysis fields to event exports.
 for event in data["events"]:
     details = json.loads(event["details"] or "{}")
     is_code_run = event["event_type"] == "run_code"
+    is_hviske_analysis = event["event_type"] == "hviske_analysis"
+    analysis = details.get("analysis", {}) if is_hviske_analysis else {}
+    model_outputs = analysis.get("model_outputs", {})
+    aelaectra = model_outputs.get("aelaectra", {})
+    mow_disfluency = model_outputs.get("mow_disfluency", {})
     event.update({
         "run_number": details.get("run_number") if is_code_run else None,
-        "exercise_id": details.get("exercise_id") if is_code_run else None,
+        "exercise_id": (
+            details.get("exercise_id")
+            if is_code_run or is_hviske_analysis
+            else None
+        ),
         "started_at": (
             details.get("started_at", event["created_at"]) if is_code_run else None
         ),
         "completed": details.get("completed") if is_code_run else None,
         "completed_at": details.get("completed_at") if is_code_run else None,
         "duration_seconds": details.get("duration_seconds") if is_code_run else None,
+        "transcription": (
+            details.get("transcription") if is_hviske_analysis else None
+        ),
+        "aelaectra_classification": (
+            aelaectra.get("classification") if is_hviske_analysis else None
+        ),
+        "aelaectra_confidence": (
+            aelaectra.get("confidence") if is_hviske_analysis else None
+        ),
+        "aelaectra_scores": (
+            aelaectra.get("scores") if is_hviske_analysis else None
+        ),
+        "mow_filled_pauses": (
+            mow_disfluency.get("fillers") if is_hviske_analysis else None
+        ),
+        "mow_repetitions": (
+            mow_disfluency.get("repetitions") if is_hviske_analysis else None
+        ),
+        "mow_revisions": (
+            mow_disfluency.get("revisions") if is_hviske_analysis else None
+        ),
+        "mow_partial_words": (
+            mow_disfluency.get("partial_words") if is_hviske_analysis else None
+        ),
+        "weighted_support_score": (
+            analysis.get("weighted_support_score") if is_hviske_analysis else None
+        ),
     })
 
 # Count questions for each participant
@@ -99,7 +135,17 @@ for table_name, rows in data.items():
         with open(csv_path, "w", newline="", encoding="utf-8-sig") as file:
             writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()
-            writer.writerows(rows)
+            writer.writerows(
+                {
+                    key: (
+                        json.dumps(value, ensure_ascii=False)
+                        if isinstance(value, (dict, list))
+                        else value
+                    )
+                    for key, value in row.items()
+                }
+                for row in rows
+            )
 
     else:
         print(f"No data in {table_name}, CSV not created.")

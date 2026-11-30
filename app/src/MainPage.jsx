@@ -298,7 +298,9 @@ const runStartsRef = useRef(new Map())
           if (!sendQuestionRef.current) {
             throw new Error('The transcribed speech could not be sent.')
           }
-          await sendQuestionRef.current(transcript)
+          await sendQuestionRef.current(transcript, {
+            inputSource: 'hviske_transcription',
+          })
         }
       })
       recordingSaveQueueRef.current = saveRequest.catch(() => {})
@@ -694,9 +696,12 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
   async function sendQuestion(
     prompt,
-    exercise = selectedExercise,
-    codeToSend = code,
-    conversation = history,
+    {
+      exercise = selectedExercise,
+      codeToSend = code,
+      conversation = history,
+      inputSource = 'typed',
+    } = {},
   ) {
     const trimmedQuestion = prompt.trim()
     if (!trimmedQuestion) {
@@ -720,6 +725,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           userId: window.sessionStorage.getItem('pear-user-id'),
           exerciseId: selectedCategory || null,
           question: trimmedQuestion,
+          inputSource,
           code: codeToSend,
           previousCode,
           history: getRecentHistory(conversation),

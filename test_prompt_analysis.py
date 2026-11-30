@@ -1,0 +1,240 @@
+import csv
+import unittest
+import json
+import sqlite3
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from prompt import build_messages, combine_student_analysis
+import prompt_server
+
+ROOT = Path(__file__).resolve().parent
+
+
+class StudentAnalysisTests(unittest.TestCase):
+    def test_combines_confident_classification_and_normalized_disfluency(self):
+        conceptual = {
+            "classification": "partial",
+            "confidence": 0.8,
+            "scores": {"correct": 0.1, "partial": 0.8},
+        }
+        disfluency = {
+            "fluent": 20,
+            "fillers": 2,
+            "repetitions": 1,
+            "revisions": 1,
+            "partial_words": 1,
+        }
+        analysis = combine_student_analysis(
+            conceptual,
+            disfluency,
+        )
+
+        self.assertEqual(analysis["weights"], {
+            "aelaectra": 0.8,
+            "mow_disfluency": 0.2,
+        })
+        self.assertEqual(analysis["disfluency_counts"]["filled_pauses"], 2)
+        self.assertEqual(analysis["disfluency_rate"], 0.2)
+        self.assertEqual(analysis["weighted_support_score"], 0.44)
+        self.assertEqual(analysis["model_outputs"]["aelaectra"], conceptual)
+        self.assertEqual(analysis["model_outputs"]["mow_disfluency"], disfluency)
+
+    def test_prompt_includes_analysis_for_the_model(self):
+        messages = build_messages(
+            "Why does this loop stop?",
+            student_analysis={
+                "classification": "misconception",
+                "confidence": 0.9,
+                "disfluency_counts": {"filled_pauses": 2},
+                "weighted_support_score": 0.82,
+            },
+        )
+
+        self.assertIn("80%", messages[0]["content"])
+        self.assertIn("misconception", messages[-1]["content"])
+        self.assertIn("weighted_support_score", messages[-1]["content"])
+
+    def test_confidence_changes_the_conceptual_weight(self):
+        analysis = combine_student_analysis(
+            {"classification": "misconception", "confidence": 0.8},
+            {
+                "fluent": 20,
+                "fillers": 0,
+                "repetitions": 0,
+                "revisions": 0,
+                "partial_words": 0,
+            },
+        )
+
+        self.assertEqual(analysis["conceptual_support"], 0.9)
+        self.assertEqual(analysis["weighted_support_score"], 0.72)
+
+    def test_server_uses_both_models_for_the_current_response(self):
+        class FakeAelaectra:
+            def predict(self, exercise, response):
+                self.exercise = exercise
+                self.response = response
+                return {"classification": "correct", "confidence": 0.9}
+
+        class FakeMow:
+            def analyse(self, response):
+                self.response = response
+                return {
+                    "fluent": 8,
+                    "fillers": 1,
+                    "repetitions": 0,
+                    "revisions": 0,
+                    "partial_words": 0,
+                }
+
+        aelaectra = FakeAelaectra()
+        mow = FakeMow()
+        with (
+            patch.object(prompt_server, "_aelaectra_classifier", aelaectra),
+            patch.object(prompt_server, "_mow_disfluency_model", mow),
+        ):
+            analysis = prompt_server._analyze_student_response(
+                "Explain the loop", "Um, it repeats."
+            )
+
+        self.assertEqual(aelaectra.exercise, "Explain the loop")
+        self.assertEqual(aelaectra.response, "Um, it repeats.")
+        self.assertEqual(mow.response, "Um, it repeats.")
+        self.assertEqual(analysis["disfluency_counts"]["filled_pauses"], 1)
+
+    def test_saves_current_hviske_transcription_with_model_outputs(self):
+        analysis = {"model_outputs": {"aelaectra": {}, "mow_disfluency": {}}}
+        with patch.object(prompt_server, "log_event", return_value=True) as log_event:
+            saved = prompt_server._log_hviske_analysis(
+                "user-1",
+                "loops",
+                "Um, it repeats.",
+                analysis,
+            )
+
+        self.assertTrue(saved)
+        log_event.assert_called_once_with(
+            "user-1",
+            "hviske_analysis",
+            {
+                "transcription": "Um, it repeats.",
+                "exercise_id": "loops",
+                "analysis": analysis,
+            },
+        )
+
+    def test_export_includes_transcription_and_classifier_outputs(self):
+        analysis = {
+            "weighted_support_score": 0.42,
+            "model_outputs": {
+                "aelaectra": {
+                    "classification": "partial",
+                    "confidence": 0.8,
+                    "scores": {"correct": 0.1, "partial": 0.8},
+                },
+                "mow_disfluency": {
+                    "fluent": 8,
+                    "fillers": 1,
+                    "repetitions": 2,
+                    "revisions": 3,
+                    "partial_words": 4,
+                },
+            },
+        }
+
+        with tempfile.TemporaryDirectory() as directory:
+            export_script = Path(directory) / "export_logs.py"
+            export_script.write_text(
+                (ROOT / "export_logs.py").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            connection = sqlite3.connect(Path(directory) / "pear_logs.db")
+            connection.executescript("""
+                CREATE TABLE users (user_id TEXT PRIMARY KEY);
+                CREATE TABLE events (
+                    event_id INTEGER PRIMARY KEY,
+                    user_id TEXT,
+                    event_type TEXT,
+                    details TEXT,
+                    created_at TEXT
+                );
+                CREATE TABLE conversations (
+                    conversation_id INTEGER PRIMARY KEY,
+                    user_id TEXT,
+                    exercise_id TEXT,
+                    question TEXT,
+                    answer TEXT,
+                    created_at TEXT
+                );
+            """)
+            connection.execute(
+                "INSERT INTO users (user_id) VALUES (?)",
+                ("user-1",),
+            )
+            connection.execute(
+                """
+                INSERT INTO events (user_id, event_type, details, created_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    "user-1",
+                    "hviske_analysis",
+                    json.dumps({
+                        "transcription": "Um, it repeats.",
+                        "exercise_id": "loops",
+                        "analysis": analysis,
+                    }),
+                    "2026-11-30 09:00:00",
+                ),
+            )
+            connection.commit()
+            connection.close()
+
+            subprocess.run(
+                [sys.executable, str(export_script)],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            export_directory = Path(directory) / "pear_exports"
+            exported_json = json.loads(
+                (export_directory / "pear_logs.json").read_text(encoding="utf-8")
+            )
+            exported_event = exported_json["events"][0]
+            with (export_directory / "events.csv").open(
+                encoding="utf-8-sig", newline=""
+            ) as file:
+                csv_event = next(csv.DictReader(file))
+
+        self.assertEqual(exported_event["transcription"], "Um, it repeats.")
+        self.assertEqual(exported_event["exercise_id"], "loops")
+        self.assertEqual(exported_event["aelaectra_classification"], "partial")
+        self.assertEqual(exported_event["aelaectra_scores"]["partial"], 0.8)
+        self.assertEqual(exported_event["mow_repetitions"], 2)
+        self.assertEqual(exported_event["weighted_support_score"], 0.42)
+        self.assertEqual(csv_event["mow_partial_words"], "4")
+        self.assertEqual(
+            json.loads(csv_event["aelaectra_scores"])["correct"],
+            0.1,
+        )
+
+    def test_rejects_invalid_disfluency_count(self):
+        with self.assertRaises(ValueError):
+            combine_student_analysis(
+                {"classification": "correct", "confidence": 0.9},
+                {
+                    "fluent": 5,
+                    "fillers": -1,
+                    "repetitions": 0,
+                    "revisions": 0,
+                    "partial_words": 0,
+                },
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

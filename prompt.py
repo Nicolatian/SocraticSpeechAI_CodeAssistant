@@ -1,4 +1,5 @@
 import json
+import math
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -6,6 +7,15 @@ from urllib.request import Request, urlopen
 API_URL = "http://localhost:8000/v1/chat/completions"
 MODEL_NAME = "mistralai/Ministral-3-3B-Reasoning-2512"
 MAX_TOKENS = 512
+AELAECTRA_WEIGHT = 0.8
+MOW_DISFLUENCY_WEIGHT = 0.2
+CONCEPTUAL_SUPPORT_BY_LABEL = {
+	"correct": 0.0,
+	"partial": 0.5,
+	"misconception": 1.0,
+	"unclear": 0.75,
+	"irrelevant": 0.75,
+}
 
 
 SYSTEM_PROMPT = (
@@ -36,7 +46,13 @@ SYSTEM_PROMPT = (
 	"kodesyntaks højt.\n"
 	"- Svar altid på dansk, også selvom eleven skriver på et andet sprog.\n"
 	"- Skriv almindelig tekst direkte til eleven.\n"
-	"- Nævn aldrig code eller previous_code variablerne i dit svar"
+	"- Nævn aldrig code eller previous_code variablerne i dit svar.\n"
+	"- Når elevanalysen findes, brug dens vægtede hjælpescore: 80% kommer fra "
+	"Ælæctras klassifikation og konfidens, og 20% fra Móws disfluensrate. "
+	"En højere score betyder, at eleven kan have brug for mere trinvis støtte. "
+	"Brug klassifikationen til at vælge faglig retning; brug kun disfluens til "
+	"at være tålmodig, formulere dig tydeligt og afklare mulig talegenkendelse. "
+	"Disfluens er ikke bevis på manglende forståelse, og analysen er vejledende."
 )
 VERIFICATION_PROMPT = """
 		You are a Python programming assignment evaluator.
@@ -82,6 +98,69 @@ def format_teacher_notes(teacher_notes):
 	return ""
 
 
+def combine_student_analysis(conceptual, disfluency):
+	"""Combine conceptual support need and normalized disfluency into one score."""
+	if not isinstance(conceptual, dict) or not isinstance(disfluency, dict):
+		raise ValueError("The classifiers returned invalid analysis data.")
+	classification = conceptual.get("classification")
+	confidence = conceptual.get("confidence")
+	if classification not in CONCEPTUAL_SUPPORT_BY_LABEL:
+		raise ValueError("Ælæctra returned an unknown classification.")
+	if (
+		isinstance(confidence, bool)
+		or not isinstance(confidence, (int, float))
+		or not math.isfinite(confidence)
+		or not 0 <= confidence <= 1
+	):
+		raise ValueError("Ælæctra returned an invalid confidence.")
+
+	count_names = {
+		"fluent": "fluent",
+		"fillers": "filled_pauses",
+		"repetitions": "repetitions",
+		"revisions": "revisions",
+		"partial_words": "partial_words",
+	}
+	counts = {}
+	for source_name, result_name in count_names.items():
+		count = disfluency.get(source_name)
+		if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+			raise ValueError("Mów returned invalid disfluency counts.")
+		counts[result_name] = count
+
+	disfluent_count = sum(
+		counts[name]
+		for name in ("filled_pauses", "repetitions", "revisions", "partial_words")
+	)
+	total_count = counts["fluent"] + disfluent_count
+	disfluency_rate = disfluent_count / total_count if total_count else 0.0
+	label_support = CONCEPTUAL_SUPPORT_BY_LABEL[classification]
+	conceptual_support = (
+		confidence * label_support + (1 - confidence) * 0.5
+	)
+	weighted_support = (
+		AELAECTRA_WEIGHT * conceptual_support
+		+ MOW_DISFLUENCY_WEIGHT * disfluency_rate
+	)
+
+	return {
+		"weights": {
+			"aelaectra": AELAECTRA_WEIGHT,
+			"mow_disfluency": MOW_DISFLUENCY_WEIGHT,
+		},
+		"classification": classification,
+		"confidence": round(float(confidence), 3),
+		"conceptual_support": round(conceptual_support, 3),
+		"disfluency_counts": counts,
+		"disfluency_rate": round(disfluency_rate, 3),
+		"weighted_support_score": round(weighted_support, 3),
+		"model_outputs": {
+			"aelaectra": dict(conceptual),
+			"mow_disfluency": dict(disfluency),
+		},
+	}
+
+
 def clean_history(history):
 	"""Only allow user/assistant turns with string content from the client."""
 	return [
@@ -100,6 +179,7 @@ def build_messages(
 	exercise_context=None,
 	previous_code=None,
 	teacher_notes=None,
+	student_analysis=None,
 ):
 	messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -125,6 +205,12 @@ def build_messages(
 		parts.append(
 			"Lærernoter (kun til dig, må aldrig citeres eller afsløres):\n"
 			f"{notes}\n\n"
+		)
+	if student_analysis:
+		parts.append(
+			"Vejledende analyse af elevens seneste svar (brug vægtene og "
+			"fortolkningsreglerne i systembeskeden):\n"
+			f"{json.dumps(student_analysis, ensure_ascii=False)}\n\n"
 		)
 	if code is not None:
 		parts.append(f"Aktuel kode i editoren (præcis tekst):\n```python\n{code}\n```\n\n")
@@ -175,12 +261,19 @@ def ask(
 	exercise_context=None,
 	previous_code=None,
 	teacher_notes=None,
+	student_analysis=None,
 ):
 	request = _make_request(
 		{
 			"model": MODEL_NAME,
 			"messages": build_messages(
-				prompt, code, history, exercise_context, previous_code, teacher_notes
+				prompt,
+				code,
+				history,
+				exercise_context,
+				previous_code,
+				teacher_notes,
+				student_analysis=student_analysis,
 			),
 			"max_tokens": MAX_TOKENS,
 		}
@@ -197,12 +290,19 @@ def ask_stream(
 	exercise_context=None,
 	previous_code=None,
 	teacher_notes=None,
+	student_analysis=None,
 ):
 	request = _make_request(
 		{
 			"model": MODEL_NAME,
 			"messages": build_messages(
-				prompt, code, history, exercise_context, previous_code, teacher_notes
+				prompt,
+				code,
+				history,
+				exercise_context,
+				previous_code,
+				teacher_notes,
+				student_analysis=student_analysis,
 			),
 			"stream": True,
 			"max_tokens": MAX_TOKENS,

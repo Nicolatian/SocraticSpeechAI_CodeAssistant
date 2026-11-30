@@ -20,7 +20,7 @@ from database import (
     run_code,
 )
 
-from prompt import ask, ask_stream, verify_solution
+from prompt import ask, ask_stream, combine_student_analysis, verify_solution
 
 MAX_LOG_REQUEST_SIZE = 16_384
 
@@ -43,7 +43,44 @@ HVISKE_WORKER = os.path.join(
 )
 _AUDIO_RECORDING_LOCK = threading.Lock()
 _HVISKE_WORKER_LOCK = threading.Lock()
+_STUDENT_ANALYSIS_LOCK = threading.Lock()
 _hviske_worker_process = None
+_aelaectra_classifier = None
+_mow_disfluency_model = None
+
+
+def _analyze_student_response(exercise_context, response):
+    global _aelaectra_classifier, _mow_disfluency_model
+    with _STUDENT_ANALYSIS_LOCK:
+        if _aelaectra_classifier is None or _mow_disfluency_model is None:
+            from speech_analysis.aelaectra import ConceptualClassifier
+            from speech_analysis.mow_disfluency import MowDisfluency
+
+            if _aelaectra_classifier is None:
+                _aelaectra_classifier = ConceptualClassifier()
+            if _mow_disfluency_model is None:
+                _mow_disfluency_model = MowDisfluency()
+        aelaectra = _aelaectra_classifier
+        mow_disfluency = _mow_disfluency_model
+
+    conceptual_result = aelaectra.predict(
+        exercise_context.strip() or "Python programming",
+        response,
+    )
+    disfluency_result = mow_disfluency.analyse(response)
+    return combine_student_analysis(conceptual_result, disfluency_result)
+
+
+def _log_hviske_analysis(user_id, exercise_id, transcription, analysis):
+    return log_event(
+        user_id,
+        "hviske_analysis",
+        {
+            "transcription": transcription,
+            "exercise_id": exercise_id,
+            "analysis": analysis,
+        },
+    )
 
 
 def _discard_hviske_worker():
@@ -526,6 +563,20 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
         user_id = user_id.strip() if isinstance(user_id, str) else None
 
+        input_source = payload.get("inputSource", "typed")
+        if (
+            not isinstance(input_source, str)
+            or input_source not in {"typed", "hviske_transcription"}
+        ):
+            self._send_json(400, {"error": "Invalid input source."})
+            return
+        if input_source == "hviske_transcription" and user_id is None:
+            self._send_json(
+                400,
+                {"error": "A User ID is required to log speech analysis."},
+            )
+            return
+
         exercise_id = payload.get("exerciseId") if isinstance(payload, dict) else None
         if exercise_id is not None and (
             not isinstance(exercise_id, str)
@@ -564,15 +615,58 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        try:
+            student_analysis = _analyze_student_response(
+                exercise_context, question.strip()
+            )
+        except (
+            ImportError,
+            OSError,
+            RuntimeError,
+            ValueError,
+        ) as error:
+            self.log_error("Could not analyze student response: %s", error)
+            self._send_json(502, {"error": "Could not analyze the student response."})
+            return
+
+        if input_source == "hviske_transcription":
+            try:
+                saved = _log_hviske_analysis(
+                    user_id,
+                    exercise_id,
+                    question.strip(),
+                    student_analysis,
+                )
+            except (sqlite3.Error, TypeError, ValueError):
+                self.log_error("Could not save classifier results for transcription.")
+                self._send_json(
+                    500,
+                    {"error": "Could not save speech analysis."},
+                )
+                return
+            if not saved:
+                self._send_json(
+                    404,
+                    {"error": "User not found; speech analysis was not saved."},
+                )
+                return
+
         if self.path == "/api/ask/stream":
             self._handle_streamed_ask(
                 question.strip(), code, history, exercise_context, previous_code,
-                user_id, exercise_id
+                user_id, exercise_id, student_analysis
             )
             return
 
         try:
-            answer = ask(question.strip(), code, history, exercise_context, previous_code)
+            answer = ask(
+                question.strip(),
+                code,
+                history,
+                exercise_context,
+                previous_code,
+                student_analysis=student_analysis,
+            )
         except RuntimeError as error:
             self._send_json(502, {"error": str(error)})
             return
@@ -596,12 +690,24 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         )
 
     def _handle_streamed_ask(
-        self, question, code, history, exercise_context, previous_code, user_id,
-        exercise_id
+        self,
+        question,
+        code,
+        history,
+        exercise_context,
+        previous_code,
+        user_id,
+        exercise_id,
+        student_analysis,
     ):
         try:
             tokens = ask_stream(
-                question, code, history, exercise_context, previous_code
+                question,
+                code,
+                history,
+                exercise_context,
+                previous_code,
+                student_analysis=student_analysis,
             )
         except RuntimeError as error:
             self._send_json(502, {"error": str(error)})
