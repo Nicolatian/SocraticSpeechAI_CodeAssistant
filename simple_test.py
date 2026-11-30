@@ -30,7 +30,9 @@ if device.startswith("cuda"):
 else:
     print("Device:", device)
 
-audio_path = "/workspace/uden titel.wav"
+audio_path = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "recording.wav"
+)
 
 print("Starting transcription...")
 

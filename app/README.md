@@ -70,6 +70,14 @@ The model server automatically relaunches with `chatterbox-tts-env`, which
 provides the Transformers version required by Ministral. Open `/MainPage`, edit
 the code, type a question, and select **Send**. The current editor contents
 are sent with the question, and the LLM response appears in the chat history.
+Use **Unmute** to start microphone capture. Each spoken segment is saved as
+`recording.wav` in the workspace root after three seconds of silence and
+transcribed with the `hviske-stt-venv` environment; the first clip loads the
+Hviske model. A non-empty transcript is sent to the LLM as the learner's
+question, while an empty transcript is ignored. Selecting **Mute** saves and
+processes any speech in progress before stopping the microphone. Silence
+without detected speech does not create a recording. Each new segment replaces
+the previous `recording.wav`.
 Code longer than 20,000 characters is rejected with an error. The page
 confirms how many editor characters the API received. If it reports that the
 API did not confirm the code, restart `prompt_server.py` so it loads the

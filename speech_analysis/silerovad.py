@@ -57,6 +57,6 @@ class SileroVAD:
 
 if __name__ == "__main__":
     detector = SileroVAD()
-    audio_path = Path(__file__).resolve().parent.parent / "uden titel.wav"
+    audio_path = Path(__file__).resolve().parent.parent / "recording.wav"
     result = detector.analyse(audio_path)
     print(result)

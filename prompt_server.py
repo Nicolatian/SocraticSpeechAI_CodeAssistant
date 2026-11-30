@@ -1,8 +1,14 @@
+import atexit
 import json
 import math
 import os
 import re
 import sqlite3
+import subprocess
+import tempfile
+import threading
+import wave
+from io import BytesIO
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 from database import (
@@ -26,6 +32,101 @@ MAX_EXERCISE_CONTEXT_CHARACTERS = 12_000
 MAX_EXERCISE_ID_CHARACTERS = 80
 MAX_HISTORY_MESSAGES = 12
 MAX_HISTORY_CHARACTERS = 8_000
+MAX_AUDIO_RECORDING_SIZE = 32 * 1024 * 1024
+RECORDING_WAV = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "recording.wav"
+)
+WORKSPACE_ROOT = os.path.dirname(os.path.abspath(__file__))
+HVISKE_PYTHON = os.path.join(WORKSPACE_ROOT, "hviske-stt-venv", "bin", "python")
+HVISKE_WORKER = os.path.join(
+    WORKSPACE_ROOT, "speech_analysis", "hviske_transcription_worker.py"
+)
+_AUDIO_RECORDING_LOCK = threading.Lock()
+_HVISKE_WORKER_LOCK = threading.Lock()
+_hviske_worker_process = None
+
+
+def _discard_hviske_worker():
+    global _hviske_worker_process
+    process = _hviske_worker_process
+    _hviske_worker_process = None
+    if process is not None and process.poll() is None:
+        try:
+            process.terminate()
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+            process.wait()
+    if process is not None:
+        for pipe in (process.stdin, process.stdout):
+            if pipe is not None:
+                pipe.close()
+
+
+def _transcribe_recording(audio_path):
+    global _hviske_worker_process
+    with _HVISKE_WORKER_LOCK:
+        if not os.path.isfile(HVISKE_PYTHON):
+            raise RuntimeError(f"Hviske STT Python environment not found: {HVISKE_PYTHON}")
+        if not os.path.isfile(HVISKE_WORKER):
+            raise RuntimeError(f"Hviske STT worker not found: {HVISKE_WORKER}")
+
+        if (
+            _hviske_worker_process is None
+            or _hviske_worker_process.poll() is not None
+        ):
+            try:
+                _hviske_worker_process = subprocess.Popen(
+                    [HVISKE_PYTHON, HVISKE_WORKER],
+                    cwd=WORKSPACE_ROOT,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    text=True,
+                    bufsize=1,
+                )
+            except OSError as error:
+                raise RuntimeError("Could not start the Hviske STT worker.") from error
+
+        process = _hviske_worker_process
+        try:
+            process.stdin.write(json.dumps({"audio_path": audio_path}) + "\n")
+            process.stdin.flush()
+            response_line = process.stdout.readline()
+        except (BrokenPipeError, OSError) as error:
+            _discard_hviske_worker()
+            raise RuntimeError("The Hviske STT worker stopped unexpectedly.") from error
+
+        if not response_line:
+            exit_code = process.poll()
+            _discard_hviske_worker()
+            raise RuntimeError(
+                f"The Hviske STT worker stopped without a response (exit {exit_code})."
+            )
+
+        try:
+            result = json.loads(response_line)
+        except json.JSONDecodeError as error:
+            _discard_hviske_worker()
+            raise RuntimeError("The Hviske STT worker returned invalid data.") from error
+
+        if not isinstance(result, dict):
+            _discard_hviske_worker()
+            raise RuntimeError("The Hviske STT worker returned an invalid response.")
+        if isinstance(result.get("error"), str):
+            raise RuntimeError(result["error"])
+        if not isinstance(result.get("text"), str):
+            _discard_hviske_worker()
+            raise RuntimeError("The Hviske STT worker returned no transcription text.")
+        return result["text"].strip()
+
+
+atexit.register(_discard_hviske_worker)
 
 
 class PromptRequestHandler(BaseHTTPRequestHandler):
@@ -256,9 +357,82 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
 
         self._send_json(200, {"success": True})
 
+    def _handle_audio_recording(self):
+        try:
+            content_length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_json(400, {"error": "Invalid Content-Length header."})
+            return
+
+        if content_length < 44 or content_length > MAX_AUDIO_RECORDING_SIZE:
+            self._send_json(400, {"error": "Invalid audio recording size."})
+            return
+        if self.headers.get("Content-Type", "").split(";", 1)[0].strip() != "audio/wav":
+            self._send_json(415, {"error": "Audio recordings must be WAV files."})
+            return
+
+        audio_data = self.rfile.read(content_length)
+        try:
+            with wave.open(BytesIO(audio_data), "rb") as audio_file:
+                frame_count = audio_file.getnframes()
+                valid_audio = (
+                    audio_file.getnchannels() == 1
+                    and audio_file.getsampwidth() == 2
+                    and audio_file.getframerate() == 16_000
+                    and frame_count > 0
+                )
+                audio_frames = audio_file.readframes(frame_count)
+                valid_audio = valid_audio and len(audio_frames) == frame_count * 2
+            if not valid_audio:
+                raise ValueError("Unexpected WAV audio format.")
+        except (wave.Error, EOFError, ValueError):
+            self._send_json(
+                400,
+                {"error": "Audio must be a non-empty 16 kHz mono 16-bit WAV file."},
+            )
+            return
+
+        with _AUDIO_RECORDING_LOCK:
+            temporary_path = None
+            try:
+                with tempfile.NamedTemporaryFile(
+                    dir=os.path.dirname(RECORDING_WAV),
+                    prefix=".recording-",
+                    suffix=".wav",
+                    delete=False,
+                ) as temporary_file:
+                    temporary_path = temporary_file.name
+                    temporary_file.write(audio_data)
+                os.replace(temporary_path, RECORDING_WAV)
+            except OSError:
+                self.log_error("Could not save microphone recording.")
+                self._send_json(500, {"error": "Could not save the audio recording."})
+                return
+            finally:
+                if temporary_path and os.path.exists(temporary_path):
+                    try:
+                        os.unlink(temporary_path)
+                    except OSError:
+                        self.log_error("Could not remove temporary microphone recording.")
+
+            try:
+                transcription = _transcribe_recording(RECORDING_WAV)
+            except RuntimeError as error:
+                self.log_error("Could not transcribe microphone recording: %s", error)
+                self._send_json(502, {"error": "Could not transcribe the audio recording."})
+                return
+
+        self._send_json(
+            201,
+            {"fileName": "recording.wav", "transcription": transcription},
+        )
 
     
     def do_POST(self):
+        if self.path == "/api/audio-recording":
+            self._handle_audio_recording()
+            return
+
         if self.path == "/api/log-login":
             self._handle_log_login()
             return

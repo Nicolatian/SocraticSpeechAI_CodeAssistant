@@ -11,6 +11,65 @@ import './MainPage.css'
 import './MainPage.compiler.css'
 const MAX_HISTORY_MESSAGES = 12
 const MAX_HISTORY_CHARACTERS = 8_000
+const RECORDING_SAMPLE_RATE = 16_000
+const SPEECH_SILENCE_DURATION = 3_000
+const SPEECH_VOLUME_THRESHOLD = 0.012
+
+function createWavBlob(chunks, sampleRate) {
+  const sampleCount = chunks.reduce((total, chunk) => total + chunk.length, 0)
+  const input = new Float32Array(sampleCount)
+  let inputOffset = 0
+  for (const chunk of chunks) {
+    input.set(chunk, inputOffset)
+    inputOffset += chunk.length
+  }
+
+  const outputSampleCount = Math.floor(
+    (sampleCount * RECORDING_SAMPLE_RATE) / sampleRate,
+  )
+  if (outputSampleCount === 0) {
+    return null
+  }
+
+  const buffer = new ArrayBuffer(44 + outputSampleCount * 2)
+  const view = new DataView(buffer)
+  const writeText = (offset, text) => {
+    for (let index = 0; index < text.length; index += 1) {
+      view.setUint8(offset + index, text.charCodeAt(index))
+    }
+  }
+  writeText(0, 'RIFF')
+  view.setUint32(4, 36 + outputSampleCount * 2, true)
+  writeText(8, 'WAVE')
+  writeText(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, RECORDING_SAMPLE_RATE, true)
+  view.setUint32(28, RECORDING_SAMPLE_RATE * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  writeText(36, 'data')
+  view.setUint32(40, outputSampleCount * 2, true)
+
+  for (let index = 0; index < outputSampleCount; index += 1) {
+    const position = (index * sampleRate) / RECORDING_SAMPLE_RATE
+    const lowerIndex = Math.floor(position)
+    const upperIndex = Math.min(lowerIndex + 1, sampleCount - 1)
+    const fraction = position - lowerIndex
+    const sample =
+      input[lowerIndex] + (input[upperIndex] - input[lowerIndex]) * fraction
+    const pcmSample = Math.max(-1, Math.min(1, sample))
+    view.setInt16(
+      44 + index * 2,
+      pcmSample < 0 ? pcmSample * 0x8000 : pcmSample * 0x7fff,
+      true,
+    )
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
 //Get the most recent messages from the chat history
 function getRecentHistory(messages) {
   let startIndex = messages.length
@@ -147,12 +206,21 @@ const tutorialSprites = {
   )
   const [editorScrollTop, setEditorScrollTop] = useState(0)
   const [question, setQuestion] = useState('')
+  const [pendingQuestion, setPendingQuestion] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [streamingAnswer, setStreamingAnswer] = useState('')
   const [requestError, setRequestError] = useState('')
   const [speechError, setSpeechError] = useState('')
   const [speechAudioUrl, setSpeechAudioUrl] = useState('')
   const speechAudioRef = useRef(null)
+  const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
+  const [isMicrophoneStarting, setIsMicrophoneStarting] = useState(false)
+  const [isSavingRecording, setIsSavingRecording] = useState(false)
+  const [microphoneError, setMicrophoneError] = useState('')
+  const microphoneCaptureRef = useRef(null)
+  const pendingRecordingSavesRef = useRef(0)
+  const recordingSaveQueueRef = useRef(Promise.resolve())
+  const sendQuestionRef = useRef(null)
   const [sentCodeCharacters, setSentCodeCharacters] = useState(null)
   const [history, setHistory] = useState([])
   useEffect(() => {
@@ -187,6 +255,183 @@ const [runTrackingError, setRunTrackingError] = useState('')
 const pythonWorkerRef = useRef(null)
 const runIdRef = useRef(0)
 const runStartsRef = useRef(new Map())
+  function flushRecording(capture) {
+    if (!capture.hasSpeech) {
+      return
+    }
+
+    const chunks = capture.chunks
+    capture.chunks = []
+    capture.hasSpeech = false
+    capture.lastSpeechAt = 0
+    void saveRecording(chunks, capture.sampleRate)
+  }
+
+  async function saveRecording(chunks, sampleRate) {
+    const recording = createWavBlob(chunks, sampleRate)
+    if (!recording) {
+      return
+    }
+
+    pendingRecordingSavesRef.current += 1
+    setIsSavingRecording(true)
+    setMicrophoneError('')
+    try {
+      const saveRequest = recordingSaveQueueRef.current.then(async () => {
+        const response = await fetch('/api/audio-recording', {
+          method: 'POST',
+          headers: { 'Content-Type': 'audio/wav' },
+          body: recording,
+        })
+        if (!response.ok) {
+          throw new Error(await getResponseError(response, 'Audio recording API'))
+        }
+        const result = await readJsonResponse(response, 'Audio recording API')
+        if (result.fileName !== 'recording.wav') {
+          throw new Error('The server did not confirm the generated audio file.')
+        }
+        if (typeof result.transcription !== 'string') {
+          throw new Error('The server returned an invalid transcription.')
+        }
+        const transcript = result.transcription.trim()
+        if (transcript) {
+          if (!sendQuestionRef.current) {
+            throw new Error('The transcribed speech could not be sent.')
+          }
+          await sendQuestionRef.current(transcript)
+        }
+      })
+      recordingSaveQueueRef.current = saveRequest.catch(() => {})
+      await saveRequest
+    } catch (error) {
+      setMicrophoneError(
+        error instanceof Error ? error.message : 'Could not save the recording.',
+      )
+    } finally {
+      pendingRecordingSavesRef.current -= 1
+      setIsSavingRecording(pendingRecordingSavesRef.current > 0)
+    }
+  }
+
+  async function stopMicrophoneCapture(saveSpeech = true) {
+    const capture = microphoneCaptureRef.current
+    microphoneCaptureRef.current = null
+    if (!capture) {
+      return
+    }
+
+    capture.processor.onaudioprocess = null
+    capture.stream.getTracks().forEach((track) => track.stop())
+    capture.source.disconnect()
+    capture.processor.disconnect()
+    capture.silentGain.disconnect()
+    if (capture.context.state !== 'closed') {
+      void capture.context.close().catch((error) => {
+        if (saveSpeech) {
+          setMicrophoneError(
+            `Could not close the microphone audio context: ${error.message}`,
+          )
+        }
+      })
+    }
+    if (saveSpeech) {
+      flushRecording(capture)
+    }
+  }
+
+  async function startMicrophoneCapture() {
+    let stream
+    let context
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      })
+      context = new window.AudioContext()
+      await context.resume()
+      const source = context.createMediaStreamSource(stream)
+      const processor = context.createScriptProcessor(4096, 1, 1)
+      const silentGain = context.createGain()
+      silentGain.gain.value = 0
+      const capture = {
+        stream,
+        context,
+        source,
+        processor,
+        silentGain,
+        sampleRate: context.sampleRate,
+        chunks: [],
+        hasSpeech: false,
+        lastSpeechAt: 0,
+      }
+
+      processor.onaudioprocess = (event) => {
+        if (microphoneCaptureRef.current !== capture) {
+          return
+        }
+        const samples = new Float32Array(event.inputBuffer.getChannelData(0))
+        let sumSquares = 0
+        for (const sample of samples) {
+          sumSquares += sample * sample
+        }
+        const volume = Math.sqrt(sumSquares / samples.length)
+        const now = event.timeStamp
+        if (volume >= SPEECH_VOLUME_THRESHOLD) {
+          capture.hasSpeech = true
+          capture.lastSpeechAt = now
+        }
+        if (capture.hasSpeech) {
+          capture.chunks.push(samples)
+          if (now - capture.lastSpeechAt >= SPEECH_SILENCE_DURATION) {
+            flushRecording(capture)
+          }
+        }
+      }
+
+      microphoneCaptureRef.current = capture
+      source.connect(processor)
+      processor.connect(silentGain)
+      silentGain.connect(context.destination)
+      setIsMicrophoneMuted(false)
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop())
+      if (context && context.state !== 'closed') {
+        await context.close()
+      }
+      throw error
+    }
+  }
+
+  async function handleMicrophoneToggle() {
+    setMicrophoneError('')
+    if (isMicrophoneMuted) {
+      setIsMicrophoneStarting(true)
+      try {
+        await startMicrophoneCapture()
+      } catch (error) {
+        setMicrophoneError(
+          error instanceof Error
+            ? `Could not access the microphone: ${error.message}`
+            : 'Could not access the microphone.',
+        )
+      } finally {
+        setIsMicrophoneStarting(false)
+      }
+      return
+    }
+
+    await stopMicrophoneCapture()
+    setIsMicrophoneMuted(true)
+  }
+
+  useEffect(() => () => {
+    void stopMicrophoneCapture(false)
+  }, [])
+
 useEffect(() => {
   if (!userId) return
   let cancelled = false
@@ -460,6 +705,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     const exerciseContext = exercise?.exercisePrompt ?? ''
     const previousCode = previousSubmittedCodeRef.current
     //Send a question to the backend API and handle the response
+    setPendingQuestion(trimmedQuestion)
     setIsSending(true)
     setRequestError('')
     setSpeechError('')
@@ -544,9 +790,13 @@ onHighlightStarted: (_element, _step, { state }) => {
         error instanceof Error ? error.message : 'Could not send the question.',
       )
     } finally {
+      setPendingQuestion('')
       setIsSending(false)
     }
   }
+  useEffect(() => {
+    sendQuestionRef.current = sendQuestion
+  })
   async function verifySolution(exercise, code, output, runId) {
   setIsVerifying(true)
   setSolutionCorrect(null)
@@ -672,6 +922,31 @@ onHighlightStarted: (_element, _step, { state }) => {
   return (
     <main className="main-page">
       <button
+        className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
+        type="button"
+        onClick={handleMicrophoneToggle}
+        disabled={isMicrophoneStarting}
+        aria-label={
+          isMicrophoneStarting
+            ? 'Waiting for microphone permission'
+            : isMicrophoneMuted
+              ? 'Unmute microphone'
+              : 'Mute microphone'
+        }
+        aria-pressed={!isMicrophoneMuted}
+        title={
+          isMicrophoneMuted
+            ? 'Unmute microphone to record'
+            : 'Mute microphone and save the current recording'
+        }
+      >
+        {isMicrophoneStarting
+          ? 'Starting…'
+          : isMicrophoneMuted
+            ? 'Unmute'
+            : 'Mute'}
+      </button>
+      <button
         className="chat-log-toggle"
         type="button"
         onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
@@ -722,6 +997,12 @@ onHighlightStarted: (_element, _step, { state }) => {
               <p>{message.content}</p>
             </article>
           ))}
+          {pendingQuestion && (
+            <article className="prompt-message prompt-message-user">
+              <strong>You</strong>
+              <p>{pendingQuestion}</p>
+            </article>
+          )}
           {streamingAnswer && (
             <article className="prompt-message prompt-message-assistant">
               <strong>Pear Programmer</strong>
@@ -942,6 +1223,21 @@ onHighlightStarted: (_element, _step, { state }) => {
         {isSending && (
           <p className="prompt-status" role="status">
             Generating response…
+          </p>
+        )}
+        {!isMicrophoneMuted && (
+          <p className="prompt-status" role="status">
+            Microphone on. Speech is transcribed and sent after 3 seconds of silence.
+          </p>
+        )}
+        {isSavingRecording && (
+          <p className="prompt-status" role="status">
+            Processing microphone recording…
+          </p>
+        )}
+        {microphoneError && (
+          <p className="prompt-error" role="alert">
+            {microphoneError}
           </p>
         )}
         {requestError && (

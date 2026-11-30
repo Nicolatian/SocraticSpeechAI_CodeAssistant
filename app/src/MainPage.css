@@ -25,6 +25,41 @@
   cursor: pointer;
 }
 
+.microphone-toggle {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 176px;
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border: 1px solid #7a3b3b;
+  border-radius: 6px;
+  background: rgba(37, 37, 38, 0.94);
+  color: #f1f1f1;
+  font: 600 12px/1.2 var(--sans);
+  cursor: pointer;
+}
+
+.microphone-toggle.is-unmuted {
+  border-color: #4b7a52;
+  background: #24452c;
+}
+
+.microphone-toggle:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+
+.microphone-toggle:focus-visible {
+  outline: 2px solid #569cd6;
+  outline-offset: 2px;
+}
+
+.microphone-toggle:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .chat-log-toggle svg {
   width: 48px;
   height: 48px;
@@ -429,6 +464,11 @@ button.prompt-submit:not(:disabled):active {
   .chat-log-toggle {
     top: 12px;
     right: 12px;
+  }
+
+  .microphone-toggle {
+    top: 12px;
+    right: 172px;
   }
 
   .chat-log-panel {
