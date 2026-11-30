@@ -77,6 +77,7 @@ class MowDisfluency:
         predictions = np.argmax(logits, axis=-1)[0]
 
         counts = {
+            "O": 0,
             "FP": 0,
             "RP": 0,
             "RV": 0,
@@ -90,6 +91,7 @@ class MowDisfluency:
                 counts[label] += 1
 
         return {
+            "fluent": counts["O"],
             "fillers": counts["FP"],
             "repetitions": counts["RP"],
             "revisions": counts["RV"],

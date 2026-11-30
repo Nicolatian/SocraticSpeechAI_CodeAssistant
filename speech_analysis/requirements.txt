@@ -8,3 +8,4 @@ datasets
 scikit-learn
 transformers
 accelerate
+onnxruntime
