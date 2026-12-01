@@ -1,20 +1,9 @@
 import argparse
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 import torch
 
-from datasets import Dataset
-from sklearn.model_selection import GroupShuffleSplit
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
-from transformers import (
-    AutoTokenizer,
-    AutoModelForSequenceClassification,
-    DataCollatorWithPadding,
-    Trainer,
-    TrainingArguments,
-)
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 
 # CONFIGURATION for nedes
@@ -36,6 +25,8 @@ _classifier = None
 
 # DATA PREPARATION
 def load_data():
+    import pandas as pd
+
     if not DATA_PATH.exists():
         raise FileNotFoundError(f"Training CSV not found: {DATA_PATH}")
 
@@ -75,6 +66,17 @@ def load_data():
 # TRAINING the modeol
 def train():
     global _classifier
+
+    import numpy as np
+    from datasets import Dataset
+    from sklearn.model_selection import GroupShuffleSplit
+    from sklearn.metrics import (
+        accuracy_score,
+        classification_report,
+        confusion_matrix,
+        f1_score,
+    )
+    from transformers import DataCollatorWithPadding, Trainer, TrainingArguments
 
     print("Loading Ælæctra training data...")
     df = load_data()

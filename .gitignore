@@ -4,6 +4,7 @@ node_modules/
 app/README.md
 pear_logs.db
 recording.wav
+output.wav
 chatterbox-tts-env
 # PyTorch training checkpoints
 models/**/checkpoint-*/

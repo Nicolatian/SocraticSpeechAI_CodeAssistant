@@ -47,9 +47,10 @@ env -u LD_LIBRARY_PATH /workspace/venv-tts/bin/python -c \
   'import torch; print(torch.__version__, torch.cuda.is_available())'
 ```
 
-`prompt_server.py` handles the CUDA environment automatically when it starts:
-it relaunches in `venv-tts` and removes the container's CUDA 13 library path.
-This keeps the TTS CUDA 12.8 libraries separate from the model server's stack.
+The prompt API uses the development container's Python environment for student
+response analysis. The development container installs ONNX Runtime for the Mów
+classifier. TTS runs in a separate Python environment so its CUDA libraries
+stay isolated from the model server's stack.
 
 Chat answers stream into the page as Ministral generates them. Once an answer
 is complete, the frontend sends it to the local TTS server. The server

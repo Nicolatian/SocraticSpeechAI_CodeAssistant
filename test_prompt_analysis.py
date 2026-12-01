@@ -15,6 +15,30 @@ ROOT = Path(__file__).resolve().parent
 
 
 class StudentAnalysisTests(unittest.TestCase):
+    def test_classifier_module_import_does_not_require_training_dependencies(self):
+        script = """
+import builtins
+
+original_import = builtins.__import__
+def import_without_training_dependencies(name, *args, **kwargs):
+    root_name = name.split(".", 1)[0]
+    if root_name == "pandas":
+        raise ValueError("numpy.dtype size changed")
+    if root_name in {"datasets", "sklearn"}:
+        raise ImportError(f"{root_name} is unavailable")
+    return original_import(name, *args, **kwargs)
+
+builtins.__import__ = import_without_training_dependencies
+from speech_analysis.aelaectra import ConceptualClassifier
+"""
+        subprocess.run(
+            [sys.executable, "-c", script],
+            check=True,
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+
     def test_combines_confident_classification_and_normalized_disfluency(self):
         conceptual = {
             "classification": "partial",
