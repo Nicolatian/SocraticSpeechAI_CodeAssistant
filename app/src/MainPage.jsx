@@ -14,7 +14,6 @@ const MAX_HISTORY_CHARACTERS = 8_000
 const RECORDING_SAMPLE_RATE = 16_000
 const SPEECH_SILENCE_DURATION = 3_000
 const SPEECH_VOLUME_THRESHOLD = 0.012
-
 function createWavBlob(chunks, sampleRate) {
   const sampleCount = chunks.reduce((total, chunk) => total + chunk.length, 0)
   const input = new Float32Array(sampleCount)
@@ -23,14 +22,12 @@ function createWavBlob(chunks, sampleRate) {
     input.set(chunk, inputOffset)
     inputOffset += chunk.length
   }
-
   const outputSampleCount = Math.floor(
     (sampleCount * RECORDING_SAMPLE_RATE) / sampleRate,
   )
   if (outputSampleCount === 0) {
     return null
   }
-
   const buffer = new ArrayBuffer(44 + outputSampleCount * 2)
   const view = new DataView(buffer)
   const writeText = (offset, text) => {
@@ -51,7 +48,6 @@ function createWavBlob(chunks, sampleRate) {
   view.setUint16(34, 16, true)
   writeText(36, 'data')
   view.setUint32(40, outputSampleCount * 2, true)
-
   for (let index = 0; index < outputSampleCount; index += 1) {
     const position = (index * sampleRate) / RECORDING_SAMPLE_RATE
     const lowerIndex = Math.floor(position)
@@ -66,10 +62,8 @@ function createWavBlob(chunks, sampleRate) {
       true,
     )
   }
-
   return new Blob([buffer], { type: 'audio/wav' })
 }
-
 //Get the most recent messages from the chat history
 function getRecentHistory(messages) {
   let startIndex = messages.length
@@ -212,6 +206,8 @@ const tutorialSprites = {
   const [requestError, setRequestError] = useState('')
   const [speechError, setSpeechError] = useState('')
   const [speechAudioUrl, setSpeechAudioUrl] = useState('')
+  const [playingSpeechUrl, setPlayingSpeechUrl] = useState('')
+  const [showHappySprite, setShowHappySprite] = useState(false)
   const speechAudioRef = useRef(null)
   const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
   const [isMicrophoneStarting, setIsMicrophoneStarting] = useState(false)
@@ -223,23 +219,53 @@ const tutorialSprites = {
   const sendQuestionRef = useRef(null)
   const [sentCodeCharacters, setSentCodeCharacters] = useState(null)
   const [history, setHistory] = useState([])
-  useEffect(() => {
-    if (!speechAudioUrl || !speechAudioRef.current) {
-      return
-    }
+    useEffect(() => {
     const audio = speechAudioRef.current
+    if (!speechAudioUrl || !audio) return
+    let active = true
+    function handlePlaying() {
+      setPlayingSpeechUrl(speechAudioUrl)
+    }
+    function handleWaiting() {
+      setPlayingSpeechUrl('')
+    }
+    function finishPlayback() {
+      if (!active) return
+      active = false
+      setPlayingSpeechUrl('')
+      setSpeechAudioUrl((currentUrl) =>
+        currentUrl === speechAudioUrl ? '' : currentUrl,
+      )
+    }
+    function handleAudioError() {
+      if (!active) return
+      setSpeechError('Audio playback failed.')
+      finishPlayback()
+    }
+    audio.addEventListener('playing', handlePlaying)
+    audio.addEventListener('waiting', handleWaiting)
+    audio.addEventListener('pause', finishPlayback)
+    audio.addEventListener('ended', finishPlayback)
+    audio.addEventListener('error', handleAudioError)
     audio.load()
     audio.play().catch((error) => {
-      const playbackWasBlocked =
-        error instanceof Error && error.name === 'NotAllowedError'
+      if (!active) return
       setSpeechError(
-        playbackWasBlocked
+        error?.name === 'NotAllowedError'
           ? 'Automatic playback was blocked by the browser.'
-          : `Audio playback failed: ${
-              error instanceof Error ? error.message : 'Unknown playback error.'
-            }`,
+          : `Audio playback failed: ${error?.message ?? 'Unknown playback error.'}`,
       )
+      finishPlayback()
     })
+    return () => {
+      active = false
+      audio.removeEventListener('playing', handlePlaying)
+      audio.removeEventListener('waiting', handleWaiting)
+      audio.removeEventListener('pause', finishPlayback)
+      audio.removeEventListener('ended', finishPlayback)
+      audio.removeEventListener('error', handleAudioError)
+      audio.pause()
+    }
   }, [speechAudioUrl])
 // Python code editor state
 const [consoleOutput, setConsoleOutput] = useState('Press Run code to see the output here.')
@@ -259,20 +285,17 @@ const runStartsRef = useRef(new Map())
     if (!capture.hasSpeech) {
       return
     }
-
     const chunks = capture.chunks
     capture.chunks = []
     capture.hasSpeech = false
     capture.lastSpeechAt = 0
     void saveRecording(chunks, capture.sampleRate)
   }
-
   async function saveRecording(chunks, sampleRate) {
     const recording = createWavBlob(chunks, sampleRate)
     if (!recording) {
       return
     }
-
     pendingRecordingSavesRef.current += 1
     setIsSavingRecording(true)
     setMicrophoneError('')
@@ -314,14 +337,12 @@ const runStartsRef = useRef(new Map())
       setIsSavingRecording(pendingRecordingSavesRef.current > 0)
     }
   }
-
   async function stopMicrophoneCapture(saveSpeech = true) {
     const capture = microphoneCaptureRef.current
     microphoneCaptureRef.current = null
     if (!capture) {
       return
     }
-
     capture.processor.onaudioprocess = null
     capture.stream.getTracks().forEach((track) => track.stop())
     capture.source.disconnect()
@@ -340,7 +361,6 @@ const runStartsRef = useRef(new Map())
       flushRecording(capture)
     }
   }
-
   async function startMicrophoneCapture() {
     let stream
     let context
@@ -370,7 +390,6 @@ const runStartsRef = useRef(new Map())
         hasSpeech: false,
         lastSpeechAt: 0,
       }
-
       processor.onaudioprocess = (event) => {
         if (microphoneCaptureRef.current !== capture) {
           return
@@ -393,7 +412,6 @@ const runStartsRef = useRef(new Map())
           }
         }
       }
-
       microphoneCaptureRef.current = capture
       source.connect(processor)
       processor.connect(silentGain)
@@ -407,7 +425,6 @@ const runStartsRef = useRef(new Map())
       throw error
     }
   }
-
   async function handleMicrophoneToggle() {
     setMicrophoneError('')
     if (isMicrophoneMuted) {
@@ -425,15 +442,12 @@ const runStartsRef = useRef(new Map())
       }
       return
     }
-
     await stopMicrophoneCapture()
     setIsMicrophoneMuted(true)
   }
-
   useEffect(() => () => {
     void stopMicrophoneCapture(false)
   }, [])
-
 useEffect(() => {
   if (!userId) return
   let cancelled = false
@@ -596,22 +610,17 @@ onHighlightStarted: (_element, _step, { state }) => {
     pythonWorkerRef.current = worker
     worker.onmessage = (event) => {
   const result = event.data
-
   const verificationRun = verificationRunsRef.current.get(result.id)
   verificationRunsRef.current.delete(result.id)
-
   recordCodeRunCompletion(result.id, result.codeWorks === true)
-
   // Ignore older code runs
   if (result.id !== runIdRef.current) {
     return
   }
-
   setConsoleOutput(result.output)
   setCodeWorks(result.codeWorks)
   setHasRunCode(true)
   setIsRunningCode(false)
-
   // Only verify code that executed successfully
   if (
     result.codeWorks &&
@@ -649,17 +658,14 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSolutionCorrect(null)
     setVerificationError('')
     if (!exercise || isSending) return
-
     if (selectedExercise) {
       exerciseDraftsRef.current.set(selectedExercise, code)
     }
-
     setSelectedCategory(category)
     setExerciseIndex(index)
     setCode(exerciseDraftsRef.current.get(exercise) ?? exercise.starterCode)
     previousSubmittedCodeRef.current = exercise.starterCode
     setEditorScrollTop(0)
-
     setHistory([])
     setQuestion('')
     setRequestError('')
@@ -667,19 +673,15 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSpeechAudioUrl('')
     setStreamingAnswer('')
     setSentCodeCharacters(null)
-
     runIdRef.current += 1
     setConsoleOutput('Press Run code to see the output here.')
     setCodeWorks(false)
     setHasRunCode(false)
     setIsRunningCode(false)
   }
-
   function handleCategorySelect(event) {
     const { value: category } = event.currentTarget
-
     if (!exercisesByCategory[category] || isSending) return
-
     if (category !== selectedCategory) {
       loadExercise(category, 0)
       window.history.replaceState(
@@ -688,7 +690,6 @@ onHighlightStarted: (_element, _step, { state }) => {
         `${window.location.pathname}?category=${category}`,
       )
     }
-
     categoryDialogRef.current?.close()
   }
   function saveHistory(messages) {
@@ -807,7 +808,6 @@ onHighlightStarted: (_element, _step, { state }) => {
   setIsVerifying(true)
   setSolutionCorrect(null)
   setVerificationError('')
-
   try {
     const response = await fetch('/api/verify-solution', {
       method: 'POST',
@@ -820,26 +820,22 @@ onHighlightStarted: (_element, _step, { state }) => {
         error: null,
       }),
     })
-
     if (!response.ok) {
       throw new Error(
         await getResponseError(response, 'Solution verification API')
       )
     }
-
     const result = await readJsonResponse(
       response,
       'Solution verification API'
     )
-
     if (typeof result.solutionCorrect !== 'boolean') {
       throw new Error('The verification API returned an invalid result.')
     }
-
     if (runId === runIdRef.current) {
     setSolutionCorrect(result.solutionCorrect)
+    setShowHappySprite(result.solutionCorrect)
 }
-
   } catch (error) {
   if (runId === runIdRef.current) {
     setVerificationError(
@@ -902,7 +898,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     setIsRunningCode(true)
     setSolutionCorrect(null)
     setVerificationError('')
-
     verificationRunsRef.current.set(runId, {
       exercisePrompt: selectedExercise?.exercisePrompt ?? '',
       verificationCriteria: selectedExercise?.verificationCriteria ?? [],
@@ -923,6 +918,25 @@ onHighlightStarted: (_element, _step, { state }) => {
       id: runId,
       code,
     })
+  }
+    const isPerSpeaking =
+    Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
+  const isPerBusy = isSavingRecording || isSending || Boolean(speechAudioUrl)
+  const isPerHappy = solutionCorrect === true && showHappySprite
+  useEffect(() => {
+    if (!isPerHappy || isPerBusy || showTutorial) return
+    const timeout = window.setTimeout(() => setShowHappySprite(false), 1800)
+    return () => window.clearTimeout(timeout)
+  }, [isPerHappy, isPerBusy, showTutorial])
+  let currentPearSprite = pearSprite
+  if (showTutorial) {
+    currentPearSprite = tutorialSprites[tutorialStep] ?? pearSprite
+  } else if (isPerSpeaking) {
+    currentPearSprite = pearExplainingSprite
+  } else if (isPerBusy) {
+    currentPearSprite = pearThinkingSprite
+  } else if (isPerHappy) {
+    currentPearSprite = pearHappySprite
   }
   //Layout with the code, scrollbar and line values integrated
   return (
@@ -1058,7 +1072,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         </a>
         <img
           className="pear-preview"
-          src={tutorialSprites[tutorialStep] ?? pearSprite}
+          src={currentPearSprite}
           alt="Pear programmer"
         />
       </section>
@@ -1142,6 +1156,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       <form className="prompt-form" onSubmit={handleQuestionSubmit}>
         {speechAudioUrl && (
           <audio
+            key={speechAudioUrl}
             ref={speechAudioRef}
             hidden
             aria-hidden="true"
@@ -1155,7 +1170,6 @@ onHighlightStarted: (_element, _step, { state }) => {
               {selectedExercise.label}
             </strong>
             <p>{selectedExercise.explanation}</p>
-
             <nav className="exercise-navigation" aria-label="Øvelsesnavigation">
               {exerciseIndex > 0 && (
                 <button
@@ -1167,7 +1181,6 @@ onHighlightStarted: (_element, _step, { state }) => {
                   Forrige øvelse
                 </button>
               )}
-
               {exerciseIndex < categoryExercises.length - 1 && (
                 <button
                   className="prompt-submit"
@@ -1185,16 +1198,13 @@ onHighlightStarted: (_element, _step, { state }) => {
       {exerciseIndex + 1}/{categoryExercises.length}
     </span>
   </summary>
-
   <div className="exercise-progress-panel">
     <strong>{exercises[selectedCategory].label}</strong>
-
     <progress
       aria-label="Placering i kategorien"
       value={exerciseIndex + 1}
       max={categoryExercises.length}
     />
-
     <ol className="exercise-progress-list">
       {categoryExercises.map((exercise, index) => (
         <li
