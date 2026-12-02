@@ -82,7 +82,7 @@
 .chat-log-panel {
   position: absolute;
   z-index: 2;
-  top: 76px;
+  top: 104px;
   right: 16px;
   display: flex;
   width: min(440px, calc(100vw - 32px));
@@ -225,13 +225,36 @@
   z-index: 1;
   top: 20px;
   left: 20px;
-  margin: 0;
-  color: #f3f4f6;
-  background: rgba(15, 17, 22, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 120px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid #555;
+  border-radius: 10px;
+  background: rgba(37, 37, 38, 0.94);
+  color: #f1f1f1;
+  font: 600 14px/1.2 var(--sans);
+  text-decoration: none;
+  box-shadow:
+    3px 4px 0 #0c0d10,
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+  transition: translate 80ms ease, box-shadow 80ms ease;
 }
 
 .main-home-link:hover {
   border-color: var(--accent-border);
+  background: #333;
+}
+
+.main-home-link:active {
+  translate: 2px 3px;
+  box-shadow:
+    1px 1px 0 #0c0d10,
+    inset 0 1px 0 rgb(255 255 255 / 12%);
 }
 
 .code-editor {
@@ -384,13 +407,25 @@ button.prompt-submit:not(:disabled):active {
 }
 
 .prompt-clear-history {
-  padding: 4px 8px;
+  padding: 5px 10px;
   border: 1px solid #555;
-  border-radius: 4px;
+  border-radius: 10px;
   background: #252526;
-  color: #d4d4d4;
+  color: #f1f1f1;
   font: inherit;
   cursor: pointer;
+  box-shadow: 3px 4px 0 #0c0d10;
+  transition: translate 80ms ease, box-shadow 80ms ease;
+}
+
+.prompt-clear-history:not(:disabled):is(:hover, :active) {
+  border-color: #e07883;
+  background: #542a30;
+}
+
+.prompt-clear-history:not(:disabled):active {
+  translate: 2px 3px;
+  box-shadow: 1px 1px 0 #0c0d10;
 }
 
 .prompt-clear-history:disabled {
@@ -484,9 +519,26 @@ button.prompt-submit:not(:disabled):active {
   );
 }
 
+.python-console .python-run-button {
+  padding: 9px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  background: var(--accent-bg);
+  color: #f1f1f1;
+  font: 600 14px/1.4 var(--sans);
+}
+
+.python-console .python-run-button:not(:disabled, .tutorial-run-highlight) {
+  box-shadow: 3px 4px 0 #17121d;
+}
+
+.python-console .python-run-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent-bg), var(--accent) 8%);
+}
+
 .python-console .python-run-button:not(:disabled, .tutorial-run-highlight):active {
   transform: translate(2px, 3px);
-  box-shadow: 1px 1px 0 #10271c;
+  box-shadow: 1px 1px 0 #17121d;
 }
 
 .category-toggle {

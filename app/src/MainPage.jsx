@@ -1,7 +1,7 @@
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useEffect, useRef, useState } from 'react'
-import { Mic, MicOff } from 'lucide-react'
+import { House, Mic, MicOff } from 'lucide-react'
 import pearSprite from './assets/pearProgrammerSprite.png'
 import pearExplainingSprite from './assets/pearProgrammerExplainingSprite.png'
 import pearHappySprite from './assets/pearProgrammerHAPPYSprite.png'
@@ -1050,8 +1050,9 @@ onHighlightStarted: (_element, _step, { state }) => {
         </dialog>
       )}
       <section className="pear-stage" aria-label="Pear video preview">
-        <a className="counter page-link main-home-link" href="/">
-          Hjem
+        <a className="main-home-link" href="/">
+           <House size={24} aria-hidden="true" />
+            <span>Hjem</span>
         </a>
          <button
   className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
