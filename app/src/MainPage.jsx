@@ -200,7 +200,6 @@ const tutorialSprites = {
     selectedExercise?.starterCode ?? '# Select a category to load its exercise.\n',
   )
   const [editorScrollTop, setEditorScrollTop] = useState(0)
-  const [question, setQuestion] = useState('')
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [streamingAnswer, setStreamingAnswer] = useState('')
@@ -676,7 +675,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     previousSubmittedCodeRef.current = exercise.starterCode
     setEditorScrollTop(0)
     setHistory([])
-    setQuestion('')
     setRequestError('')
     setSpeechError('')
     setSpeechAudioUrl('')
@@ -779,7 +777,6 @@ onHighlightStarted: (_element, _step, { state }) => {
       setStreamingAnswer('')
       previousSubmittedCodeRef.current = codeToSend
       setSentCodeCharacters(codeCharacters)
-      setQuestion('')
       try {
         const speechResponse = await fetch('/tts', {
           method: 'POST',
@@ -859,10 +856,6 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
 }
 }
-  async function handleQuestionSubmit(event) {
-    event.preventDefault()
-    await sendQuestion(question)
-  }
   //Clear the chat history
   function handleClearHistory() {
     saveHistory([])
@@ -1162,7 +1155,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           )}
         </section>
       </div>
-      <form className="prompt-form" onSubmit={handleQuestionSubmit}>
+      <section className="prompt-form">
         {speechAudioUrl && (
           <audio
             key={speechAudioUrl}
@@ -1230,21 +1223,7 @@ onHighlightStarted: (_element, _step, { state }) => {
             </nav>
           </section>
         )}
-        <label className="prompt-label" htmlFor="question-input">
-          Ask a question
-        </label>
-        <input
-          id="question-input"
-          className="prompt-input"
-          type="text"
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          placeholder="Type a question for the LLM"
-          required
-        />
-        <button className="prompt-submit" type="submit" disabled={isSending}>
-          {isSending ? 'Sending…' : 'Send'}
-        </button>
+
         {isSending && (
           <p className="prompt-status" role="status">
             Generating response…
@@ -1280,7 +1259,7 @@ onHighlightStarted: (_element, _step, { state }) => {
             Sent current editor code ({sentCodeCharacters} characters).
           </p>
         )}
-      </form>
+      </section>
     </main>
   )
 }

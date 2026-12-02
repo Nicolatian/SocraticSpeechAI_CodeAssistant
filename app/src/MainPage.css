@@ -307,8 +307,6 @@
 
 .prompt-form {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
   gap: 10px;
   padding: 12px 16px;
   border-top: 1px solid #3c3c3c;
@@ -317,12 +315,7 @@
   font: 14px/1.4 var(--sans);
 }
 
-.prompt-label {
-  color: #d4d4d4;
-}
-
 .exercise-briefing {
-  grid-column: 1 / -1;
   display: grid;
   gap: 4px;
   padding-bottom: 10px;
@@ -334,17 +327,6 @@
   color: #9da0a6;
 }
 
-.prompt-input {
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  background: #1e1e1e;
-  color: #f1f1f1;
-  font: inherit;
-}
-
-.prompt-input:focus-visible,
 .prompt-submit:focus-visible {
   outline: 2px solid #569cd6;
   outline-offset: 2px;
@@ -379,7 +361,6 @@ button.prompt-submit:not(:disabled):active {
 .prompt-status,
 .prompt-error,
 .prompt-context-status {
-  grid-column: 2 / -1;
   font-size: 12px;
 }
 
@@ -445,20 +426,6 @@ button.prompt-submit:not(:disabled):active {
   .main-home-link {
     top: 12px;
     left: 12px;
-  }
-
-  .prompt-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .prompt-label {
-    grid-column: 1 / -1;
-  }
-
-  .prompt-status,
-  .prompt-error,
-  .prompt-context-status {
-    grid-column: 1 / -1;
   }
 
   .chat-log-toggle {
