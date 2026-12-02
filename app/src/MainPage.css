@@ -28,8 +28,9 @@
 .microphone-toggle {
   position: absolute;
   z-index: 3;
-  top: 16px;
-  right: 176px;
+  bottom: 12px;
+  left: 25%;
+  transform: translateX(-50%);
   width: 72px;
   height: 72px;
   padding: 4px;
@@ -44,10 +45,6 @@
 .microphone-toggle.is-unmuted {
   border-color: #4b7a52;
   background: #24452c;
-}
-
-.microphone-toggle:hover:not(:disabled) {
-  filter: brightness(1.2);
 }
 
 .microphone-toggle:focus-visible {
@@ -70,7 +67,9 @@
   stroke-width: 1.7;
 }
 
-.chat-log-toggle:hover, .category-toggle:not(:disabled):hover {
+.chat-log-toggle:hover,
+.category-toggle:not(:disabled):hover,
+.microphone-toggle:not(:disabled):is(:hover, :active) {
   border-color: var(--accent-border);
   background: #333;
 }
@@ -433,9 +432,8 @@ button.prompt-submit:not(:disabled):active {
     right: 12px;
   }
 
-  .microphone-toggle {
-    top: 12px;
-    right: 172px;
+   .microphone-toggle {
+    left: 12px;
   }
 
   .chat-log-panel {
@@ -615,4 +613,45 @@ button.prompt-submit:not(:disabled):active {
 .exercise-progress-list small {
   display: block;
   color: #d0d5a3;
+}
+.microphone-button-content {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  height: 100%;
+}
+
+.microphone-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 14px;
+  color: #b6de91;
+}
+
+.microphone-meter-bar {
+  width: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  transition: height 70ms linear;
+}
+.microphone-toggle,
+.chat-log-toggle,
+.category-toggle {
+  border-radius: 10px;
+  box-shadow:
+    3px 4px 0 #0c0d10,
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+  transition: translate 80ms ease, box-shadow 80ms ease;
+}
+
+.microphone-toggle:not(:disabled):active,
+.chat-log-toggle:not(:disabled):active,
+.category-toggle:not(:disabled):active {
+  translate: 2px 3px;
+  box-shadow:
+    1px 1px 0 #0c0d10,
+    inset 0 1px 0 rgb(255 255 255 / 12%);
 }

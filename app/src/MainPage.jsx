@@ -1,6 +1,7 @@
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useEffect, useRef, useState } from 'react'
+import { Mic, MicOff } from 'lucide-react'
 import pearSprite from './assets/pearProgrammerSprite.png'
 import pearExplainingSprite from './assets/pearProgrammerExplainingSprite.png'
 import pearHappySprite from './assets/pearProgrammerHAPPYSprite.png'
@@ -210,6 +211,7 @@ const tutorialSprites = {
   const [showHappySprite, setShowHappySprite] = useState(false)
   const speechAudioRef = useRef(null)
   const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
+    const [micLevels, setMicLevels] = useState(() => Array(7).fill(0))
   const [isMicrophoneStarting, setIsMicrophoneStarting] = useState(false)
   const [isSavingRecording, setIsSavingRecording] = useState(false)
   const [microphoneError, setMicrophoneError] = useState('')
@@ -400,6 +402,8 @@ const runStartsRef = useRef(new Map())
           sumSquares += sample * sample
         }
         const volume = Math.sqrt(sumSquares / samples.length)
+        const displayLevel = Math.min(volume / (SPEECH_VOLUME_THRESHOLD * 4), 1)
+        setMicLevels((previous) => [...previous.slice(1), displayLevel])
         const now = event.timeStamp
         if (volume >= SPEECH_VOLUME_THRESHOLD) {
           capture.hasSpeech = true
@@ -416,6 +420,8 @@ const runStartsRef = useRef(new Map())
       source.connect(processor)
       processor.connect(silentGain)
       silentGain.connect(context.destination)
+      setMicLevels(Array(7).fill(0))
+      setIsMicrophoneMuted(false)
       setIsMicrophoneMuted(false)
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop())
@@ -944,31 +950,6 @@ onHighlightStarted: (_element, _step, { state }) => {
   return (
     <main className="main-page">
       <button
-        className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
-        type="button"
-        onClick={handleMicrophoneToggle}
-        disabled={isMicrophoneStarting}
-        aria-label={
-          isMicrophoneStarting
-            ? 'Waiting for microphone permission'
-            : isMicrophoneMuted
-              ? 'Unmute microphone'
-              : 'Mute microphone'
-        }
-        aria-pressed={!isMicrophoneMuted}
-        title={
-          isMicrophoneMuted
-            ? 'Unmute microphone to record'
-            : 'Mute microphone and save the current recording'
-        }
-      >
-        {isMicrophoneStarting
-          ? 'Starting…'
-          : isMicrophoneMuted
-            ? 'Unmute'
-            : 'Mute'}
-      </button>
-      <button
         className="chat-log-toggle"
         type="button"
         onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
@@ -1072,6 +1053,53 @@ onHighlightStarted: (_element, _step, { state }) => {
         <a className="counter page-link main-home-link" href="/">
           Hjem
         </a>
+         <button
+  className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
+  type="button"
+  onClick={handleMicrophoneToggle}
+  disabled={isMicrophoneStarting}
+  aria-label={
+    isMicrophoneStarting
+      ? 'Waiting for microphone permission'
+      : isMicrophoneMuted
+        ? 'Unmute microphone'
+        : 'Mute microphone'
+  }
+  aria-pressed={!isMicrophoneMuted}
+  title={
+    isMicrophoneMuted
+      ? 'Unmute microphone to record'
+      : 'Mute microphone and save the current recording'
+  }
+>
+<span className="microphone-button-content">
+  {isMicrophoneMuted ? (
+    <MicOff size={24} aria-hidden="true" />
+  ) : (
+    <Mic size={24} aria-hidden="true" />
+  )}
+
+  <span>
+    {isMicrophoneStarting
+      ? 'Starting…'
+      : isMicrophoneMuted
+        ? 'Unmute'
+        : 'Mute'}
+  </span>
+
+  {!isMicrophoneMuted && (
+    <span className="microphone-meter" aria-hidden="true">
+      {micLevels.map((level, index) => (
+        <span
+          key={index}
+          className="microphone-meter-bar"
+          style={{ height: `${3 + level * 11}px` }}
+        />
+      ))}
+    </span>
+  )}
+</span>
+</button>
         <img
           className="pear-preview"
           src={currentPearSprite}
