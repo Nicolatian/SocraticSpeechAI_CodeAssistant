@@ -1050,7 +1050,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         </dialog>
       )}
       <section className="pear-stage" aria-label="Pear video preview">
-        <a className="main-home-link" href="/">
+        <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
            <House size={24} aria-hidden="true" />
             <span>Hjem</span>
         </a>
@@ -1069,7 +1069,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   aria-pressed={!isMicrophoneMuted}
   title={
     isMicrophoneMuted
-      ? 'Unmute microphone to record'
+      ? 'Unmute mikrofon for at snakke'
       : 'Mute microphone and save the current recording'
   }
 >
@@ -1196,12 +1196,14 @@ onHighlightStarted: (_element, _step, { state }) => {
         )}
         {selectedExercise && (
                   <section className="exercise-briefing" aria-label="Exercise instructions">
-            <strong>
-              Øvelse {exerciseIndex + 1} af {categoryExercises.length} ·{' '}
-              {selectedExercise.label}
-            </strong>
-            <p>{selectedExercise.explanation}</p>
-            <nav className="exercise-navigation" aria-label="Øvelsesnavigation">
+            <div className="exercise-briefing-copy">
+  <strong>
+    Øvelse {exerciseIndex + 1} af {categoryExercises.length} ·{' '}
+    {selectedExercise.label}
+  </strong>
+  <p>{selectedExercise.explanation}</p>
+</div>
+<nav className="exercise-navigation" aria-label="Øvelsesnavigation">
               {exerciseIndex > 0 && (
                 <button
                   className="prompt-submit"
