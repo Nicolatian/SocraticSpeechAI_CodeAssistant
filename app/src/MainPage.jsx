@@ -179,8 +179,9 @@ function MainPage() {
 const tutorialSprites = {
   2: pearExplainingSprite,
   3: pearHappySprite,
-  4: pearThinkingSprite,
-  5: pearExplainingSprite,
+  4: pearExplainingSprite,
+  5: pearThinkingSprite,
+  6: pearExplainingSprite,
 }
   const [isChatLogOpen, setIsChatLogOpen] = useState(false)
   const categoryDialogRef = useRef(null)
@@ -530,6 +531,14 @@ onHighlightStarted: (_element, _step, { state }) => {
             title: 'Kør koden og se resultatet',
             description:
               'Brug "Run code" knappen for at se, hvad programmet udskriver, eller hvilken fejl der eventuelt opstår.',
+          },
+        },
+                {
+          element: '.microphone-toggle',
+          popover: {
+            title: 'Mute/Unmute Knap',
+            description:
+              'Unmute dig selv, så jeg kan høre dig, når du vil stille mig et spørgsmål eller svare på et af mine. Mute dig selv igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
           },
         },
        {
