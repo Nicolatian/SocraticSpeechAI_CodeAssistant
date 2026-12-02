@@ -1022,16 +1022,9 @@ onHighlightStarted: (_element, _step, { state }) => {
           ref={categoryDialogRef}
           className="category-dialog"
           aria-labelledby="category-dialog-title"
+          onCancel={(event) => event.preventDefault()}
           onClose={() => setIsCategoryDialogOpen(false)}
         >
-          <button
-  className="category-dialog-close"
-  type="button"
-  onClick={() => categoryDialogRef.current?.close()}
-  aria-label="Luk kategorivælger"
->
-  ×
-</button>
           <h2 id="category-dialog-title">Vælg en kategori</h2>
           <p>Vælg et emne for at fortsætte.</p>
           <div className="category-options">
