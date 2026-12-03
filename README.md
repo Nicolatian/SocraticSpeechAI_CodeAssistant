@@ -1,1 +1,1 @@
-Most of these comits are made by jones even though alot were implemented by MahinoDK and Magvar
+Socratic Speech-based AI to help novice programmers learn Python debugging
