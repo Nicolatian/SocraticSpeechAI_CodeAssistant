@@ -10,5 +10,6 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 RUN python -m pip install onnxruntime
+RUN python -m pip install --no-cache-dir --no-deps vllm-gguf-plugin
 
 WORKDIR /workspace

@@ -67,10 +67,12 @@ stop them. The launcher starts the prompt API, model server, React app, and
 optional TTS server together; it waits up to 120 seconds for TTS readiness.
 If a core service exits, the launcher reports it and leaves the other services
 running.
-The model server automatically relaunches with `chatterbox-tts-env`, which
-provides the Transformers version required by Ministral. Open `/MainPage`, edit
-the code, type a question, and select **Send**. The current editor contents
-are sent with the question, and the LLM response appears in the chat history.
+The model server uses vLLM to serve
+`/models/Ministral-3-14B-Instruct-2512-BF16.gguf`. It fetches the matching
+tokenizer and model configuration from Hugging Face when it starts, so the
+container needs network access. Open `/MainPage`, edit the code, type a
+question, and select **Send**. The current editor contents are sent with the
+question, and the LLM response appears in the chat history.
 Use **Unmute** to start microphone capture. Each spoken segment is saved as
 `recording.wav` in the workspace root after three seconds of silence and
 transcribed with the `hviske-stt-venv` environment; the first clip loads the

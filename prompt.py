@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 API_URL = "http://localhost:8000/v1/chat/completions"
-MODEL_NAME = "mistralai/Ministral-3-3B-Reasoning-2512"
+MODEL_NAME = "mistralai/Ministral-3-14B-Instruct-2512"
 MAX_TOKENS = 512
 AELAECTRA_WEIGHT = 0.8
 MOW_DISFLUENCY_WEIGHT = 0.2
