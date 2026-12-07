@@ -245,13 +245,16 @@ def _open(request):
 		return urlopen(request)
 	except HTTPError as error:
 		details = error.read().decode("utf-8", errors="replace")
-		raise RuntimeError(f"vLLM returned HTTP {error.code}: {details}") from error
+		raise RuntimeError(
+			f"LLM server returned HTTP {error.code}: {details}"
+		) from error
 	except URLError as error:
 		raise RuntimeError(
-			"Could not reach vLLM at localhost:8000. Start it with start_llm.py first."
+			"Could not reach the LLM server at localhost:8000. "
+			"Start it with start_llm.py first."
 		) from error
 	except (HTTPException, OSError) as error:
-		raise RuntimeError(f"vLLM connection failed: {error}") from error
+		raise RuntimeError(f"LLM server connection failed: {error}") from error
 
 
 def ask(
@@ -276,6 +279,8 @@ def ask(
 				student_analysis=student_analysis,
 			),
 			"max_tokens": MAX_TOKENS,
+			"temperature": 0.2,
+			"top_p": 0.95,
 		}
 	)
 	with _open(request) as response:
@@ -306,6 +311,8 @@ def ask_stream(
 			),
 			"stream": True,
 			"max_tokens": MAX_TOKENS,
+			"temperature": 0.2,
+			"top_p": 0.95,
 		},
 		stream=True,
 	)
@@ -324,26 +331,32 @@ def ask_stream(
 				try:
 					chunk = json.loads(data)
 				except json.JSONDecodeError as error:
-					raise RuntimeError("vLLM returned an invalid streaming response.") from error
+					raise RuntimeError(
+						"LLM server returned an invalid streaming response."
+					) from error
 				if not isinstance(chunk, dict):
-					raise RuntimeError("vLLM returned an invalid streaming response.")
+					raise RuntimeError(
+						"LLM server returned an invalid streaming response."
+					)
 				if "error" in chunk:
 					error = chunk["error"]
 					message = error.get("message") if isinstance(error, dict) else None
-					raise RuntimeError(message or "vLLM generation failed.")
+					raise RuntimeError(message or "LLM generation failed.")
 				try:
 					delta = chunk["choices"][0]["delta"]
 				except (KeyError, IndexError, TypeError) as error:
 					raise RuntimeError(
-						"vLLM returned an invalid streaming response."
+						"LLM server returned an invalid streaming response."
 					) from error
 				content = delta.get("content") if isinstance(delta, dict) else None
 				if content:
 					yield content
 			if not complete:
-				raise RuntimeError("vLLM ended the response before generation completed.")
+				raise RuntimeError(
+					"LLM server ended the response before generation completed."
+				)
 		except (HTTPException, OSError) as error:
-			raise RuntimeError(f"vLLM streaming connection failed: {error}") from error
+			raise RuntimeError(f"LLM server streaming connection failed: {error}") from error
 		finally:
 			response.close()
 

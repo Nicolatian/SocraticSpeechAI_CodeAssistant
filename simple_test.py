@@ -3,19 +3,16 @@
 import os
 import sys
 
-VENV_DIR = "/workspace/hviske-stt-venv"
-VENV_PYTHON = os.path.join(VENV_DIR, "bin", "python")
-
-if os.path.abspath(sys.prefix) != VENV_DIR:
-    os.execv(VENV_PYTHON, [VENV_PYTHON, os.path.abspath(__file__), *sys.argv[1:]])
-
-from huggingface_hub import snapshot_download
+MODEL_DIR = "/models/hviske-v6"
 
 import torch
 
 print("Loading Hviske v6...")
 
-model_dir = snapshot_download(repo_id="syvai/hviske-v6")
+if not os.path.isfile(os.path.join(MODEL_DIR, "model.safetensors")):
+    raise FileNotFoundError(f"Hviske v6 model not found in {MODEL_DIR}")
+
+model_dir = MODEL_DIR
 sys.path.insert(0, model_dir)
 
 from processing_whisper_qwen import HviskeASR

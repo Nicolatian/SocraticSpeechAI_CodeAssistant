@@ -1,18 +1,17 @@
-from huggingface_hub import snapshot_download
+import os
 import soundfile as sf
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 import time
 
-MODEL_ID = "CoRal-project/roest-v3-chatterbox-500m"
+MODEL_DIR = "/models/chatterbox-roest-v3"
 
-print("Downloading/loading model...")
+print("Loading local model...")
 
-model_dir = snapshot_download(
-    repo_id=MODEL_ID
-)
+if not os.path.isdir(MODEL_DIR):
+    raise FileNotFoundError(f"Chatterbox model directory not found: {MODEL_DIR}")
 
 model = ChatterboxMultilingualTTS.from_local(
-    model_dir,
+    MODEL_DIR,
     device="cuda"
 )
 

@@ -10,9 +10,8 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 # Hugging Face model ID
 BASE_MODEL = "Maltehb/aelaectra-danish-electra-small-cased"
 
-ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = Path(__file__).resolve().with_name("conceptual_training_exercises_clean.csv")
-MODEL_PATH = ROOT / "models" / "aelaectra_model"
+MODEL_PATH = Path("/models/aelaectra_model")
 
 LABELS = ["correct", "partial", "misconception", "unclear", "irrelevant"]
 LABEL2ID = {label: index for index, label in enumerate(LABELS)}

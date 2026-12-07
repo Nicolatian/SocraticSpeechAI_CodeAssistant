@@ -1,7 +1,6 @@
 
 from flask import Flask, request, jsonify, send_file
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-from huggingface_hub import snapshot_download
 import soundfile as sf
 import io
 import os
@@ -11,7 +10,7 @@ import time
 
 app = Flask(__name__)
 
-MODEL_ID = "CoRal-project/roest-v3-chatterbox-500m"
+MODEL_DIR = os.environ.get("CHATTERBOX_MODEL_DIR", "/models/chatterbox-roest-v3")
 OUTPUT_WAV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output.wav")
 tts_lock = threading.Lock()
 
@@ -19,8 +18,9 @@ print("Loading TTS model...")
 
 start = time.perf_counter()
 
-model_dir = snapshot_download(repo_id=MODEL_ID)
-model = ChatterboxMultilingualTTS.from_local(model_dir, device="cuda")
+if not os.path.isdir(MODEL_DIR):
+    raise FileNotFoundError(f"Chatterbox model directory not found: {MODEL_DIR}")
+model = ChatterboxMultilingualTTS.from_local(MODEL_DIR, device="cuda")
 
 print(f"Model loaded in {time.perf_counter() - start:.2f} seconds!")
 

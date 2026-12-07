@@ -4,14 +4,31 @@ import contextlib
 import json
 import os
 import sys
+from pathlib import Path
+
+MODEL_DIR = Path("/models/hviske-v6")
 
 
 def load_asr():
     with contextlib.redirect_stdout(sys.stderr):
-        from huggingface_hub import snapshot_download
         import torch
 
-        model_dir = snapshot_download(repo_id="syvai/hviske-v6")
+        required_files = (
+            "config.json",
+            "model.safetensors",
+            "configuration_whisper_qwen.py",
+            "modeling_whisper_qwen.py",
+            "processing_whisper_qwen.py",
+        )
+        missing_files = [
+            name for name in required_files if not (MODEL_DIR / name).is_file()
+        ]
+        if missing_files:
+            raise FileNotFoundError(
+                f"Hviske v6 files missing from {MODEL_DIR}: {', '.join(missing_files)}"
+            )
+
+        model_dir = str(MODEL_DIR)
         sys.path.insert(0, model_dir)
 
         from processing_whisper_qwen import HviskeASR

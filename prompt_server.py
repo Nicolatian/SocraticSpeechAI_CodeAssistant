@@ -5,6 +5,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import threading
 import wave
@@ -37,7 +38,6 @@ RECORDING_WAV = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "recording.wav"
 )
 WORKSPACE_ROOT = os.path.dirname(os.path.abspath(__file__))
-HVISKE_PYTHON = os.path.join(WORKSPACE_ROOT, "hviske-stt-venv", "bin", "python")
 HVISKE_WORKER = os.path.join(
     WORKSPACE_ROOT, "speech_analysis", "hviske_transcription_worker.py"
 )
@@ -109,8 +109,6 @@ def _discard_hviske_worker():
 def _transcribe_recording(audio_path):
     global _hviske_worker_process
     with _HVISKE_WORKER_LOCK:
-        if not os.path.isfile(HVISKE_PYTHON):
-            raise RuntimeError(f"Hviske STT Python environment not found: {HVISKE_PYTHON}")
         if not os.path.isfile(HVISKE_WORKER):
             raise RuntimeError(f"Hviske STT worker not found: {HVISKE_WORKER}")
 
@@ -120,7 +118,7 @@ def _transcribe_recording(audio_path):
         ):
             try:
                 _hviske_worker_process = subprocess.Popen(
-                    [HVISKE_PYTHON, HVISKE_WORKER],
+                    [sys.executable, HVISKE_WORKER],
                     cwd=WORKSPACE_ROOT,
                     stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE,

@@ -208,6 +208,7 @@ const tutorialSprites = {
   const [speechError, setSpeechError] = useState('')
   const [speechAudioUrl, setSpeechAudioUrl] = useState('')
   const [playingSpeechUrl, setPlayingSpeechUrl] = useState('')
+  const llmFinishedAtRef = useRef(null);
   const [showHappySprite, setShowHappySprite] = useState(false)
   const speechAudioRef = useRef(null)
   const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
@@ -226,8 +227,18 @@ const tutorialSprites = {
     if (!speechAudioUrl || !audio) return
     let active = true
     function handlePlaying() {
-      setPlayingSpeechUrl(speechAudioUrl)
+    setPlayingSpeechUrl(speechAudioUrl);
+
+    if (llmFinishedAtRef.current !== null) {
+        const latency = performance.now() - llmFinishedAtRef.current;
+
+        console.log(
+            `LLM → TTS latency: ${latency.toFixed(2)} ms`
+        );
+
+        llmFinishedAtRef.current = null;
     }
+  }
     function handleWaiting() {
       setPlayingSpeechUrl('')
     }
@@ -769,6 +780,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         } else if (typeof event.error === 'string') {
           throw new Error(event.error)
         } else if (event.done === true) {
+          llmFinishedAtRef.current = performance.now();
           responseComplete = true
         }
       }

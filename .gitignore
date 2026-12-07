@@ -5,7 +5,9 @@ app/README.md
 pear_logs.db
 recording.wav
 output.wav
-chatterbox-tts-env
+venv-tts/
+# Model artifacts stay on the shared Spark mount, not in the workspace.
+/models/
 # PyTorch training checkpoints
 models/**/checkpoint-*/
 *.pt

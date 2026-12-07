@@ -34,35 +34,43 @@ start_process PROMPT python ../prompt_server.py
 start_process LLM python ../start_llm.py
 start_process FRONTEND npm run dev -- --host 0.0.0.0
 
-printf '[TTS] starting (optional)\n'
-../chatterbox-tts-env/bin/python ../tts_server.py &
-tts_pid=$!
+tts_python="../venv-tts/bin/python"
+tts_model_dir="/models/chatterbox-roest-v3"
+if [[ ! -x "$tts_python" ]]; then
+  printf '[TTS] unavailable (%s not found); continuing without speech\n' \
+    "$tts_python" >&2
+else
+  printf '[TTS] starting (optional; model=%s)\n' "$tts_model_dir"
+  env -u LD_LIBRARY_PATH CHATTERBOX_MODEL_DIR="$tts_model_dir" \
+    "$tts_python" ../tts_server.py &
+  tts_pid=$!
 
-printf '[TTS] waiting up to 120 seconds for readiness\n'
-tts_ready=0
-deadline=$((SECONDS + 120))
-while (( SECONDS < deadline )); do
-  if curl --connect-timeout 2 --max-time 3 --silent --fail \
-    http://127.0.0.1:8002/health |
-    grep -Eq '"pid"[[:space:]]*:[[:space:]]*'"$tts_pid"'([,}])'; then
-    tts_ready=1
-    break
-  fi
-  if ! kill -0 "$tts_pid" 2>/dev/null; then
-    wait "$tts_pid"
-    tts_status=$?
-    printf '[TTS] unavailable (status %s); continuing without speech\n' \
-      "$tts_status" >&2
-    tts_pid=""
-    break
-  fi
-  sleep 2
-done
+  printf '[TTS] waiting up to 120 seconds for readiness\n'
+  tts_ready=0
+  deadline=$((SECONDS + 120))
+  while (( SECONDS < deadline )); do
+    if curl --connect-timeout 2 --max-time 3 --silent --fail \
+      http://127.0.0.1:8002/health |
+      grep -Eq '"pid"[[:space:]]*:[[:space:]]*'"$tts_pid"'([,}])'; then
+      tts_ready=1
+      break
+    fi
+    if ! kill -0 "$tts_pid" 2>/dev/null; then
+      wait "$tts_pid"
+      tts_status=$?
+      printf '[TTS] unavailable (status %s); continuing without speech\n' \
+        "$tts_status" >&2
+      tts_pid=""
+      break
+    fi
+    sleep 2
+  done
 
-if (( tts_ready )); then
-  printf '[TTS] ready\n'
-elif [[ -n "$tts_pid" ]]; then
-  printf '[TTS] not ready after 120 seconds; continuing without speech\n' >&2
+  if (( tts_ready )); then
+    printf '[TTS] ready\n'
+  elif [[ -n "$tts_pid" ]]; then
+    printf '[TTS] not ready after 120 seconds; continuing without speech\n' >&2
+  fi
 fi
 
 status=0

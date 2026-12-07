@@ -11,29 +11,30 @@ def main():
     if not os.access(MODEL_PATH, os.R_OK):
         raise PermissionError(f"GGUF model file is not readable: {MODEL_PATH}")
 
-    vllm = shutil.which("vllm")
-    if vllm is None:
+    llama_server = shutil.which("llama-server")
+    if llama_server is None:
         raise FileNotFoundError(
-            "vLLM CLI not found; rebuild the development container."
+            "llama-server not found; rebuild the development container."
         )
 
     command = [
-        vllm,
-        "serve",
+        llama_server,
+        "--model",
         MODEL_PATH,
-        "--tokenizer",
-        MODEL_NAME,
-        "--hf-config-path",
-        MODEL_NAME,
-        "--served-model-name",
+        "--alias",
         MODEL_NAME,
         "--host",
         "0.0.0.0",
         "--port",
         "8000",
+        "--ctx-size",
+        "8192",
+        "--n-gpu-layers",
+        "all",
+        "--jinja",
     ]
-    print(f"Starting vLLM with {MODEL_PATH}", flush=True)
-    os.execv(vllm, command)
+    print(f"Starting llama.cpp with {MODEL_PATH}", flush=True)
+    os.execv(llama_server, command)
 
 
 if __name__ == "__main__":

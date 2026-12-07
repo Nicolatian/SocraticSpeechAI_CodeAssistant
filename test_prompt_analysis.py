@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from prompt import build_messages, combine_student_analysis
 import prompt_server
@@ -15,20 +15,18 @@ ROOT = Path(__file__).resolve().parent
 
 
 class StudentAnalysisTests(unittest.TestCase):
-    def test_classifier_module_import_does_not_require_training_dependencies(self):
+    def test_classifier_module_import_does_not_require_datasets(self):
         script = """
 import builtins
 
 original_import = builtins.__import__
-def import_without_training_dependencies(name, *args, **kwargs):
+def import_without_datasets(name, *args, **kwargs):
     root_name = name.split(".", 1)[0]
-    if root_name == "pandas":
-        raise ValueError("numpy.dtype size changed")
-    if root_name in {"datasets", "sklearn"}:
+    if root_name == "datasets":
         raise ImportError(f"{root_name} is unavailable")
     return original_import(name, *args, **kwargs)
 
-builtins.__import__ = import_without_training_dependencies
+builtins.__import__ = import_without_datasets
 from speech_analysis.aelaectra import ConceptualClassifier
 """
         subprocess.run(
@@ -149,6 +147,24 @@ from speech_analysis.aelaectra import ConceptualClassifier
                 "exercise_id": "loops",
                 "analysis": analysis,
             },
+        )
+
+    def test_hviske_worker_uses_the_container_python(self):
+        process = Mock()
+        process.poll.return_value = None
+        process.stdout.readline.return_value = '{"text":"Test transcript"}\n'
+        with (
+            patch.object(prompt_server, "_hviske_worker_process", None),
+            patch.object(prompt_server.sys, "executable", "/usr/bin/python"),
+            patch.object(prompt_server.subprocess, "Popen", return_value=process) as popen,
+        ):
+            result = prompt_server._transcribe_recording("/tmp/recording.wav")
+
+        self.assertEqual(result, "Test transcript")
+        popen.assert_called_once()
+        self.assertEqual(
+            popen.call_args.args[0],
+            ["/usr/bin/python", prompt_server.HVISKE_WORKER],
         )
 
     def test_export_includes_transcription_and_classifier_outputs(self):

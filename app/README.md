@@ -15,19 +15,26 @@ npm run dev
 
 Open the URL printed by Vite to use the website.
 
+The dev container uses NVIDIA's `nvcr.io/nvidia/vllm:26.11-py3` image with
+CUDA 13.5 and builds llama.cpp with CUDA support from commit
+`d4adfb478e8f217a971686ed37a8cedd7c9cc7dd`. The prompt API uses this
+environment for Hviske inference with its native PyTorch and Transformers
+4.57.1, using weights mounted from `/models`; the CUDA 13 cuFFT runtime is
+installed for audio feature extraction. After changing the base image,
+container dependencies, or llama.cpp revision in
+[../.devcontainer/Dockerfile](../.devcontainer/Dockerfile), rebuild the dev
+container before starting the services.
+
 ## Running the local LLM prompt page
 
-The assistant can read each new response aloud using Plapre Nano. Plapre
-requires Python 3.12+, a CUDA GPU, and access to the gated
-[syvai/plapre-nano model](https://huggingface.co/syvai/plapre-nano). Keep TTS
-in its own `venv-tts`; do not install it into the system Python or
-`venv-mimir`, which the model server uses with a different CUDA/PyTorch stack.
-
-The NVIDIA GB10 container uses CUDA 13.1, while Plapre's vLLM 0.15 stack uses
-CUDA 12.8. In `venv-tts`, install the matching GPU packages before Plapre so
-pip does not select CPU-only PyTorch:
+The optional speech server uses Chatterbox Røst v3 from `/models`. Keep its
+dependencies in the separate `venv-tts` environment so they do not replace the
+NVIDIA container's CUDA/PyTorch stack. Create the environment and install
+the CUDA 12.8 PyTorch packages:
 
 ```bash
+python3 -m venv /workspace/venv-tts
+/workspace/venv-tts/bin/python -m pip install --upgrade pip
 /workspace/venv-tts/bin/python -m pip install \
   --index-url https://download.pytorch.org/whl/cu128 \
   "torch==2.9.1+cu128"
@@ -35,22 +42,27 @@ pip does not select CPU-only PyTorch:
   --force-reinstall --no-deps \
   --index-url https://download.pytorch.org/whl/cu128 \
   "torchaudio==2.9.1" "torchvision==0.24.1"
-/workspace/venv-tts/bin/python -m pip install -r /workspace/requirements.txt
+/workspace/venv-tts/bin/python -m pip install --no-deps \
+  "chatterbox-tts==0.1.7" "conformer==0.3.2" "s3tokenizer==0.3.0"
+/workspace/venv-tts/bin/python -m pip install \
+  -r /workspace/requirements-tts.txt
 ```
 
-Log in to Hugging Face with a read token that has gated-repository access, then
-verify that CUDA is available:
+Chatterbox's PyPI metadata pins PyTorch 2.6 on Python 3.12, so install it with
+`--no-deps` after setting up the Spark-compatible PyTorch 2.9 stack above.
+`conformer` and `s3tokenizer` also declare PyTorch as a dependency, so install
+them with `--no-deps` to avoid replacing that stack; their other runtime
+dependencies are listed in `requirements-tts.txt`.
+Verify that CUDA is available:
 
 ```bash
-/workspace/venv-tts/bin/hf auth login
 env -u LD_LIBRARY_PATH /workspace/venv-tts/bin/python -c \
   'import torch; print(torch.__version__, torch.cuda.is_available())'
 ```
 
 The prompt API uses the development container's Python environment for student
-response analysis. The development container installs ONNX Runtime for the Mów
-classifier. TTS runs in a separate Python environment so its CUDA libraries
-stay isolated from the model server's stack.
+response analysis. TTS runs in the separate Python environment so its CUDA
+libraries stay isolated from the model server's stack.
 
 Chat answers stream into the page as Ministral generates them. Once an answer
 is complete, the frontend sends it to the local TTS server. The server
@@ -65,22 +77,47 @@ From the `app` directory, run `npm run start:all` to start the local model
 server, prompt API, TTS server, and React app together. Press **Ctrl+C** to
 stop them. The launcher starts the prompt API, model server, React app, and
 optional TTS server together; it waits up to 120 seconds for TTS readiness.
+If the optional `venv-tts` environment is missing, the launcher skips TTS and
+continues without speech.
 If a core service exits, the launcher reports it and leaves the other services
 running.
-The model server uses vLLM to serve
-`/models/Ministral-3-14B-Instruct-2512-BF16.gguf`. It fetches the matching
-tokenizer and model configuration from Hugging Face when it starts, so the
-container needs network access. Open `/MainPage`, edit the code, type a
-question, and select **Send**. The current editor contents are sent with the
-question, and the LLM response appears in the chat history.
+
+## Shared model storage
+
+The Spark container mounts the shared model volume at `/models`. Model loaders
+use these shared paths instead of downloading weights into the workspace:
+
+| Model | Shared path | Upstream source |
+| --- | --- | --- |
+| Ministral | `/models/Ministral-3-14B-Instruct-2512-BF16.gguf` | Existing GGUF |
+| Ælæctra | `/models/aelaectra_model` | Fine-tuned workspace model |
+| Mów | `/models/mow-disfluency` | [sam-castro/mow-disfluency-classifier](https://huggingface.co/sam-castro/mow-disfluency-classifier/tree/e1f59b45e03988dd55b8ff307c602f0d4567bf8c) |
+| Silero VAD | `/models/silero-vad/silero_vad.onnx` | `silero-vad==6.3` package model |
+| Hviske v6 | `/models/hviske-v6` | [syvai/hviske-v6](https://huggingface.co/syvai/hviske-v6/tree/323b5ffdf54ef22196340a0b37cb11e668fefc5a) |
+| Chatterbox Røst v3 | `/models/chatterbox-roest-v3` | [CoRal-project/roest-v3-chatterbox-500m](https://huggingface.co/CoRal-project/roest-v3-chatterbox-500m/tree/7ce205cea6b3b36d9f60f18abb88ff21fa04ea0d) |
+
+Keep the `/models` mount configured in
+[../.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json) and
+ensure its host source points to the Spark shared model directory. Hviske v6
+is licensed CC BY-NC 4.0; check each upstream model's license before
+redistributing or using it commercially.
+
+The model server uses llama.cpp to serve
+`/models/Ministral-3-14B-Instruct-2512-BF16.gguf`. It uses the tokenizer and
+chat template embedded in the GGUF and serves the OpenAI-compatible API on port
+8000. The launcher sets an 8,192-token context and offloads all model layers
+to the GPU. Chat responses use temperature 0.2 and top-p 0.95. Open
+`/MainPage`, edit the code, type a question, and select **Send**. The current
+editor contents are sent with the question, and the LLM response appears in
+the chat history.
 Use **Unmute** to start microphone capture. Each spoken segment is saved as
 `recording.wav` in the workspace root after three seconds of silence and
-transcribed with the `hviske-stt-venv` environment; the first clip loads the
-Hviske model. A non-empty transcript is sent to the LLM as the learner's
-question, while an empty transcript is ignored. Selecting **Mute** saves and
-processes any speech in progress before stopping the microphone. Silence
-without detected speech does not create a recording. Each new segment replaces
-the previous `recording.wav`.
+transcribed by the prompt API's container Python environment using the model
+from `/models/hviske-v6`; the first clip loads the Hviske model. A non-empty
+transcript is sent to the LLM as the learner's question, while an empty
+transcript is ignored. Selecting **Mute** saves and processes any speech in
+progress before stopping the microphone. Silence without detected speech does
+not create a recording. Each new segment replaces the previous `recording.wav`.
 Code longer than 20,000 characters is rejected with an error. The page
 confirms how many editor characters the API received. If it reports that the
 API did not confirm the code, restart `prompt_server.py` so it loads the

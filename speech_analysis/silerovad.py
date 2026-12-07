@@ -5,15 +5,19 @@ import numpy as np
 import soundfile as sf
 import torch
 from scipy.signal import resample_poly
-from silero_vad import get_speech_timestamps, load_silero_vad
+from silero_vad import get_speech_timestamps
+from silero_vad.utils_vad import OnnxWrapper
 
 SAMPLE_RATE = 16000
+MODEL_PATH = Path("/models/silero-vad/silero_vad.onnx")
 
 
 class SileroVAD:
     def __init__(self):
         print("Loading Silero VAD...")
-        self.model = load_silero_vad(onnx=True)
+        if not MODEL_PATH.is_file():
+            raise FileNotFoundError(f"Silero VAD model not found: {MODEL_PATH}")
+        self.model = OnnxWrapper(str(MODEL_PATH), force_onnx_cpu=True)
         print("Silero VAD ready.")
 
     def analyse(self, audio_path):

@@ -1,4 +1,5 @@
-silero-vad
+silero-vad==6.3
+librosa
 soundfile
 scipy
 numpy

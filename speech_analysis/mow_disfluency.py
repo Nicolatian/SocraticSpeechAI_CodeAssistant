@@ -1,33 +1,40 @@
 import json
 import numpy as np
 import onnxruntime as ort
-from huggingface_hub import hf_hub_download
+from pathlib import Path
 from transformers import PreTrainedTokenizerFast
 
-MODEL_ID = "sam-castro/mow-disfluency-classifier"
+MODEL_DIR = Path("/models/mow-disfluency")
 
 class MowDisfluency:
 
     def __init__(self):
         print("Loading Mów...")
 
-        model_path = hf_hub_download(repo_id=MODEL_ID, filename="DisfluencyClassifier.onnx")
+        model_path = MODEL_DIR / "DisfluencyClassifier.onnx"
+        labels_path = MODEL_DIR / "label_map.json"
+        tokenizer_path = MODEL_DIR / "tokenizer.json"
+        tokenizer_config_path = MODEL_DIR / "tokenizer_config.json"
+        missing_files = [
+            path.name
+            for path in (
+                model_path,
+                labels_path,
+                tokenizer_path,
+                tokenizer_config_path,
+            )
+            if not path.is_file()
+        ]
+        if missing_files:
+            raise FileNotFoundError(
+                f"Mów model files missing from {MODEL_DIR}: {', '.join(missing_files)}"
+            )
 
-        labels_path = hf_hub_download(repo_id=MODEL_ID, filename="label_map.json")
-
-        tokenizer_path = hf_hub_download(
-            repo_id=MODEL_ID,
-            filename="tokenizer.json"
-        )
-        tokenizer_config_path = hf_hub_download(
-            repo_id=MODEL_ID,
-            filename="tokenizer_config.json"
-        )
         with open(tokenizer_config_path, encoding="utf-8") as file:
             tokenizer_config = json.load(file)
 
         self.tokenizer = PreTrainedTokenizerFast(
-            tokenizer_file=tokenizer_path,
+            tokenizer_file=str(tokenizer_path),
             cls_token=tokenizer_config["cls_token"],
             mask_token=tokenizer_config["mask_token"],
             pad_token=tokenizer_config["pad_token"],
@@ -37,7 +44,7 @@ class MowDisfluency:
         )
 
         self.model = ort.InferenceSession(
-            model_path,
+            str(model_path),
             providers=["CPUExecutionProvider"]
         )
 
