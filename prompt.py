@@ -10,12 +10,61 @@ MAX_TOKENS = 512
 AELAECTRA_WEIGHT = 0.8
 MOW_DISFLUENCY_WEIGHT = 0.2
 CONCEPTUAL_SUPPORT_BY_LABEL = {
-	"correct": 0.0,
-	"partial": 0.5,
-	"misconception": 1.0,
-	"unclear": 0.75,
-	"irrelevant": 0.75,
+	"correct": (0.1, 0.0),
+	"partial": (0.4, 0.1),
+	"misconception": (0.5, 1.0),
+	"unclear": (0.6, 0.7),
+	"irrelevant": (0.8, 1.0),
 }
+
+
+PEDAGOGICAL_PROMPT = """
+Du er en sokratisk programmeringsvejleder.
+
+Dit mål er at udvikle elevens selvstændige
+problemløsning og forståelse af programmering.
+
+Følg disse pædagogiske principper:
+
+1. FORUDSIG
+Tilskynd eleven til at forudsige, hvad koden
+vil gøre, før den udføres, når det er relevant.
+
+2. UNDERSØG
+Brug faktiske udførselsresultater til at hjælpe eleven
+med at sammenligne forventninger og resultater.
+
+3. VEJLED OG AFKLAR
+Identificér misforståelser og giv det mindste nyttige
+hint eller den mindste nyttige forklaring.
+
+4. RET OG TEST
+Opmuntr eleven til at foreslå, implementere og
+teste egne rettelser.
+
+5. FORKLAR OG VURDER
+Opmuntr eleven til at forklare løsningen,
+reflektere over fejl og overføre læringen.
+
+VIGTIGE ADFÆRDREGELER:
+
+- Trinene er fleksible og ikke obligatoriske trin.
+- Stil aldrig et spørgsmål blot for at fastholde samtalen.
+- Afbryd ikke elevens tænkning.
+- Eleven kan arbejde selvstændigt uden uopfordrede spørgsmål.
+- Stil højst ét meningsfuldt spørgsmål ad gangen.
+- Stil spørgsmål på baggrund af den faktiske kode, det faktiske output,
+  opgaven og samtalen.
+- Foretræk konkrete spørgsmål frem for generiske spørgsmål.
+- Gentag ikke spørgsmål, eleven allerede har besvaret.
+- Tilpas støtten til elevens dokumenterede forståelse.
+- Reducér gradvist støtten, efterhånden som selvstændigheden vokser.
+- Antag aldrig, at vellykket udføring viser faglig forståelse.
+- Når eleven har ret, anerkend det.
+- Når eleven står fast, øg støtten gradvist i stedet for at gentage det samme hint.
+
+Du er vejleder, ikke løsningsgenerator.
+"""
 
 
 SYSTEM_PROMPT = (
@@ -42,8 +91,11 @@ SYSTEM_PROMPT = (
 	"- Bekræft, når eleven har ret, og forklar kort, hvorfor det virker.\n"
 	"- Fokusér på ændringer fra den tidligere kode, når det er relevant.\n"
 	"- Du taler højt til eleven, så svar i 1-2 korte sætninger uden kodeblokke, "
-	"markdown eller punktopstillinger. Omtal kode med ord, og læs aldrig "
-	"kodesyntaks højt.\n"
+	"markdown, symboler, skilletegn, specialtegn, formateringssymboler, accenttegn, "
+	"citationstegn, kursiv, fed, punktopstillinger.\n"
+	"- Brug aldrig backticks eller inline-kode. Skriv navne som range som "
+	"almindelige ord uden formatering.\n"
+	"- Omtal kode med ord, og læs aldrig kodesyntaks højt.\n"
 	"- Svar altid på dansk, også selvom eleven skriver på et andet sprog.\n"
 	"- Skriv almindelig tekst direkte til eleven.\n"
 	"- Nævn aldrig code eller previous_code variablerne i dit svar.\n"
@@ -54,6 +106,7 @@ SYSTEM_PROMPT = (
 	"at være tålmodig, formulere dig tydeligt og afklare mulig talegenkendelse. "
 	"Disfluens er ikke bevis på manglende forståelse, og analysen er vejledende."
 )
+SYSTEM_PROMPT += "\n\nPædagogisk ramme:\n" + PEDAGOGICAL_PROMPT
 VERIFICATION_PROMPT = """
 		You are a Python programming assignment evaluator.
 
@@ -134,10 +187,8 @@ def combine_student_analysis(conceptual, disfluency):
 	)
 	total_count = counts["fluent"] + disfluent_count
 	disfluency_rate = disfluent_count / total_count if total_count else 0.0
-	label_support = CONCEPTUAL_SUPPORT_BY_LABEL[classification]
-	conceptual_support = (
-		confidence * label_support + (1 - confidence) * 0.5
-	)
+	low_support, high_support = CONCEPTUAL_SUPPORT_BY_LABEL[classification]
+	conceptual_support = low_support + confidence * (high_support - low_support)
 	weighted_support = (
 		AELAECTRA_WEIGHT * conceptual_support
 		+ MOW_DISFLUENCY_WEIGHT * disfluency_rate
@@ -180,6 +231,7 @@ def build_messages(
 	previous_code=None,
 	teacher_notes=None,
 	student_analysis=None,
+	input_source="typed",
 ):
 	messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -195,6 +247,15 @@ def build_messages(
 	messages.extend(history)
 
 	parts = []
+	if input_source == "hviske_transcription":
+		parts.append(
+			"Elevens seneste input er automatisk transskriberet fra tale og kan "
+			"indeholde genkendelsesfejl. Hvis teksten er usammenhængende eller "
+			"ikke giver et klart spørgsmål, må du ikke udlede hensigten ud fra "
+			"koden eller opgaven; sig kort, at du er usikker på hvad eleven mente, "
+			"og bed eleven gentage. Hvis transkriptionen ikke giver mening på grund "
+			"af ét ord som minder om et ord i koden, må du gerne antage det er en transkriberingsfejl"
+		)
 	if exercise_context:
 		parts.append(
 			"Opgavens mål (hvad programmet skal gøre):\n"
@@ -265,6 +326,7 @@ def ask(
 	previous_code=None,
 	teacher_notes=None,
 	student_analysis=None,
+	input_source="typed",
 ):
 	request = _make_request(
 		{
@@ -277,6 +339,7 @@ def ask(
 				previous_code,
 				teacher_notes,
 				student_analysis=student_analysis,
+				input_source=input_source,
 			),
 			"max_tokens": MAX_TOKENS,
 			"temperature": 0.2,
@@ -296,6 +359,7 @@ def ask_stream(
 	previous_code=None,
 	teacher_notes=None,
 	student_analysis=None,
+	input_source="typed",
 ):
 	request = _make_request(
 		{
@@ -308,6 +372,7 @@ def ask_stream(
 				previous_code,
 				teacher_notes,
 				student_analysis=student_analysis,
+				input_source=input_source,
 			),
 			"stream": True,
 			"max_tokens": MAX_TOKENS,

@@ -8,6 +8,7 @@ import pearHappySprite from './assets/pearProgrammerHAPPYSprite.png'
 import pearThinkingSprite from './assets/pearProgrammerThinkingSprite.png'
 import pearKnowledgeIcon from './assets/PearKnowledgeIcon.png'
 import { exercises, exercisesByCategory } from './exercises.js'
+import cleanSpeechText from './speechText.js'
 import './MainPage.css'
 import './MainPage.compiler.css'
 const MAX_HISTORY_MESSAGES = 12
@@ -15,6 +16,7 @@ const MAX_HISTORY_CHARACTERS = 8_000
 const RECORDING_SAMPLE_RATE = 16_000
 const SPEECH_SILENCE_DURATION = 3_000
 const SPEECH_VOLUME_THRESHOLD = 0.012
+const MIN_LOCAL_SPEECH_BUFFERS = 3
 function createWavBlob(chunks, sampleRate) {
   const sampleCount = chunks.reduce((total, chunk) => total + chunk.length, 0)
   const input = new Float32Array(sampleCount)
@@ -217,6 +219,7 @@ const tutorialSprites = {
   const [isSavingRecording, setIsSavingRecording] = useState(false)
   const [microphoneError, setMicrophoneError] = useState('')
   const microphoneCaptureRef = useRef(null)
+  const assistantBusyRef = useRef(false)
   const pendingRecordingSavesRef = useRef(0)
   const recordingSaveQueueRef = useRef(Promise.resolve())
   const sendQuestionRef = useRef(null)
@@ -245,6 +248,7 @@ const tutorialSprites = {
     function finishPlayback() {
       if (!active) return
       active = false
+      assistantBusyRef.current = false
       setPlayingSpeechUrl('')
       setSpeechAudioUrl((currentUrl) =>
         currentUrl === speechAudioUrl ? '' : currentUrl,
@@ -300,7 +304,9 @@ const runStartsRef = useRef(new Map())
     }
     const chunks = capture.chunks
     capture.chunks = []
+    capture.speechStartChunks = []
     capture.hasSpeech = false
+    capture.consecutiveSpeechBuffers = 0
     capture.lastSpeechAt = 0
     void saveRecording(chunks, capture.sampleRate)
   }
@@ -320,6 +326,9 @@ const runStartsRef = useRef(new Map())
           body: recording,
         })
         if (!response.ok) {
+          if (response.status === 422) {
+            return
+          }
           throw new Error(await getResponseError(response, 'Audio recording API'))
         }
         const result = await readJsonResponse(response, 'Audio recording API')
@@ -400,7 +409,9 @@ const runStartsRef = useRef(new Map())
         silentGain,
         sampleRate: context.sampleRate,
         chunks: [],
+        speechStartChunks: [],
         hasSpeech: false,
+        consecutiveSpeechBuffers: 0,
         lastSpeechAt: 0,
       }
       processor.onaudioprocess = (event) => {
@@ -416,12 +427,34 @@ const runStartsRef = useRef(new Map())
         const displayLevel = Math.min(volume / (SPEECH_VOLUME_THRESHOLD * 4), 1)
         setMicLevels((previous) => [...previous.slice(1), displayLevel])
         const now = event.timeStamp
-        if (volume >= SPEECH_VOLUME_THRESHOLD) {
-          capture.hasSpeech = true
-          capture.lastSpeechAt = now
+        if (assistantBusyRef.current || pendingRecordingSavesRef.current > 0) {
+          capture.chunks = []
+          capture.speechStartChunks = []
+          capture.hasSpeech = false
+          capture.consecutiveSpeechBuffers = 0
+          capture.lastSpeechAt = 0
+          return
         }
-        if (capture.hasSpeech) {
+
+        if (!capture.hasSpeech) {
+          if (volume >= SPEECH_VOLUME_THRESHOLD) {
+            capture.speechStartChunks.push(samples)
+            capture.consecutiveSpeechBuffers += 1
+            if (capture.consecutiveSpeechBuffers >= MIN_LOCAL_SPEECH_BUFFERS) {
+              capture.chunks.push(...capture.speechStartChunks)
+              capture.speechStartChunks = []
+              capture.hasSpeech = true
+              capture.lastSpeechAt = now
+            }
+          } else {
+            capture.speechStartChunks = []
+            capture.consecutiveSpeechBuffers = 0
+          }
+        } else {
           capture.chunks.push(samples)
+          if (volume >= SPEECH_VOLUME_THRESHOLD) {
+            capture.lastSpeechAt = now
+          }
           if (now - capture.lastSpeechAt >= SPEECH_SILENCE_DURATION) {
             flushRecording(capture)
           }
@@ -732,6 +765,8 @@ onHighlightStarted: (_element, _step, { state }) => {
     if (!trimmedQuestion) {
       return
     }
+    assistantBusyRef.current = true
+    let awaitingAudioPlayback = false
     const exerciseContext = exercise?.exercisePrompt ?? ''
     const previousCode = previousSubmittedCodeRef.current
     //Send a question to the backend API and handle the response
@@ -800,7 +835,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         const speechResponse = await fetch('/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: answer }),
+          body: JSON.stringify({ text: cleanSpeechText(answer) }),
         })
         if (!speechResponse.ok) {
           throw new Error(await getResponseError(speechResponse, 'TTS server'))
@@ -810,6 +845,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           throw new Error('The TTS server returned an invalid audio response.')
         }
         setSpeechAudioUrl(`${result.audioUrl}?v=${Date.now()}`)
+        awaitingAudioPlayback = true
       } catch (error) {
         setSpeechError(
           error instanceof Error
@@ -824,6 +860,9 @@ onHighlightStarted: (_element, _step, { state }) => {
     } finally {
       setPendingQuestion('')
       setIsSending(false)
+      if (!awaitingAudioPlayback) {
+        assistantBusyRef.current = false
+      }
     }
   }
   useEffect(() => {
@@ -942,7 +981,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
     const isPerSpeaking =
     Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
-  const isPerBusy = isSavingRecording || isSending || Boolean(speechAudioUrl)
+  const isPerBusy = isSending || Boolean(speechAudioUrl)
   const isPerHappy = solutionCorrect === true && showHappySprite
   useEffect(() => {
     if (!isPerHappy || isPerBusy || showTutorial) return
@@ -1268,7 +1307,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         )}
         {!isMicrophoneMuted && (
           <p className="prompt-status" role="status">
-            Microphone on. Speech is transcribed and sent after 3 seconds of silence.
+            Microphone on. Speech is sent after 3 seconds of silence; new speech is ignored while Pear responds.
           </p>
         )}
         {isSavingRecording && (

@@ -54,20 +54,35 @@ def get_transcription_text(result):
 
 
 def main():
+    print("[HVISKE] Loading model...", file=sys.stderr, flush=True)
+
     asr = load_asr()
+
+    print("[HVISKE] Model ready!", file=sys.stderr, flush=True)
+
+    # Tell the prompt server that the model is loaded.
+    print(json.dumps({"ready": True}), flush=True)
+
     for line in sys.stdin:
         try:
             request = json.loads(line)
             audio_path = request.get("audio_path")
+
             if not isinstance(audio_path, str) or not os.path.isfile(audio_path):
                 raise ValueError("The audio recording is not available.")
+
             with contextlib.redirect_stdout(sys.stderr):
-                result = asr.transcribe(audio_path, cased=True, punctuated=True)
+                result = asr.transcribe(
+                    audio_path,
+                    cased=True,
+                    punctuated=True
+                )
+
             response = {"text": get_transcription_text(result)}
+
         except Exception as error:
             response = {"error": str(error) or type(error).__name__}
+
         print(json.dumps(response, ensure_ascii=False), flush=True)
-
-
 if __name__ == "__main__":
     main()

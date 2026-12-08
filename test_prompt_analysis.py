@@ -5,16 +5,85 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+from array import array
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from prompt import build_messages, combine_student_analysis
+from prompt import (
+    PEDAGOGICAL_PROMPT,
+    SYSTEM_PROMPT,
+    build_messages,
+    combine_student_analysis,
+)
 import prompt_server
 
 ROOT = Path(__file__).resolve().parent
 
 
 class StudentAnalysisTests(unittest.TestCase):
+    def test_system_prompt_explicitly_forbids_inline_code_formatting(self):
+        self.assertIn("Brug aldrig backticks eller inline-kode.", SYSTEM_PROMPT)
+
+    def test_voice_input_prompt_warns_against_guessing_at_bad_transcripts(self):
+        messages = build_messages(
+            "18:05 P3 med Nynne",
+            input_source="hviske_transcription",
+        )
+
+        self.assertIn("automatisk transskriberet fra tale", messages[-1]["content"])
+        self.assertIn("bed eleven gentage", messages[-1]["content"])
+        typed_messages = build_messages("18:05 P3 med Nynne")
+        self.assertNotIn("automatisk transskriberet", typed_messages[-1]["content"])
+
+    def test_speech_gate_rejects_silence_and_short_noise_spikes(self):
+        silence = array("h", [0] * (480 * 10)).tobytes()
+        transient = array("h", [8000] * 480 + [0] * (480 * 9)).tobytes()
+        intermittent_noise = array(
+            "h",
+            ([8000] * 480 + [0] * 480) * 6,
+        ).tobytes()
+        sustained = array("h", [8000] * (480 * 6)).tobytes()
+
+        self.assertFalse(prompt_server._has_sustained_speech(silence))
+        self.assertFalse(prompt_server._has_sustained_speech(transient))
+        self.assertFalse(prompt_server._has_sustained_speech(intermittent_noise))
+        self.assertTrue(prompt_server._has_sustained_speech(sustained))
+
+    def test_silero_vad_requires_detected_speech_and_minimum_duration(self):
+        class FakeVAD:
+            def __init__(self):
+                self.analysis = {}
+
+            def analyse(self, _audio_path):
+                return self.analysis
+
+        detector = FakeVAD()
+        with patch.object(prompt_server, "_silero_vad_detector", detector):
+            detector.analysis = {
+                "speech_segments": 0,
+                "total_speech_duration": 0,
+            }
+            self.assertFalse(prompt_server._has_speech_activity("unused.wav"))
+
+            detector.analysis = {
+                "speech_segments": 1,
+                "total_speech_duration": 0.1,
+            }
+            self.assertFalse(prompt_server._has_speech_activity("unused.wav"))
+
+            detector.analysis = {
+                "speech_segments": 1,
+                "total_speech_duration": 0.2,
+            }
+            self.assertTrue(prompt_server._has_speech_activity("unused.wav"))
+
+    def test_pedagogical_prompt_is_in_danish_and_used_by_system_prompt(self):
+        self.assertIn("FORUDSIG", PEDAGOGICAL_PROMPT)
+        self.assertIn("UNDERSØG", PEDAGOGICAL_PROMPT)
+        self.assertIn("RET OG TEST", PEDAGOGICAL_PROMPT)
+        self.assertIn("højst ét meningsfuldt spørgsmål ad gangen", PEDAGOGICAL_PROMPT)
+        self.assertIn(PEDAGOGICAL_PROMPT.strip(), SYSTEM_PROMPT)
+
     def test_classifier_module_import_does_not_require_datasets(self):
         script = """
 import builtins
@@ -61,7 +130,7 @@ from speech_analysis.aelaectra import ConceptualClassifier
         })
         self.assertEqual(analysis["disfluency_counts"]["filled_pauses"], 2)
         self.assertEqual(analysis["disfluency_rate"], 0.2)
-        self.assertEqual(analysis["weighted_support_score"], 0.44)
+        self.assertEqual(analysis["weighted_support_score"], 0.152)
         self.assertEqual(analysis["model_outputs"]["aelaectra"], conceptual)
         self.assertEqual(analysis["model_outputs"]["mow_disfluency"], disfluency)
 
@@ -92,8 +161,36 @@ from speech_analysis.aelaectra import ConceptualClassifier
             },
         )
 
-        self.assertEqual(analysis["conceptual_support"], 0.9)
-        self.assertEqual(analysis["weighted_support_score"], 0.72)
+        self.assertEqual(analysis["conceptual_support"], 0.94)
+        self.assertEqual(analysis["weighted_support_score"], 0.752)
+
+    def test_conceptual_support_uses_label_confidence_ranges(self):
+        cases = [
+            ("correct", 0.0, 0.1),
+            ("correct", 1.0, 0.0),
+            ("partial", 0.0, 0.3),
+            ("partial", 1.0, 0.1),
+            ("misconception", 0.0, 0.7),
+            ("misconception", 1.0, 1.0),
+            ("unclear", 0.0, 0.5),
+            ("unclear", 1.0, 0.7),
+            ("irrelevant", 0.0, 0.8),
+            ("irrelevant", 1.0, 1.0),
+        ]
+
+        for classification, confidence, expected in cases:
+            with self.subTest(classification=classification, confidence=confidence):
+                analysis = combine_student_analysis(
+                    {"classification": classification, "confidence": confidence},
+                    {
+                        "fluent": 1,
+                        "fillers": 0,
+                        "repetitions": 0,
+                        "revisions": 0,
+                        "partial_words": 0,
+                    },
+                )
+                self.assertEqual(analysis["conceptual_support"], expected)
 
     def test_server_uses_both_models_for_the_current_response(self):
         class FakeAelaectra:

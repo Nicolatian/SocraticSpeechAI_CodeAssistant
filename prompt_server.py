@@ -1,3 +1,4 @@
+from array import array
 import atexit
 import json
 import math
@@ -34,6 +35,10 @@ MAX_EXERCISE_ID_CHARACTERS = 80
 MAX_HISTORY_MESSAGES = 12
 MAX_HISTORY_CHARACTERS = 8_000
 MAX_AUDIO_RECORDING_SIZE = 32 * 1024 * 1024
+SPEECH_FRAME_SAMPLES = 480
+SPEECH_RMS_THRESHOLD = 0.012
+MIN_SPEECH_FRAMES = 6
+MIN_VAD_SPEECH_DURATION = 0.2
 RECORDING_WAV = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "recording.wav"
 )
@@ -43,32 +48,46 @@ HVISKE_WORKER = os.path.join(
 )
 _AUDIO_RECORDING_LOCK = threading.Lock()
 _HVISKE_WORKER_LOCK = threading.Lock()
+_SILERO_VAD_LOCK = threading.Lock()
 _STUDENT_ANALYSIS_LOCK = threading.Lock()
 _hviske_worker_process = None
+_silero_vad_detector = None
 _aelaectra_classifier = None
 _mow_disfluency_model = None
 
 
-def _analyze_student_response(exercise_context, response):
+def _load_student_models():
     global _aelaectra_classifier, _mow_disfluency_model
+
     with _STUDENT_ANALYSIS_LOCK:
-        if _aelaectra_classifier is None or _mow_disfluency_model is None:
-            from speech_analysis.aelaectra import ConceptualClassifier
-            from speech_analysis.mow_disfluency import MowDisfluency
+        from speech_analysis.aelaectra import ConceptualClassifier
+        from speech_analysis.mow_disfluency import MowDisfluency
 
-            if _aelaectra_classifier is None:
-                _aelaectra_classifier = ConceptualClassifier()
-            if _mow_disfluency_model is None:
-                _mow_disfluency_model = MowDisfluency()
-        aelaectra = _aelaectra_classifier
-        mow_disfluency = _mow_disfluency_model
+        if _aelaectra_classifier is None:
+            print("[STARTUP] Loading Ælæctra...", flush=True)
+            _aelaectra_classifier = ConceptualClassifier()
 
-    conceptual_result = aelaectra.predict(
+        if _mow_disfluency_model is None:
+            print("[STARTUP] Loading Mów...", flush=True)
+            _mow_disfluency_model = MowDisfluency()
+
+        print("[STARTUP] Student analysis models ready!", flush=True)
+
+
+def _analyze_student_response(exercise_context, response):
+    _load_student_models()
+
+    conceptual_result = _aelaectra_classifier.predict(
         exercise_context.strip() or "Python programming",
         response,
     )
-    disfluency_result = mow_disfluency.analyse(response)
-    return combine_student_analysis(conceptual_result, disfluency_result)
+
+    disfluency_result = _mow_disfluency_model.analyse(response)
+
+    return combine_student_analysis(
+        conceptual_result,
+        disfluency_result
+    )
 
 
 def _log_hviske_analysis(user_id, exercise_id, transcription, analysis):
@@ -80,6 +99,61 @@ def _log_hviske_analysis(user_id, exercise_id, transcription, analysis):
             "exercise_id": exercise_id,
             "analysis": analysis,
         },
+    )
+
+
+def _has_sustained_speech(audio_frames):
+    """Reject silence and brief noise spikes before sending audio to ASR."""
+    samples = array("h")
+    samples.frombytes(audio_frames)
+    if sys.byteorder != "little":
+        samples.byteswap()
+
+    consecutive_voiced_frames = 0
+    for start in range(
+        0,
+        len(samples) - SPEECH_FRAME_SAMPLES + 1,
+        SPEECH_FRAME_SAMPLES,
+    ):
+        frame = samples[start : start + SPEECH_FRAME_SAMPLES]
+        rms = math.sqrt(sum(sample * sample for sample in frame) / len(frame)) / 32768
+        if rms >= SPEECH_RMS_THRESHOLD:
+            consecutive_voiced_frames += 1
+            if consecutive_voiced_frames >= MIN_SPEECH_FRAMES:
+                return True
+        else:
+            consecutive_voiced_frames = 0
+    return False
+
+
+def _has_speech_activity(audio_path):
+    """Use Silero VAD to reject sound that does not contain enough speech."""
+    global _silero_vad_detector
+
+    with _SILERO_VAD_LOCK:
+        if _silero_vad_detector is None:
+            from speech_analysis.silerovad import SileroVAD
+
+            _silero_vad_detector = SileroVAD()
+        analysis = _silero_vad_detector.analyse(audio_path)
+
+    if not isinstance(analysis, dict):
+        raise RuntimeError("Silero VAD returned invalid analysis data.")
+    speech_segments = analysis.get("speech_segments")
+    speech_duration = analysis.get("total_speech_duration")
+    if (
+        isinstance(speech_segments, bool)
+        or not isinstance(speech_segments, int)
+        or speech_segments < 0
+        or isinstance(speech_duration, bool)
+        or not isinstance(speech_duration, (int, float))
+        or not math.isfinite(speech_duration)
+        or speech_duration < 0
+    ):
+        raise RuntimeError("Silero VAD returned invalid speech measurements.")
+    return (
+        speech_segments > 0
+        and speech_duration >= MIN_VAD_SPEECH_DURATION
     )
 
 
@@ -105,6 +179,59 @@ def _discard_hviske_worker():
             if pipe is not None:
                 pipe.close()
 
+def _start_hviske_worker():
+    global _hviske_worker_process
+
+    with _HVISKE_WORKER_LOCK:
+        if not os.path.isfile(HVISKE_WORKER):
+            raise RuntimeError(
+                f"Hviske STT worker not found: {HVISKE_WORKER}"
+            )
+
+        if (
+            _hviske_worker_process is not None
+            and _hviske_worker_process.poll() is None
+        ):
+            return
+
+        print("[STARTUP] Starting Hviske worker...", flush=True)
+
+        process = subprocess.Popen(
+            [sys.executable, HVISKE_WORKER],
+            cwd=WORKSPACE_ROOT,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+
+        _hviske_worker_process = process
+
+        # Wait until the worker confirms that the model is loaded.
+        response_line = process.stdout.readline()
+
+        if not response_line:
+            exit_code = process.poll()
+            _discard_hviske_worker()
+            raise RuntimeError(
+                f"Hviske worker failed during startup (exit {exit_code})."
+            )
+
+        try:
+            response = json.loads(response_line)
+        except json.JSONDecodeError as error:
+            _discard_hviske_worker()
+            raise RuntimeError(
+                "Invalid readiness response from Hviske worker."
+            ) from error
+
+        if response.get("ready") is not True:
+            _discard_hviske_worker()
+            raise RuntimeError(
+                "Hviske worker did not report readiness."
+            )
+
+        print("[STARTUP] Hviske V6 ready!", flush=True)
 
 def _transcribe_recording(audio_path):
     global _hviske_worker_process
@@ -166,6 +293,11 @@ atexit.register(_discard_hviske_worker)
 
 class PromptRequestHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+
+    def log_request(self, code="-", size="-"):
+        if self.path == "/api/audio-recording" and code == 422:
+            return
+        super().log_request(code, size)
 
     def _send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
@@ -427,22 +559,54 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if not _has_sustained_speech(audio_frames):
+            self._send_json(
+                422,
+                {"error": "No sustained speech detected. Please speak clearly and try again."},
+            )
+            return
+
         with _AUDIO_RECORDING_LOCK:
             temporary_path = None
             try:
-                with tempfile.NamedTemporaryFile(
-                    dir=os.path.dirname(RECORDING_WAV),
-                    prefix=".recording-",
-                    suffix=".wav",
-                    delete=False,
-                ) as temporary_file:
-                    temporary_path = temporary_file.name
-                    temporary_file.write(audio_data)
-                os.replace(temporary_path, RECORDING_WAV)
-            except OSError:
-                self.log_error("Could not save microphone recording.")
-                self._send_json(500, {"error": "Could not save the audio recording."})
-                return
+                try:
+                    with tempfile.NamedTemporaryFile(
+                        dir=os.path.dirname(RECORDING_WAV),
+                        prefix=".recording-",
+                        suffix=".wav",
+                        delete=False,
+                    ) as temporary_file:
+                        temporary_path = temporary_file.name
+                        temporary_file.write(audio_data)
+                except OSError:
+                    self.log_error("Could not save microphone recording.")
+                    self._send_json(500, {"error": "Could not save the audio recording."})
+                    return
+
+                try:
+                    has_speech = _has_speech_activity(temporary_path)
+                except (ImportError, OSError, RuntimeError, ValueError) as error:
+                    self.log_error("Could not run Silero VAD: %s", error)
+                    self._send_json(
+                        502,
+                        {"error": "Speech detection failed; the recording was not transcribed."},
+                    )
+                    return
+
+                if not has_speech:
+                    self._send_json(
+                        422,
+                        {"error": "Silero VAD did not detect speech. Please speak clearly and try again."},
+                    )
+                    return
+
+                try:
+                    os.replace(temporary_path, RECORDING_WAV)
+                    temporary_path = None
+                except OSError:
+                    self.log_error("Could not save microphone recording.")
+                    self._send_json(500, {"error": "Could not save the audio recording."})
+                    return
             finally:
                 if temporary_path and os.path.exists(temporary_path):
                     try:
@@ -652,7 +816,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         if self.path == "/api/ask/stream":
             self._handle_streamed_ask(
                 question.strip(), code, history, exercise_context, previous_code,
-                user_id, exercise_id, student_analysis
+                user_id, exercise_id, student_analysis, input_source
             )
             return
 
@@ -664,6 +828,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                 exercise_context,
                 previous_code,
                 student_analysis=student_analysis,
+                input_source=input_source,
             )
         except RuntimeError as error:
             self._send_json(502, {"error": str(error)})
@@ -697,6 +862,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         user_id,
         exercise_id,
         student_analysis,
+        input_source,
     ):
         try:
             tokens = ask_stream(
@@ -706,6 +872,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                 exercise_context,
                 previous_code,
                 student_analysis=student_analysis,
+                input_source=input_source,
             )
         except RuntimeError as error:
             self._send_json(502, {"error": str(error)})
@@ -761,10 +928,25 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
 
 def main():
     init_db()
+
+    print("\n========== PEAR STARTUP ==========", flush=True)
+
+    # Load Ælæctra and Mów.
+    _load_student_models()
+
+    # Start Hviske and wait for model readiness.
+    _start_hviske_worker()
+
+    print("==================================", flush=True)
+    print("[STARTUP] All prompt models ready!", flush=True)
+
     server = ThreadingHTTPServer((HOST, PORT), PromptRequestHandler)
-    print(f"Prompt API listening on http://{HOST}:{PORT}", flush=True)
+
+    print(
+        f"Prompt API listening on http://{HOST}:{PORT}",
+        flush=True
+    )
+
     server.serve_forever()
-
-
 if __name__ == "__main__":
     main()
