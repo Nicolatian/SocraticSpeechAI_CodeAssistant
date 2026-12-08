@@ -792,6 +792,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         { role: 'user', content: trimmedQuestion },
         { role: 'assistant', content: answer },
       ])
+      setPendingQuestion('')
       setStreamingAnswer('')
       previousSubmittedCodeRef.current = codeToSend
       setSentCodeCharacters(codeCharacters)
