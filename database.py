@@ -10,6 +10,29 @@ from pathlib import Path
 DB_PATH = Path(__file__).with_name("pear_logs.db")
 
 
+def _migrate_legacy_id_table(
+    connection, table, id_column, columns, order_by, create_statement
+):
+    primary_key = [
+        row[1]
+        for row in connection.execute(f"PRAGMA table_info({table})")
+        if row[5]
+    ]
+    if primary_key == [id_column]:
+        return
+
+    migrated_table = f"{table}_migrated"
+    connection.execute(create_statement.replace("{table}", migrated_table))
+    column_list = ", ".join(columns)
+    connection.execute(f"""
+        INSERT INTO {migrated_table} ({column_list})
+        SELECT {column_list} FROM {table}
+        ORDER BY {order_by}
+    """)
+    connection.execute(f"DROP TABLE {table}")
+    connection.execute(f"ALTER TABLE {migrated_table} RENAME TO {table}")
+
+
 def init_db():
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
@@ -38,6 +61,23 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users(user_id)
             )
         """)
+        _migrate_legacy_id_table(
+            connection,
+            "events",
+            "event_id",
+            ("user_id", "event_type", "details", "created_at"),
+            "created_at, user_id, event_id",
+            """
+                CREATE TABLE {table} (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    event_type TEXT NOT NULL,
+                    details TEXT NOT NULL DEFAULT '{}',
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(user_id)
+                )
+            """,
+        )
         connection.execute("""
             CREATE TABLE IF NOT EXISTS conversations (
                 conversation_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -56,6 +96,24 @@ def init_db():
             connection.execute(
                 "ALTER TABLE conversations ADD COLUMN exercise_id TEXT"
             )
+        _migrate_legacy_id_table(
+            connection,
+            "conversations",
+            "conversation_id",
+            ("user_id", "exercise_id", "question", "answer", "created_at"),
+            "created_at, user_id, conversation_id",
+            """
+                CREATE TABLE {table} (
+                    conversation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    exercise_id TEXT,
+                    question TEXT NOT NULL,
+                    answer TEXT NOT NULL,
+                    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(user_id)
+                )
+            """,
+        )
 
 
 def log_login(user_id):

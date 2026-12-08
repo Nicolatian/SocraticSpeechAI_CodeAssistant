@@ -1,4 +1,5 @@
 import os
+import torch
 import soundfile as sf
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 import time
@@ -12,7 +13,7 @@ if not os.path.isdir(MODEL_DIR):
 
 model = ChatterboxMultilingualTTS.from_local(
     MODEL_DIR,
-    device="cuda"
+    device="cuda" if torch.cuda.is_available() else "cpu"
 )
 
 print("Model loaded!")

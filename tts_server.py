@@ -1,6 +1,7 @@
 
 from flask import Flask, request, jsonify, send_file
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+import torch
 import soundfile as sf
 import io
 import os
@@ -17,10 +18,12 @@ tts_lock = threading.Lock()
 print("Loading TTS model...")
 
 start = time.perf_counter()
+device = "cuda" if torch.cuda.is_available() else "cpu"
+print(f"Using TTS device: {device}")
 
 if not os.path.isdir(MODEL_DIR):
     raise FileNotFoundError(f"Chatterbox model directory not found: {MODEL_DIR}")
-model = ChatterboxMultilingualTTS.from_local(MODEL_DIR, device="cuda")
+model = ChatterboxMultilingualTTS.from_local(MODEL_DIR, device=device)
 
 print(f"Model loaded in {time.perf_counter() - start:.2f} seconds!")
 

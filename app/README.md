@@ -53,12 +53,15 @@ Chatterbox's PyPI metadata pins PyTorch 2.6 on Python 3.12, so install it with
 `conformer` and `s3tokenizer` also declare PyTorch as a dependency, so install
 them with `--no-deps` to avoid replacing that stack; their other runtime
 dependencies are listed in `requirements-tts.txt`.
-Verify that CUDA is available:
+Verify that CUDA is available in the TTS environment:
 
 ```bash
 env -u LD_LIBRARY_PATH /workspace/venv-tts/bin/python -c \
   'import torch; print(torch.__version__, torch.cuda.is_available())'
 ```
+
+The TTS server uses CUDA when available and falls back to CPU when the TTS
+environment has a CPU-only PyTorch build. CPU speech generation may be slower.
 
 The prompt API uses the development container's Python environment for student
 response analysis. TTS runs in the separate Python environment so its CUDA

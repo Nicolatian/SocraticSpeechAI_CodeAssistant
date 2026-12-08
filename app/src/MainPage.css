@@ -742,3 +742,23 @@ button.prompt-submit:not(:disabled):active {
     flex: 1 0 auto;
   }
 }
+
+.next-exercise-solved:not(:active) {
+  box-shadow: 3px 4px 0 #17121d, 0 0 8px rgb(147 199 110 / 45%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .next-exercise-solved:not(:active) {
+    animation: next-exercise-green-glow 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes next-exercise-green-glow {
+  0%, 100% {
+    box-shadow: 3px 4px 0 #17121d, 0 0 4px rgb(147 199 110 / 25%);
+  }
+
+  50% {
+    box-shadow: 3px 4px 0 #17121d, 0 0 12px 3px rgb(147 199 110 / 60%);
+  }
+}

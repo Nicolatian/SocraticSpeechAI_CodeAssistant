@@ -1352,7 +1352,7 @@ onHighlightStarted: (_element, _step, { state }) => {
               )}
               {exerciseIndex < categoryExercises.length - 1 && (
                 <button
-                  className="prompt-submit"
+                  className={`prompt-submit${solutionCorrect === true ? ' next-exercise-solved' : ''}`}
                   type="button"
                   disabled={isSending || isRunningCode}
                   onClick={() => loadExercise(selectedCategory, exerciseIndex + 1)}
