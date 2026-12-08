@@ -102,6 +102,22 @@ def _log_hviske_analysis(user_id, exercise_id, transcription, analysis):
     )
 
 
+def _log_verified_completion(user_id, exercise_id, solution_result, student_analysis):
+    if not solution_result["speak_praise"]:
+        return False
+
+    return log_event(
+        user_id,
+        "exercise_solution_verified",
+        {
+            "exercise_id": exercise_id,
+            "solution_correct": solution_result["solution_correct"],
+            "classification": student_analysis["classification"],
+            "weighted_support_score": student_analysis.get("weighted_support_score"),
+        },
+    )
+
+
 def _has_sustained_speech(audio_frames):
     """Reject silence and brief noise spikes before sending audio to ASR."""
     samples = array("h")
@@ -434,6 +450,9 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         code = payload.get("code")
         output = payload.get("output")
         error = payload.get("error")
+        student_analysis = payload.get("studentAnalysis")
+        user_id = payload.get("userId")
+        exercise_id = payload.get("exerciseId")
 
         if (
             not isinstance(exercise_prompt, str)
@@ -449,19 +468,53 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         try:
-            solution_correct = verify_solution(
+            solution_result = verify_solution(
                 exercise_prompt,
                 verification_criteria,
                 code,
                 output,
-                error
+                error,
+                student_analysis,
             )
+        except ValueError as error:
+            self._send_json(400, {"error": str(error)})
+            return
         except RuntimeError as error:
             self.log_error("Could not verify student solution.")
             self._send_json(502, {"error": str(error)})
             return
 
-        self._send_json(200, {"solutionCorrect": solution_correct})
+        if solution_result["speak_praise"]:
+            if (
+                not isinstance(user_id, str)
+                or not user_id.strip()
+                or len(user_id) > 80
+                or not isinstance(exercise_id, str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", exercise_id)
+            ):
+                self._send_json(400, {"error": "Invalid completion logging information."})
+                return
+
+            try:
+                logged = _log_verified_completion(
+                    user_id.strip(),
+                    exercise_id,
+                    solution_result,
+                    student_analysis,
+                )
+            except (sqlite3.Error, TypeError, ValueError):
+                self.log_error("Could not save verified exercise completion.")
+                self._send_json(500, {"error": "Could not save exercise completion."})
+                return
+
+            if not logged:
+                self._send_json(404, {"error": "User not found; completion was not logged."})
+                return
+
+        self._send_json(200, {
+            "solutionCorrect": solution_result["solution_correct"],
+            "speakPraise": solution_result["speak_praise"],
+        })
 
     def _handle_log_login(self):
         payload = self._read_log_payload()
@@ -892,6 +945,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             self.wfile.flush()
 
         try:
+            send_event({"studentAnalysis": student_analysis})
             answer_parts = []
             for token in tokens:
                 answer_parts.append(token)

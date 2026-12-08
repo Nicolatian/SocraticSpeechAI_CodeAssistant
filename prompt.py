@@ -427,7 +427,25 @@ def ask_stream(
 
 	return iter_tokens()
 
-def verify_solution(exercise_prompt, verification_criteria, code, output, error=None):
+def verify_solution(
+    exercise_prompt,
+    verification_criteria,
+    code,
+    output,
+    error=None,
+    student_analysis=None,
+):
+    classification = None
+    if student_analysis is not None:
+        if not isinstance(student_analysis, dict):
+            raise ValueError("Student analysis must be an object.")
+        classification = student_analysis.get("classification")
+        if (
+            not isinstance(classification, str)
+            or classification not in CONCEPTUAL_SUPPORT_BY_LABEL
+        ):
+            raise ValueError("Student analysis has an unknown classification.")
+
     messages = [
         {
             "role": "system",
@@ -457,5 +475,12 @@ def verify_solution(exercise_prompt, verification_criteria, code, output, error=
         result = json.load(response)
 
     answer = result["choices"][0]["message"]["content"].strip()
+    solution_correct = answer.upper() == "TRUE"
 
-    return answer.upper() == "TRUE"
+    return {
+        "solution_correct": solution_correct,
+        "speak_praise": (
+            solution_correct
+            and classification in {"partial", "correct"}
+        ),
+    }

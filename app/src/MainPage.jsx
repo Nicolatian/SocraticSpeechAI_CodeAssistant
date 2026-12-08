@@ -225,6 +225,7 @@ const tutorialSprites = {
   const sendQuestionRef = useRef(null)
   const [sentCodeCharacters, setSentCodeCharacters] = useState(null)
   const [history, setHistory] = useState([])
+  const studentAnalysisRef = useRef(null)
     useEffect(() => {
     const audio = speechAudioRef.current
     if (!speechAudioUrl || !audio) return
@@ -290,6 +291,9 @@ const [solutionCorrect, setSolutionCorrect] = useState(null)
 const [isVerifying, setIsVerifying] = useState(false)
 const [verificationError, setVerificationError] = useState('')
 const verificationRunsRef = useRef(new Map())
+const latestSuccessfulRunRef = useRef(null)
+const lastPraisedRunIdRef = useRef(null)
+const [completionPraiseShown, setCompletionPraiseShown] = useState(false)
 const [codeWorks, setCodeWorks] = useState(false)
 const [hasRunCode, setHasRunCode] = useState(false)
 const [isRunningCode, setIsRunningCode] = useState(false)
@@ -679,21 +683,24 @@ onHighlightStarted: (_element, _step, { state }) => {
   setCodeWorks(result.codeWorks)
   setHasRunCode(true)
   setIsRunningCode(false)
+  latestSuccessfulRunRef.current = null
   // Only verify code that executed successfully
   if (
     result.codeWorks &&
     verificationRun?.exercisePrompt &&
     verificationRun.verificationCriteria.length > 0
   ) {
+    latestSuccessfulRunRef.current = {
+      ...verificationRun,
+      output: result.output,
+      runId: result.id,
+    }
     verifySolution(
-  {
-    exercisePrompt: verificationRun.exercisePrompt,
-    verificationCriteria: verificationRun.verificationCriteria,
-  },
-  verificationRun.code,
-  result.output,
-  result.id
-)
+      verificationRun,
+      verificationRun.code,
+      result.output,
+      result.id,
+    )
   } else {
     setSolutionCorrect(false)
   }
@@ -725,6 +732,10 @@ onHighlightStarted: (_element, _step, { state }) => {
     previousSubmittedCodeRef.current = exercise.starterCode
     setEditorScrollTop(0)
     setHistory([])
+    studentAnalysisRef.current = null
+    latestSuccessfulRunRef.current = null
+    lastPraisedRunIdRef.current = null
+    setCompletionPraiseShown(false)
     setRequestError('')
     setSpeechError('')
     setSpeechAudioUrl('')
@@ -777,6 +788,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSpeechAudioUrl('')
     setStreamingAnswer('')
     setSentCodeCharacters(null)
+    studentAnalysisRef.current = null
     try {
       const response = await fetch('/api/ask/stream', {
         method: 'POST',
@@ -812,6 +824,11 @@ onHighlightStarted: (_element, _step, { state }) => {
           setStreamingAnswer(answer)
         } else if (typeof event.warning === 'string') {
           setRequestError(event.warning)
+        } else if (
+          event.studentAnalysis &&
+          typeof event.studentAnalysis === 'object'
+        ) {
+          studentAnalysisRef.current = event.studentAnalysis
         } else if (typeof event.error === 'string') {
           throw new Error(event.error)
         } else if (event.done === true) {
@@ -853,6 +870,20 @@ onHighlightStarted: (_element, _step, { state }) => {
             : 'Speech could not be generated.',
         )
       }
+      const completedRun = latestSuccessfulRunRef.current
+      if (
+        completedRun &&
+        completedRun.exerciseId === selectedCategory &&
+        completedRun.code === codeToSend &&
+        completedRun.runId !== lastPraisedRunIdRef.current
+      ) {
+        await verifySolution(
+          completedRun,
+          completedRun.code,
+          completedRun.output,
+          completedRun.runId,
+        )
+      }
     } catch (error) {
       setRequestError(
         error instanceof Error ? error.message : 'Could not send the question.',
@@ -868,7 +899,13 @@ onHighlightStarted: (_element, _step, { state }) => {
   useEffect(() => {
     sendQuestionRef.current = sendQuestion
   })
-  async function verifySolution(exercise, code, output, runId) {
+  async function verifySolution(
+    exercise,
+    code,
+    output,
+    runId,
+    studentAnalysis = studentAnalysisRef.current,
+  ) {
   setIsVerifying(true)
   setSolutionCorrect(null)
   setVerificationError('')
@@ -882,6 +919,9 @@ onHighlightStarted: (_element, _step, { state }) => {
         code,
         output,
         error: null,
+        studentAnalysis,
+        userId,
+        exerciseId: selectedCategory,
       }),
     })
     if (!response.ok) {
@@ -893,12 +933,42 @@ onHighlightStarted: (_element, _step, { state }) => {
       response,
       'Solution verification API'
     )
-    if (typeof result.solutionCorrect !== 'boolean') {
+    if (
+      typeof result.solutionCorrect !== 'boolean' ||
+      typeof result.speakPraise !== 'boolean'
+    ) {
       throw new Error('The verification API returned an invalid result.')
     }
     if (runId === runIdRef.current) {
     setSolutionCorrect(result.solutionCorrect)
     setShowHappySprite(result.solutionCorrect)
+    if (result.speakPraise) {
+      lastPraisedRunIdRef.current = runId
+      setCompletionPraiseShown(true)
+      assistantBusyRef.current = true
+      try {
+        const speechResponse = await fetch('/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: 'Godt gået' }),
+        })
+        if (!speechResponse.ok) {
+          throw new Error(await getResponseError(speechResponse, 'TTS server'))
+        }
+        const speechResult = await readJsonResponse(speechResponse, 'TTS server')
+        if (typeof speechResult.audioUrl !== 'string') {
+          throw new Error('The TTS server returned an invalid audio response.')
+        }
+        setSpeechAudioUrl(`${speechResult.audioUrl}?v=${Date.now()}`)
+      } catch (error) {
+        assistantBusyRef.current = false
+        setSpeechError(
+          error instanceof Error
+            ? `Speech could not be generated: ${error.message}`
+            : 'Speech could not be generated.',
+        )
+      }
+    }
 }
   } catch (error) {
   if (runId === runIdRef.current) {
@@ -938,6 +1008,8 @@ onHighlightStarted: (_element, _step, { state }) => {
     setCodeWorks(false)
     setHasRunCode(false)
     setSolutionCorrect(null)
+    setCompletionPraiseShown(false)
+    latestSuccessfulRunRef.current = null
     setVerificationError('')
   }
   function handleRunCode() {
@@ -957,11 +1029,14 @@ onHighlightStarted: (_element, _step, { state }) => {
     runIdRef.current = runId
     setIsRunningCode(true)
     setSolutionCorrect(null)
+    setCompletionPraiseShown(false)
+    latestSuccessfulRunRef.current = null
     setVerificationError('')
     verificationRunsRef.current.set(runId, {
       exercisePrompt: selectedExercise?.exercisePrompt ?? '',
       verificationCriteria: selectedExercise?.verificationCriteria ?? [],
       code,
+      exerciseId: selectedCategory,
     })
     setConsoleOutput('Running code...')
     setCodeWorks(false)
@@ -1215,13 +1290,12 @@ onHighlightStarted: (_element, _step, { state }) => {
                     : 'Code has an error'
                   : 'Not run yet'}
             </span>
-            {userId && (
-              <span>
-                {runCount === null ? 'Loading run count…' : `Your run #${runCount}`}
-              </span>
-              
-            )}
           </div>
+          {completionPraiseShown && (
+            <p className="python-console-success" role="status">
+              Godt gået! Opgaven er løst.
+            </p>
+          )}
           {runTrackingError && (
             <p className="python-console-tracking-error" role="alert">
               Run count could not be updated: {runTrackingError}
@@ -1298,42 +1372,6 @@ onHighlightStarted: (_element, _step, { state }) => {
 </details>
             </nav>
           </section>
-        )}
-
-        {isSending && (
-          <p className="prompt-status" role="status">
-            Generating response…
-          </p>
-        )}
-        {!isMicrophoneMuted && (
-          <p className="prompt-status" role="status">
-            Microphone on. Speech is sent after 3 seconds of silence; new speech is ignored while Pear responds.
-          </p>
-        )}
-        {isSavingRecording && (
-          <p className="prompt-status" role="status">
-            Processing microphone recording…
-          </p>
-        )}
-        {microphoneError && (
-          <p className="prompt-error" role="alert">
-            {microphoneError}
-          </p>
-        )}
-        {requestError && (
-          <p className="prompt-error" role="alert">
-            {requestError}
-          </p>
-        )}
-        {speechError && (
-          <p className="prompt-error" role="alert">
-            {speechError}
-          </p>
-        )}
-        {sentCodeCharacters !== null && (
-          <p className="prompt-context-status" role="status">
-            Sent current editor code ({sentCodeCharacters} characters).
-          </p>
         )}
       </section>
     </main>

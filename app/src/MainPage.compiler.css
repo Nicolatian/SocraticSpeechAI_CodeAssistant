@@ -88,6 +88,13 @@
   font-size: 0.8rem;
 }
 
+.python-console-success {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  color: #8fe3a1;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 900px) {
   .editor-and-output {
     grid-template-columns: minmax(0, 1fr);

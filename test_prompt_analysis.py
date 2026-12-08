@@ -1,4 +1,5 @@
 import csv
+from io import BytesIO
 import unittest
 import json
 import sqlite3
@@ -14,6 +15,7 @@ from prompt import (
     SYSTEM_PROMPT,
     build_messages,
     combine_student_analysis,
+    verify_solution,
 )
 import prompt_server
 
@@ -21,6 +23,112 @@ ROOT = Path(__file__).resolve().parent
 
 
 class StudentAnalysisTests(unittest.TestCase):
+    def test_solution_verification_enables_praise_for_partial_or_correct_analysis(self):
+        for classification in ("partial", "correct"):
+            response = BytesIO(json.dumps({
+                "choices": [{"message": {"content": "TRUE"}}],
+            }).encode("utf-8"))
+            with self.subTest(classification=classification), patch(
+                "prompt._open",
+                return_value=response,
+            ):
+                result = verify_solution(
+                    "Make the program print the result.",
+                    ["The program prints the correct result."],
+                    "print(2)",
+                    "2",
+                    student_analysis={
+                        "classification": classification,
+                    },
+                )
+
+            self.assertEqual(
+                result,
+                {"solution_correct": True, "speak_praise": True},
+            )
+
+    def test_solution_verification_does_not_enable_praise_for_other_labels(self):
+        response = BytesIO(json.dumps({
+            "choices": [{"message": {"content": "TRUE"}}],
+        }).encode("utf-8"))
+        with patch("prompt._open", return_value=response):
+            result = verify_solution(
+                "Make the program print the result.",
+                ["The program prints the correct result."],
+                "print(2)",
+                "2",
+                student_analysis={
+                    "classification": "unclear",
+                    "weighted_support_score": 0.65,
+                },
+            )
+
+        self.assertEqual(
+            result,
+            {"solution_correct": True, "speak_praise": False},
+        )
+
+    def test_solution_verification_does_not_enable_praise_until_code_is_correct(self):
+        response = BytesIO(json.dumps({
+            "choices": [{"message": {"content": "FALSE"}}],
+        }).encode("utf-8"))
+        with patch("prompt._open", return_value=response):
+            result = verify_solution(
+                "Make the program print the result.",
+                ["The program prints the correct result."],
+                "print(1)",
+                "1",
+                student_analysis={
+                    "classification": "correct",
+                    "weighted_support_score": 0.01,
+                },
+            )
+
+        self.assertEqual(
+            result,
+            {"solution_correct": False, "speak_praise": False},
+        )
+
+    def test_completion_is_logged_only_when_code_and_classification_succeed(self):
+        student_analysis = {
+            "classification": "partial",
+            "weighted_support_score": 0.18,
+        }
+        successful_result = {
+            "solution_correct": True,
+            "speak_praise": True,
+        }
+        with patch.object(prompt_server, "log_event", return_value=True) as log_event:
+            logged = prompt_server._log_verified_completion(
+                "user-1",
+                "array-indexing",
+                successful_result,
+                student_analysis,
+            )
+
+        self.assertTrue(logged)
+        log_event.assert_called_once_with(
+            "user-1",
+            "exercise_solution_verified",
+            {
+                "exercise_id": "array-indexing",
+                "solution_correct": True,
+                "classification": "partial",
+                "weighted_support_score": 0.18,
+            },
+        )
+
+        with patch.object(prompt_server, "log_event") as log_event:
+            logged = prompt_server._log_verified_completion(
+                "user-1",
+                "array-indexing",
+                {"solution_correct": True, "speak_praise": False},
+                {"classification": "unclear"},
+            )
+
+        self.assertFalse(logged)
+        log_event.assert_not_called()
+
     def test_system_prompt_explicitly_forbids_inline_code_formatting(self):
         self.assertIn("Brug aldrig backticks eller inline-kode.", SYSTEM_PROMPT)
 
