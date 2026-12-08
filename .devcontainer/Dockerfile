@@ -28,7 +28,10 @@ RUN git init /opt/llama.cpp && \
 ENV PATH="/opt/llama.cpp/build/bin:${PATH}"
 ENV LD_LIBRARY_PATH="/usr/local/cuda-13.0/targets/sbsa-linux/lib:${LD_LIBRARY_PATH}"
 
+COPY speech_analysis/requirements-vad.txt /tmp/requirements-vad.txt
+
 RUN python -m pip install --no-cache-dir \
-      onnxruntime librosa scikit-learn "transformers==4.57.1"
+      onnxruntime librosa scikit-learn "transformers==4.57.1" && \
+    python -m pip install --no-cache-dir -r /tmp/requirements-vad.txt
 
 WORKDIR /workspace

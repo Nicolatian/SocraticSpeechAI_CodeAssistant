@@ -700,9 +700,13 @@ onHighlightStarted: (_element, _step, { state }) => {
       verificationRun.code,
       result.output,
       result.id,
+      true,
     )
   } else {
     setSolutionCorrect(false)
+    if (!result.codeWorks) {
+      incorrectCodeFeedback()
+    }
   }
 }
     worker.onerror = (event) => {
@@ -762,6 +766,34 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
   function saveHistory(messages) {
     setHistory(messages)
+  }
+  async function speakFeedback(text) {
+    assistantBusyRef.current = true
+    try {
+      const response = await fetch('/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      })
+      if (!response.ok) {
+        throw new Error(await getResponseError(response, 'TTS server'))
+      }
+      const result = await readJsonResponse(response, 'TTS server')
+      if (typeof result.audioUrl !== 'string') {
+        throw new Error('The TTS server returned an invalid audio response.')
+      }
+      setSpeechAudioUrl(`${result.audioUrl}?v=${Date.now()}`)
+    } catch (error) {
+      assistantBusyRef.current = false
+      setSpeechError(
+        error instanceof Error
+          ? `Speech could not be generated: ${error.message}`
+          : 'Speech could not be generated.',
+      )
+    }
+  }
+  function incorrectCodeFeedback() {
+    void speakFeedback('Hvorfor tror du den fejlede?')
   }
   async function sendQuestion(
     prompt,
@@ -904,7 +936,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     code,
     output,
     runId,
-    studentAnalysis = studentAnalysisRef.current,
+    speakIncorrectFeedback = false,
   ) {
   setIsVerifying(true)
   setSolutionCorrect(null)
@@ -919,7 +951,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         code,
         output,
         error: null,
-        studentAnalysis,
+        studentAnalysis: studentAnalysisRef.current,
         userId,
         exerciseId: selectedCategory,
       }),
@@ -945,29 +977,9 @@ onHighlightStarted: (_element, _step, { state }) => {
     if (result.speakPraise) {
       lastPraisedRunIdRef.current = runId
       setCompletionPraiseShown(true)
-      assistantBusyRef.current = true
-      try {
-        const speechResponse = await fetch('/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: 'Godt gået' }),
-        })
-        if (!speechResponse.ok) {
-          throw new Error(await getResponseError(speechResponse, 'TTS server'))
-        }
-        const speechResult = await readJsonResponse(speechResponse, 'TTS server')
-        if (typeof speechResult.audioUrl !== 'string') {
-          throw new Error('The TTS server returned an invalid audio response.')
-        }
-        setSpeechAudioUrl(`${speechResult.audioUrl}?v=${Date.now()}`)
-      } catch (error) {
-        assistantBusyRef.current = false
-        setSpeechError(
-          error instanceof Error
-            ? `Speech could not be generated: ${error.message}`
-            : 'Speech could not be generated.',
-        )
-      }
+      await speakFeedback('Det er korrekt, godt gået!')
+    } else if (speakIncorrectFeedback && !result.solutionCorrect) {
+      incorrectCodeFeedback()
     }
 }
   } catch (error) {

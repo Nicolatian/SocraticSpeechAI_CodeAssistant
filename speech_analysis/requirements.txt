@@ -1,4 +1,4 @@
-silero-vad==6.3
+-r requirements-vad.txt
 librosa
 soundfile
 scipy
