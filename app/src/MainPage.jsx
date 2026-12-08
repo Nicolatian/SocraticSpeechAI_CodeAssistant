@@ -795,6 +795,9 @@ onHighlightStarted: (_element, _step, { state }) => {
   function incorrectCodeFeedback() {
     void speakFeedback('Hvorfor tror du den fejlede?')
   }
+  function correctCodeFeedback() {
+    void speakFeedback('Kan du forklare hvordan du fik det til at virke?')
+  }
   async function sendQuestion(
     prompt,
     {
@@ -975,10 +978,12 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSolutionCorrect(result.solutionCorrect)
     setShowHappySprite(result.solutionCorrect)
     if (result.speakPraise) {
-      lastPraisedRunIdRef.current = runId
       setCompletionPraiseShown(true)
-      await speakFeedback('Det er korrekt, godt gået!')
-    } else if (speakIncorrectFeedback && !result.solutionCorrect) {
+    }
+    if (result.solutionCorrect) {
+      lastPraisedRunIdRef.current = runId
+      correctCodeFeedback()
+    } else if (speakIncorrectFeedback) {
       incorrectCodeFeedback()
     }
 }
