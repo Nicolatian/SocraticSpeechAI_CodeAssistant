@@ -89,7 +89,7 @@ class StudentAnalysisTests(unittest.TestCase):
             {"solution_correct": False, "speak_praise": False},
         )
 
-    def test_completion_is_logged_only_when_code_and_classification_succeed(self):
+    def test_correct_completion_is_logged_even_without_praise(self):
         student_analysis = {
             "classification": "partial",
             "weighted_support_score": 0.18,
@@ -112,8 +112,10 @@ class StudentAnalysisTests(unittest.TestCase):
             "exercise_solution_verified",
             {
                 "exercise_id": "array-indexing",
+                "condition_id": None,
                 "solution_correct": True,
                 "classification": "partial",
+                "analysis": student_analysis,
                 "weighted_support_score": 0.18,
             },
         )
@@ -126,8 +128,19 @@ class StudentAnalysisTests(unittest.TestCase):
                 {"classification": "unclear"},
             )
 
-        self.assertFalse(logged)
-        log_event.assert_not_called()
+        self.assertTrue(logged)
+        log_event.assert_called_once_with(
+            "user-1",
+            "exercise_solution_verified",
+            {
+                "exercise_id": "array-indexing",
+                "condition_id": None,
+                "solution_correct": True,
+                "classification": "unclear",
+                "analysis": {"classification": "unclear"},
+                "weighted_support_score": None,
+            },
+        )
 
     def test_system_prompt_explicitly_forbids_inline_code_formatting(self):
         self.assertIn("Brug aldrig backticks eller inline-kode.", SYSTEM_PROMPT)
@@ -169,21 +182,43 @@ class StudentAnalysisTests(unittest.TestCase):
         with patch.object(prompt_server, "_silero_vad_detector", detector):
             detector.analysis = {
                 "speech_segments": 0,
+                "pauses_count": 0,
+                "pauses_durations": [],
                 "total_speech_duration": 0,
             }
             self.assertFalse(prompt_server._has_speech_activity("unused.wav"))
 
             detector.analysis = {
                 "speech_segments": 1,
+                "pauses_count": 0,
+                "pauses_durations": [],
                 "total_speech_duration": 0.1,
             }
             self.assertFalse(prompt_server._has_speech_activity("unused.wav"))
 
             detector.analysis = {
                 "speech_segments": 1,
+                "pauses_count": 1,
+                "pauses_durations": [0.65],
                 "total_speech_duration": 0.2,
             }
             self.assertTrue(prompt_server._has_speech_activity("unused.wav"))
+
+    def test_silero_vad_analysis_preserves_pause_durations(self):
+        class FakeVAD:
+            def analyse(self, _audio_path):
+                return {
+                    "speech_segments": 2,
+                    "pauses_count": 1,
+                    "pauses_durations": [0.65],
+                    "total_speech_duration": 1.25,
+                }
+
+        with patch.object(prompt_server, "_silero_vad_detector", FakeVAD()):
+            analysis = prompt_server._analyze_silero_vad("unused.wav")
+
+        self.assertEqual(analysis["pauses_durations"], [0.65])
+        self.assertEqual(analysis["total_speech_duration"], 1.25)
 
     def test_pedagogical_prompt_is_in_danish_and_used_by_system_prompt(self):
         self.assertIn("FORUDSIG", PEDAGOGICAL_PROMPT)
@@ -350,9 +385,32 @@ from speech_analysis.aelaectra import ConceptualClassifier
             {
                 "transcription": "Um, it repeats.",
                 "exercise_id": "loops",
+                "condition_id": None,
+                "silero_vad": None,
                 "analysis": analysis,
             },
         )
+
+    def test_saves_hviske_context_and_vad_measurements(self):
+        with patch.object(prompt_server, "log_event", return_value=True) as log_event:
+            prompt_server._log_hviske_analysis(
+                "learner",
+                "loops-2",
+                "Um, it repeats.",
+                {"weighted_support_score": 0.4},
+                "3",
+                {
+                    "pauses_count": 1,
+                    "pauses_durations": [0.65],
+                    "speech_segments": 2,
+                    "total_speech_duration": 1.25,
+                },
+            )
+
+        details = log_event.call_args.args[2]
+        self.assertEqual(details["condition_id"], "3")
+        self.assertEqual(details["exercise_id"], "loops-2")
+        self.assertEqual(details["silero_vad"]["pauses_durations"], [0.65])
 
     def test_hviske_worker_uses_the_container_python(self):
         process = Mock()

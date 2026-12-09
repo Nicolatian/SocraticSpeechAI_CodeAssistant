@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -53,9 +54,12 @@ class LegacyDatabaseMigrationTests(unittest.TestCase):
 
             with patch.object(database, "DB_PATH", db_path):
                 database.init_db()
-                database.log_login("learner-a")
+                database.log_login("learner-a", "2")
                 self.assertTrue(database.log_conversation(
-                    "learner-a", "Question C", "Answer C", "loops"
+                    "learner-a",
+                    "Question C",
+                    "Answer C",
+                    "loops-1",
                 ))
                 conversations = database.get_conversations("learner-a")
 
@@ -74,6 +78,10 @@ class LegacyDatabaseMigrationTests(unittest.TestCase):
                 foreign_key_errors = connection.execute(
                     "PRAGMA foreign_key_check"
                 ).fetchall()
+                event_condition = connection.execute(
+                    "SELECT condition_id FROM events WHERE event_type = 'login' "
+                    "AND user_id = 'learner-a' ORDER BY event_id DESC LIMIT 1"
+                ).fetchone()[0]
 
             self.assertEqual(event_ids, [1, 2, 3])
             self.assertEqual(event_count, 3)
@@ -82,7 +90,39 @@ class LegacyDatabaseMigrationTests(unittest.TestCase):
                 [item["question"] for item in conversations],
                 ["Question A", "Question C"],
             )
+            self.assertEqual(conversations[1]["exercise_id"], "loops-1")
             self.assertEqual(foreign_key_errors, [])
+            self.assertEqual(event_condition, "2")
+
+    def test_code_run_persists_condition_confidence_and_belief(self):
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = Path(directory) / "pear_logs.db"
+            with patch.object(database, "DB_PATH", db_path):
+                database.init_db()
+                database.log_login("learner", "3")
+                run_number = database.run_code(
+                    "learner",
+                    "print('hello')",
+                    "loops-1",
+                    75,
+                    "It will print hello.",
+                    "3",
+                )
+                with sqlite3.connect(db_path) as connection:
+                    condition_id, submitted_code, details = connection.execute(
+                        "SELECT condition_id, submitted_code, details FROM events "
+                        "WHERE event_type = 'run_code'"
+                    ).fetchone()
+
+        self.assertEqual(run_number, 1)
+        saved = json.loads(details)
+        self.assertEqual(saved["condition_id"], "3")
+        self.assertEqual(saved["exercise_id"], "loops-1")
+        self.assertEqual(saved["confidence"], 75)
+        self.assertEqual(saved["belief_text"], "It will print hello.")
+        self.assertEqual(condition_id, "3")
+        self.assertEqual(submitted_code, "print('hello')")
+        self.assertNotIn("coding_exercise_category", saved)
 
 
 if __name__ == "__main__":

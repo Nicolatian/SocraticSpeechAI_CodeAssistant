@@ -72,7 +72,8 @@ async function handleLogin(event) {
 
   // Package the User ID as JSON
   const loginData = {
-    userId: trimmedId
+    userId: trimmedId,
+    conditionId: condition,
   }
 
   try {

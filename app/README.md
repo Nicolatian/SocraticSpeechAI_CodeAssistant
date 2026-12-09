@@ -144,11 +144,14 @@ Saved conversations include the selected exercise ID. Run `python export_logs.py
 from the workspace root to refresh `pear_exports/conversations.csv` and create
 one `conversations_<exercise-id>.csv` file for each exercise represented in the
 logs. Conversations saved before exercise tracking was added have a blank
-exercise ID and are included only in the combined export.
+exercise ID and are included only in the combined export. Use
+`python show_logs.py` to view formatted event logs in the terminal, or add
+`--user-id <id>` to filter them. The report includes condition and exercise IDs,
+the editor code submitted for runs, Ælæctra/Mów/Silero analysis, and whether
+the exercise has a verified-solution event.
 Code runs are counted per user in the database; the Output panel shows the
-user's current run number and it continues across page reloads. Each run also
-records whether it completed successfully and its start, finish, and elapsed
-time in the event exports.
+user's current run number and it continues across page reloads. Each run logs
+the current editor code, confidence, and belief text.
 
 Currently, two official plugins are available:
 

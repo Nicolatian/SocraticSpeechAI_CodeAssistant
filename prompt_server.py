@@ -90,20 +90,35 @@ def _analyze_student_response(exercise_context, response):
     )
 
 
-def _log_hviske_analysis(user_id, exercise_id, transcription, analysis):
+def _log_hviske_analysis(
+    user_id,
+    exercise_id,
+    transcription,
+    analysis,
+    condition_id=None,
+    silero_vad=None,
+):
     return log_event(
         user_id,
         "hviske_analysis",
         {
             "transcription": transcription,
             "exercise_id": exercise_id,
+            "condition_id": condition_id,
+            "silero_vad": silero_vad,
             "analysis": analysis,
         },
     )
 
 
-def _log_verified_completion(user_id, exercise_id, solution_result, student_analysis):
-    if not solution_result["speak_praise"]:
+def _log_verified_completion(
+    user_id,
+    exercise_id,
+    solution_result,
+    student_analysis,
+    condition_id=None,
+):
+    if not solution_result["solution_correct"]:
         return False
 
     return log_event(
@@ -111,9 +126,19 @@ def _log_verified_completion(user_id, exercise_id, solution_result, student_anal
         "exercise_solution_verified",
         {
             "exercise_id": exercise_id,
+            "condition_id": condition_id,
             "solution_correct": solution_result["solution_correct"],
-            "classification": student_analysis["classification"],
-            "weighted_support_score": student_analysis.get("weighted_support_score"),
+            "classification": (
+                student_analysis.get("classification")
+                if isinstance(student_analysis, dict)
+                else None
+            ),
+            "analysis": student_analysis,
+            "weighted_support_score": (
+                student_analysis.get("weighted_support_score")
+                if isinstance(student_analysis, dict)
+                else None
+            ),
         },
     )
 
@@ -142,8 +167,8 @@ def _has_sustained_speech(audio_frames):
     return False
 
 
-def _has_speech_activity(audio_path):
-    """Use Silero VAD to reject sound that does not contain enough speech."""
+def _analyze_silero_vad(audio_path):
+    """Run Silero VAD and return its measurements."""
     global _silero_vad_detector
 
     with _SILERO_VAD_LOCK:
@@ -167,9 +192,15 @@ def _has_speech_activity(audio_path):
         or speech_duration < 0
     ):
         raise RuntimeError("Silero VAD returned invalid speech measurements.")
+    return analysis
+
+
+def _has_speech_activity(audio_path):
+    """Use Silero VAD to reject sound that does not contain enough speech."""
+    analysis = _analyze_silero_vad(audio_path)
     return (
-        speech_segments > 0
-        and speech_duration >= MIN_VAD_SPEECH_DURATION
+        analysis["speech_segments"] > 0
+        and analysis["total_speech_duration"] >= MIN_VAD_SPEECH_DURATION
     )
 
 
@@ -399,10 +430,9 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         user_id = payload.get("userId")
-        code = payload.get("code")
+        submitted_code = payload.get("submittedCode", payload.get("code"))
         exercise_id = payload.get("exerciseId")
-        code_works = payload.get("codeWorks")
-        duration_seconds = payload.get("durationSeconds")
+        condition_id = payload.get("conditionId")
         confidence = payload.get("confidence")
         belief_text = payload.get("beliefText", "")
         
@@ -410,18 +440,20 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             not isinstance(user_id, str)
             or not user_id.strip()
             or len(user_id) > 80
-            or not isinstance(code, str)
-            or len(code) > MAX_CODE_CHARACTERS
-            or not isinstance(code_works, bool)
-            or isinstance(duration_seconds, bool)
-            or not isinstance(duration_seconds, (int, float))
-            or not math.isfinite(duration_seconds)
-            or duration_seconds < 0
+            or not isinstance(submitted_code, str)
+            or len(submitted_code) > MAX_CODE_CHARACTERS
             or isinstance(confidence, bool)
             or not isinstance(confidence, (int, float))
             or not math.isfinite(confidence)
             or not 0 <= confidence <= 100
             or not isinstance(belief_text, str)
+            or (
+                condition_id is not None
+                and (
+                    not isinstance(condition_id, str)
+                    or condition_id not in {"1", "2", "3"}
+                )
+            )
         ):
             self._send_json(400, {"error": "Invalid code run completion information."})
             return
@@ -432,10 +464,14 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         ):
             self._send_json(400, {"error": "Invalid exercise ID."})
             return
-
         try:
             run_number = run_code(
-                user_id.strip(), code, exercise_id, code_works, duration_seconds, confidence, belief_text,
+                user_id.strip(),
+                submitted_code,
+                exercise_id,
+                confidence,
+                belief_text,
+                condition_id,
             )
         except (sqlite3.Error, TypeError, ValueError):
             self.log_error("Could not save participant code run.")
@@ -461,6 +497,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         student_analysis = payload.get("studentAnalysis")
         user_id = payload.get("userId")
         exercise_id = payload.get("exerciseId")
+        condition_id = payload.get("conditionId")
 
         if (
             not isinstance(exercise_prompt, str)
@@ -492,13 +529,20 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             self._send_json(502, {"error": str(error)})
             return
 
-        if solution_result["speak_praise"]:
+        if solution_result["solution_correct"] and user_id is not None:
             if (
                 not isinstance(user_id, str)
                 or not user_id.strip()
                 or len(user_id) > 80
                 or not isinstance(exercise_id, str)
                 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", exercise_id)
+                or (
+                    condition_id is not None
+                    and (
+                        not isinstance(condition_id, str)
+                        or condition_id not in {"1", "2", "3"}
+                    )
+                )
             ):
                 self._send_json(400, {"error": "Invalid completion logging information."})
                 return
@@ -509,6 +553,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                     exercise_id,
                     solution_result,
                     student_analysis,
+                    condition_id,
                 )
             except (sqlite3.Error, TypeError, ValueError):
                 self.log_error("Could not save verified exercise completion.")
@@ -530,13 +575,20 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         user_id = payload.get("userId")
+        condition_id = payload.get("conditionId")
 
         if not isinstance(user_id, str) or not user_id.strip() or len(user_id) > 80:
             self._send_json(400, {"error": "Invalid User ID."})
             return
+        if condition_id is not None and (
+            not isinstance(condition_id, str)
+            or condition_id not in {"1", "2", "3"}
+        ):
+            self._send_json(400, {"error": "Invalid condition ID."})
+            return
 
         try:
-            log_login(user_id.strip())
+            log_login(user_id.strip(), condition_id)
         except sqlite3.Error:
             self.log_error("Could not save participant login.")
             self._send_json(500, {"error": "Could not save login."})
@@ -645,7 +697,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                     return
 
                 try:
-                    has_speech = _has_speech_activity(temporary_path)
+                    silero_vad = _analyze_silero_vad(temporary_path)
                 except (ImportError, OSError, RuntimeError, ValueError) as error:
                     self.log_error("Could not run Silero VAD: %s", error)
                     self._send_json(
@@ -654,7 +706,11 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                     )
                     return
 
-                if not has_speech:
+                if (
+                    silero_vad["speech_segments"] == 0
+                    or silero_vad["total_speech_duration"]
+                    < MIN_VAD_SPEECH_DURATION
+                ):
                     self._send_json(
                         422,
                         {"error": "Silero VAD did not detect speech. Please speak clearly and try again."},
@@ -684,7 +740,11 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
 
         self._send_json(
             201,
-            {"fileName": "recording.wav", "transcription": transcription},
+            {
+                "fileName": "recording.wav",
+                "transcription": transcription,
+                "sileroVad": silero_vad,
+            },
         )
 
     
@@ -801,12 +861,23 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         exercise_id = payload.get("exerciseId") if isinstance(payload, dict) else None
+        condition_id = payload.get("conditionId") if isinstance(payload, dict) else None
+        silero_vad = payload.get("sileroVad") if isinstance(payload, dict) else None
+        if condition_id is not None and (
+            not isinstance(condition_id, str)
+            or condition_id not in {"1", "2", "3"}
+        ):
+            self._send_json(400, {"error": "Invalid condition ID."})
+            return
         if exercise_id is not None and (
             not isinstance(exercise_id, str)
             or len(exercise_id) > MAX_EXERCISE_ID_CHARACTERS
             or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", exercise_id)
         ):
             self._send_json(400, {"error": "Invalid exercise ID."})
+            return
+        if silero_vad is not None and not isinstance(silero_vad, dict):
+            self._send_json(400, {"error": "Invalid Silero VAD details."})
             return
 
         history = payload.get("history", []) if isinstance(payload, dict) else []
@@ -838,6 +909,27 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if user_id is not None:
+            try:
+                saved = log_event(
+                    user_id,
+                    "question_submitted",
+                    {
+                        "question": question.strip(),
+                        "exercise_id": exercise_id,
+                        "condition_id": condition_id,
+                        "submitted_code": code,
+                        "silero_vad": silero_vad,
+                    },
+                )
+            except (sqlite3.Error, TypeError, ValueError):
+                self.log_error("Could not save participant question.")
+                self._send_json(500, {"error": "Could not save question."})
+                return
+            if not saved:
+                self._send_json(404, {"error": "User not found; question was not saved."})
+                return
+
         try:
             student_analysis = _analyze_student_response(
                 exercise_context, question.strip()
@@ -859,6 +951,8 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                     exercise_id,
                     question.strip(),
                     student_analysis,
+                    condition_id,
+                    silero_vad,
                 )
             except (sqlite3.Error, TypeError, ValueError):
                 self.log_error("Could not save classifier results for transcription.")
@@ -877,7 +971,10 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         if self.path == "/api/ask/stream":
             self._handle_streamed_ask(
                 question.strip(), code, history, exercise_context, previous_code,
-                user_id, exercise_id, student_analysis, input_source
+                user_id,
+                exercise_id,
+                student_analysis,
+                input_source,
             )
             return
 
@@ -898,7 +995,10 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         if user_id is not None:
             try:
                 saved = log_conversation(
-                    user_id, question.strip(), answer, exercise_id
+                    user_id,
+                    question.strip(),
+                    answer,
+                    exercise_id,
                 )
             except sqlite3.Error:
                 self.log_error("Could not save Pear Programmer conversation.")
@@ -961,7 +1061,10 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             if user_id is not None:
                 try:
                     saved = log_conversation(
-                        user_id, question, "".join(answer_parts), exercise_id
+                        user_id,
+                        question,
+                        "".join(answer_parts),
+                        exercise_id,
                     )
                 except sqlite3.Error:
                     self.log_error("Could not save Pear Programmer conversation.")

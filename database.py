@@ -3,11 +3,18 @@ import sqlite3
 import json
 import math
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 # Database is created next to this Python file
 DB_PATH = Path(__file__).with_name("pear_logs.db")
+
+
+def _validate_condition_id(condition_id):
+    if condition_id is not None and (
+        not isinstance(condition_id, str)
+        or condition_id not in {"1", "2", "3"}
+    ):
+        raise ValueError("Invalid condition ID.")
 
 
 def _migrate_legacy_id_table(
@@ -58,14 +65,29 @@ def init_db():
                 event_type TEXT NOT NULL,
                 details TEXT NOT NULL DEFAULT '{}',
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                condition_id TEXT,
+                submitted_code TEXT,
                 FOREIGN KEY (user_id) REFERENCES users(user_id)
             )
         """)
+        event_columns = {
+            row[1] for row in connection.execute("PRAGMA table_info(events)")
+        }
+        for column in ("condition_id", "submitted_code"):
+            if column not in event_columns:
+                connection.execute(f"ALTER TABLE events ADD COLUMN {column} TEXT")
         _migrate_legacy_id_table(
             connection,
             "events",
             "event_id",
-            ("user_id", "event_type", "details", "created_at"),
+            (
+                "user_id",
+                "event_type",
+                "details",
+                "created_at",
+                "condition_id",
+                "submitted_code",
+            ),
             "created_at, user_id, event_id",
             """
                 CREATE TABLE {table} (
@@ -74,6 +96,8 @@ def init_db():
                     event_type TEXT NOT NULL,
                     details TEXT NOT NULL DEFAULT '{}',
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    condition_id TEXT,
+                    submitted_code TEXT,
                     FOREIGN KEY (user_id) REFERENCES users(user_id)
                 )
             """,
@@ -93,9 +117,7 @@ def init_db():
             row[1] for row in connection.execute("PRAGMA table_info(conversations)")
         }
         if "exercise_id" not in conversation_columns:
-            connection.execute(
-                "ALTER TABLE conversations ADD COLUMN exercise_id TEXT"
-            )
+            connection.execute("ALTER TABLE conversations ADD COLUMN exercise_id TEXT")
         _migrate_legacy_id_table(
             connection,
             "conversations",
@@ -116,7 +138,9 @@ def init_db():
         )
 
 
-def log_login(user_id):
+def log_login(user_id, condition_id=None):
+    _validate_condition_id(condition_id)
+
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("""
@@ -126,26 +150,35 @@ def log_login(user_id):
             DO UPDATE SET last_login = CURRENT_TIMESTAMP
         """, (user_id,))
         connection.execute("""
-            INSERT INTO events (user_id, event_type, details)
-            VALUES (?, ?, ?)
-        """, (user_id, "login", json.dumps({})))
+            INSERT INTO events (user_id, event_type, details, condition_id)
+            VALUES (?, ?, ?, ?)
+        """, (
+            user_id,
+            "login",
+            json.dumps({"condition_id": condition_id}, ensure_ascii=False),
+            condition_id,
+        ))
 
 
 
-def run_code(user_id, code, exercise_id, code_works, duration_seconds, confidence, belief_text):
-    """Save a completed code run and return its sequential number."""
+def run_code(
+    user_id,
+    submitted_code,
+    exercise_id,
+    confidence,
+    belief_text,
+    condition_id=None,
+):
     if (
-        not isinstance(code_works, bool)
-        or isinstance(duration_seconds, bool)
-        or not isinstance(duration_seconds, (int, float))
-        or not math.isfinite(duration_seconds)
-        or duration_seconds < 0
-        or isinstance(confidence, bool)
+        isinstance(confidence, bool)
         or not isinstance(confidence, (int, float))
         or not math.isfinite(confidence)
         or not 0 <= confidence <= 100
+        or not isinstance(belief_text, str)
+        or not isinstance(submitted_code, str)
     ):
         raise ValueError("Invalid code run completion information.")
+    _validate_condition_id(condition_id)
 
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
@@ -161,29 +194,23 @@ def run_code(user_id, code, exercise_id, code_works, duration_seconds, confidenc
             "SELECT run_count FROM users WHERE user_id = ?", (user_id,)
         ).fetchone()[0]
 
-        completed_at = datetime.now(timezone.utc)
-        started_at = completed_at - timedelta(seconds=duration_seconds)
-
         connection.execute("""
-            INSERT INTO events (user_id, event_type, details)
-            VALUES (?, ?, ?)
+            INSERT INTO events (
+                user_id, event_type, details, condition_id, submitted_code
+            )
+            VALUES (?, ?, ?, ?, ?)
         """, (
             user_id,
             "run_code",
             json.dumps({
-                "code": code,
                 "exercise_id": exercise_id,
+                "condition_id": condition_id,
                 "run_number": run_number,
-                "completed": code_works,
                 "confidence": round(confidence, 1),
-                "started_at": started_at.isoformat(timespec="milliseconds").replace(
-                    "+00:00", "Z"
-                ),
-                "completed_at": completed_at.isoformat(timespec="milliseconds").replace(
-                    "+00:00", "Z"
-                ),
-                "duration_seconds": round(duration_seconds, 3),
+                "belief_text": belief_text,
             }),
+            condition_id,
+            submitted_code,
         ))
 
         return run_number
@@ -199,6 +226,13 @@ def get_run_count(user_id):
         return row[0] if row is not None else None
 
 def log_event(user_id, event_type, details=None):
+    details = details or {}
+    condition_id = details.get("condition_id")
+    submitted_code = details.get("submitted_code")
+    _validate_condition_id(condition_id)
+    if submitted_code is not None and not isinstance(submitted_code, str):
+        raise ValueError("Submitted code must be a string.")
+
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         user = connection.execute(
@@ -207,14 +241,28 @@ def log_event(user_id, event_type, details=None):
         if user is None:
             return False
         connection.execute("""
-            INSERT INTO events (user_id, event_type, details)
-            VALUES (?, ?, ?)
-        """, (user_id, event_type, json.dumps(details or {}, ensure_ascii=False)))
+            INSERT INTO events (
+                user_id, event_type, details, condition_id, submitted_code
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            user_id,
+            event_type,
+            json.dumps(details, ensure_ascii=False),
+            condition_id,
+            submitted_code,
+        ))
         return True
 
 
-def log_conversation(user_id, question, answer, exercise_id=None):
+def log_conversation(
+    user_id,
+    question,
+    answer,
+    exercise_id=None,
+):
     """Save a completed user question and Pear Programmer answer."""
+
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
         user = connection.execute(
@@ -237,9 +285,21 @@ def get_conversations(user_id, limit=100):
     with sqlite3.connect(DB_PATH) as connection:
         connection.row_factory = sqlite3.Row
         rows = connection.execute("""
-            SELECT conversation_id, user_id, exercise_id, question, answer, created_at
+            SELECT
+                conversation_id,
+                user_id,
+                exercise_id,
+                question,
+                answer,
+                created_at
             FROM (
-                SELECT conversation_id, user_id, exercise_id, question, answer, created_at
+                SELECT
+                    conversation_id,
+                    user_id,
+                    exercise_id,
+                    question,
+                    answer,
+                    created_at
                 FROM conversations
                 WHERE user_id = ?
                 ORDER BY conversation_id DESC

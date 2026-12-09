@@ -200,7 +200,12 @@ const tutorialSprites = {
   const [questionDraft, setQuestionDraft] = useState('')
   const exerciseDraftsRef = useRef(new Map())
   const categoryExercises = exercisesByCategory[selectedCategory] ?? []
-  const selectedExercise = categoryExercises[exerciseIndex]  //States of initial code, scroll position of the editor, and line count for line numbers
+  const selectedExercise = categoryExercises[exerciseIndex]
+  const selectedExerciseId =
+    selectedCategory && selectedExercise
+      ? `${selectedCategory}-${exerciseIndex + 1}`
+      : null
+  //States of initial code, scroll position of the editor, and line count for line numbers
   const [code, setCode] = useState(
     selectedExercise?.starterCode ?? '# Select a category to load its exercise.\n',
   )
@@ -341,6 +346,12 @@ const runStartsRef = useRef(new Map())
         if (typeof result.transcription !== 'string') {
           throw new Error('The server returned an invalid transcription.')
         }
+        if (
+          !result.sileroVad ||
+          !Array.isArray(result.sileroVad.pauses_durations)
+        ) {
+          throw new Error('The server returned invalid Silero VAD results.')
+        }
         const transcript = result.transcription.trim()
         if (transcript) {
           if (!sendQuestionRef.current) {
@@ -348,6 +359,7 @@ const runStartsRef = useRef(new Map())
           }
           await sendQuestionRef.current(transcript, {
             inputSource: 'hviske_transcription',
+            sileroVad: result.sileroVad,
           })
         }
       })
@@ -621,7 +633,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   }, [isCategoryDialogOpen])
   // Start the Python worker once. Python runs away from the React UI thread.
   useEffect(() => {
-    function recordCodeRunCompletion(runId, codeWorks) {
+    function recordCodeRunCompletion(runId) {
       const run = runStartsRef.current.get(runId)
       if (!userId || !run) return
       runStartsRef.current.delete(runId)
@@ -630,12 +642,11 @@ onHighlightStarted: (_element, _step, { state }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId,
-          code: run.code,
+          submittedCode: run.submittedCode,
           exerciseId: run.exerciseId,
-          codeWorks,
+          conditionId: condition,
           confidence: run.confidence,
           beliefText: run.beliefText,
-          durationSeconds: (performance.now() - run.startedAt) / 1000,
         }),
       })
         .then(async (response) => {
@@ -662,7 +673,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   const result = event.data
   const verificationRun = verificationRunsRef.current.get(result.id)
   verificationRunsRef.current.delete(result.id)
-  recordCodeRunCompletion(result.id, result.codeWorks === true)
+  recordCodeRunCompletion(result.id)
   // Ignore older code runs
   if (result.id !== runIdRef.current) {
     return
@@ -698,7 +709,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
 }
     worker.onerror = (event) => {
-      recordCodeRunCompletion(runIdRef.current, false)
+      recordCodeRunCompletion(runIdRef.current)
       setConsoleOutput(`Error in Python worker: ${event.message}`)
       setCodeWorks(false)
       setHasRunCode(true)
@@ -708,7 +719,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       worker.terminate()
       pythonWorkerRef.current = null
     }
-  }, [userId])
+  }, [condition, userId])
   //Handle button click for category selection
    function loadExercise(category, index) {
     const exercise = exercisesByCategory[category]?.[index]
@@ -788,6 +799,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       codeToSend = code,
       conversation = history,
       inputSource = 'typed',
+      sileroVad = null,
     } = {},
   ) {
     const trimmedQuestion = prompt.trim()
@@ -811,9 +823,11 @@ onHighlightStarted: (_element, _step, { state }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: window.sessionStorage.getItem('pear-user-id'),
-          exerciseId: selectedCategory || null,
+          conditionId: condition,
+          exerciseId: selectedExerciseId,
           question: trimmedQuestion,
           inputSource,
+          sileroVad,
           code: codeToSend,
           previousCode,
           history: getRecentHistory(conversation),
@@ -896,7 +910,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       const completedRun = latestSuccessfulRunRef.current
       if (
         completedRun &&
-        completedRun.exerciseId === selectedCategory &&
+        completedRun.exerciseId === selectedExerciseId &&
         completedRun.code === codeToSend &&
         completedRun.runId !== lastPraisedRunIdRef.current
       ) {
@@ -947,7 +961,8 @@ onHighlightStarted: (_element, _step, { state }) => {
         error: null,
         studentAnalysis: studentAnalysisRef.current,
         userId,
-        exerciseId: selectedCategory,
+        conditionId: condition,
+        exerciseId: exercise.exerciseId,
       }),
     })
     if (!response.ok) {
@@ -1039,19 +1054,18 @@ onHighlightStarted: (_element, _step, { state }) => {
       exercisePrompt: selectedExercise?.exercisePrompt ?? '',
       verificationCriteria: selectedExercise?.verificationCriteria ?? [],
       code,
-      exerciseId: selectedCategory,
+      exerciseId: selectedExerciseId,
     })
     setConsoleOutput('Running code...')
     setCodeWorks(false)
     setHasRunCode(false)
     if (userId) {
       runStartsRef.current.set(runId, {
-      startedAt: performance.now(),
-      code,
-      exerciseId: selectedCategory || null,
-      confidence: confidenceRating,
-      belief: studentbelief,
-    })
+        submittedCode: code,
+        exerciseId: selectedExerciseId,
+        confidence: confidenceRating,
+        beliefText: studentbelief,
+      })
     }
     // Send Python code to the worker
     pythonWorkerRef.current.postMessage({
