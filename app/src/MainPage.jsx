@@ -1,7 +1,7 @@
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useEffect, useRef, useState } from 'react'
-import { House, Mic, MicOff } from 'lucide-react'
+import { Check, House, Mic, MicOff } from 'lucide-react'
 import pearSprite from './assets/pearProgrammerSprite.png'
 import pearExplainingSprite from './assets/pearProgrammerExplainingSprite.png'
 import pearHappySprite from './assets/pearProgrammerHAPPYSprite.png'
@@ -176,6 +176,7 @@ async function getResponseError(response, service) {
 }
 function MainPage({ condition = '1' }) {
   const isTextOnly = condition === '2'
+  const isNoAssistance = condition === '3'
   const userId = sessionStorage.getItem('pear-user-id')
   const tutorialKey = `pear-tutorial-seen:${userId}`
   const [showTutorial, setShowTutorial] = useState(
@@ -197,9 +198,29 @@ const tutorialSprites = {
     () => new URLSearchParams(window.location.search).get('category') ?? '',
   )
   const [exerciseIndex, setExerciseIndex] = useState(0)
+    const progressKey = `pear-solved-exercises:${userId}:${condition}`
+  const [solvedExerciseIds, setSolvedExerciseIds] = useState(() => {
+    if (!userId) return []
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(progressKey) ?? '[]')
+      return Array.isArray(saved) ? saved : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    if (userId) {
+      sessionStorage.setItem(progressKey, JSON.stringify(solvedExerciseIds))
+    }
+  }, [userId, progressKey, solvedExerciseIds])
   const [questionDraft, setQuestionDraft] = useState('')
   const exerciseDraftsRef = useRef(new Map())
   const categoryExercises = exercisesByCategory[selectedCategory] ?? []
+    const solvedCount = categoryExercises.filter((_, index) =>
+    solvedExerciseIds.includes(`${selectedCategory}-${index + 1}`),
+  ).length
   const selectedExercise = categoryExercises[exerciseIndex]
   const selectedExerciseId =
     selectedCategory && selectedExercise
@@ -561,14 +582,18 @@ onHighlightStarted: (_element, _step, { state }) => {
       doneBtnText: 'Vælg kategori',
       closeBtnLabel: 'Spring tutorialen over',
       steps: [
-        {
-          element: '.pear-preview',
-          popover: {
-            title: 'Hej, jeg er Per!',
-            description:
-              'Vi finder fejl i små Python-programmer sammen. Jeg stiller spørgsmål og diskuterer med dig, så du selv kan finde frem til en rettelse.',
-          },
-        },
+        ...(!isNoAssistance
+          ? [
+              {
+                element: '.pear-preview',
+                popover: {
+                  title: 'Hej, jeg er Per!',
+                  description:
+                    'Vi finder fejl i små Python-programmer sammen. Jeg stiller spørgsmål og diskuterer med dig, så du selv kan finde frem til en rettelse.',
+                },
+              },
+            ]
+          : []),
         {
           element: '.code-editor',
           popover: {
@@ -585,23 +610,31 @@ onHighlightStarted: (_element, _step, { state }) => {
               'Brug "Run code" knappen for at se, hvad programmet udskriver, eller hvilken fejl der eventuelt opstår.',
           },
         },
-                ...(!isTextOnly ? [{
-          element: '.microphone-toggle',
-          popover: {
-            title: 'Mute/Unmute Knap',
-            description:
-              'Unmute dig selv, så jeg kan høre dig, når du vil stille mig et spørgsmål eller svare på et af mine. Mute dig selv igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
-          },
-        }] : []),
-       {
-          element: '.chat-log-toggle',
-          popover: {
-            title: 'Se samtalen igen',
-            description: isTextOnly
-              ? 'Her kan du genlæse vores samtale.'
-              : 'Her kan du genlæse vores samtale, f.eks. hvis du bliver i tvivl om jeg måske hørte forkert.',
-          },
-        },
+        ...(!isTextOnly && !isNoAssistance
+          ? [
+              {
+                element: '.microphone-toggle',
+                popover: {
+                  title: 'Mute/Unmute Knap',
+                  description:
+                    'Unmute dig selv, så jeg kan høre dig, når du vil stille mig et spørgsmål eller svare på et af mine. Mute dig selv igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
+                },
+              },
+            ]
+          : []),
+        ...(!isNoAssistance
+          ? [
+              {
+                element: '.chat-log-toggle',
+                popover: {
+                  title: 'Se samtalen igen',
+                  description: isTextOnly
+                    ? 'Her kan du genlæse vores samtale.'
+                    : 'Her kan du genlæse vores samtale, f.eks. hvis du bliver i tvivl om jeg måske hørte forkert.',
+                },
+              },
+            ]
+          : []),
         {
           element: '.category-toggle',
           popover: {
@@ -625,7 +658,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       cancelAnimationFrame(frame)
       if (tour.isActive()) tour.destroy()
     }
-  }, [showTutorial, tutorialKey, isTextOnly])
+  }, [showTutorial, tutorialKey, isTextOnly, isNoAssistance])
   useEffect(() => {
     if (isCategoryDialogOpen && categoryDialogRef.current && !categoryDialogRef.current.open) {
       categoryDialogRef.current.showModal()
@@ -633,7 +666,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   }, [isCategoryDialogOpen])
   // Start the Python worker once. Python runs away from the React UI thread.
   useEffect(() => {
-    function recordCodeRunCompletion(runId) {
+    function recordCodeRunCompletion(runId, compiledCode, codeWorks) {
       const run = runStartsRef.current.get(runId)
       if (!userId || !run) return
       runStartsRef.current.delete(runId)
@@ -647,6 +680,8 @@ onHighlightStarted: (_element, _step, { state }) => {
           conditionId: condition,
           confidence: run.confidence,
           beliefText: run.beliefText,
+          compiledCode,
+          codeWorks,
         }),
       })
         .then(async (response) => {
@@ -673,7 +708,7 @@ onHighlightStarted: (_element, _step, { state }) => {
   const result = event.data
   const verificationRun = verificationRunsRef.current.get(result.id)
   verificationRunsRef.current.delete(result.id)
-  recordCodeRunCompletion(result.id)
+  recordCodeRunCompletion(result.id, result.output, result.codeWorks)
   // Ignore older code runs
   if (result.id !== runIdRef.current) {
     return
@@ -709,8 +744,9 @@ onHighlightStarted: (_element, _step, { state }) => {
   }
 }
     worker.onerror = (event) => {
-      recordCodeRunCompletion(runIdRef.current)
-      setConsoleOutput(`Error in Python worker: ${event.message}`)
+      const output = `Error in Python worker: ${event.message}`
+      recordCodeRunCompletion(runIdRef.current, output, false)
+      setConsoleOutput(output)
       setCodeWorks(false)
       setHasRunCode(true)
       setIsRunningCode(false)
@@ -764,7 +800,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setHistory(messages)
   }
   async function speakFeedback(text) {
-    if (isTextOnly) return
+    if (isTextOnly || isNoAssistance) return
 
     assistantBusyRef.current = true
     try {
@@ -940,6 +976,14 @@ onHighlightStarted: (_element, _step, { state }) => {
     if (!question || isSending) return
     void sendQuestion(question)
   }
+  function handleQuestionKeyDown(event) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) {
+      return
+    }
+
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
   async function verifySolution(
     exercise,
     code,
@@ -985,9 +1029,17 @@ onHighlightStarted: (_element, _step, { state }) => {
     setShowHappySprite(result.solutionCorrect)
     if (result.speakPraise) {
       setCompletionPraiseShown(true)
+        lastPraisedRunIdRef.current = runId
     }
-    if (result.solutionCorrect) {
-      lastPraisedRunIdRef.current = runId
+        if (result.solutionCorrect) {
+      const solvedId = exercise.exerciseId
+
+      if (solvedId) {
+        setSolvedExerciseIds((previous) =>
+          previous.includes(solvedId) ? previous : [...previous, solvedId],
+        )
+      }
+
       correctCodeFeedback()
     } else if (speakIncorrectFeedback) {
       incorrectCodeFeedback()
@@ -1088,8 +1140,12 @@ function confirmConfidenceAndRun() {
 
 
   const isPerSpeaking =
-    !isTextOnly && Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
-  const isPerBusy = isSending || (!isTextOnly && Boolean(speechAudioUrl))
+    !isTextOnly &&
+    !isNoAssistance &&
+    Boolean(speechAudioUrl) &&
+    playingSpeechUrl === speechAudioUrl
+  const isPerBusy =
+    isSending || (!isTextOnly && !isNoAssistance && Boolean(speechAudioUrl))
   const isPerHappy = solutionCorrect === true && showHappySprite
   useEffect(() => {
     if (!isPerHappy || isPerBusy || showTutorial) return
@@ -1106,13 +1162,13 @@ function confirmConfidenceAndRun() {
   } else if (isPerHappy) {
     currentPearSprite = pearHappySprite
   }
-  const chatLogPanel = isChatLogOpen && (
+  const chatLogPanel = (isChatLogOpen || isTextOnly) && (
     <section
       className={`chat-log-panel${isTextOnly ? ' text-chat-log-panel' : ''}`}
       id="chat-log-panel"
       aria-label="Chat log"
     >
-      {!isTextOnly && (
+      {!isTextOnly && !isNoAssistance && (
         <header className="prompt-history-header">
           <span>Historik</span>
           <button
@@ -1136,18 +1192,18 @@ function confirmConfidenceAndRun() {
       ))}
       {pendingQuestion && (
         <article className="prompt-message prompt-message-user">
-          <strong>You</strong>
+          <strong>Dig</strong>
           <p>{pendingQuestion}</p>
         </article>
       )}
       {streamingAnswer && (
         <article className="prompt-message prompt-message-assistant">
-          <strong>Pear Programmer</strong>
+          <strong>Per</strong>
           <p>{streamingAnswer}</p>
         </article>
       )}
       {!history.length && !streamingAnswer && (
-        <p className="chat-log-empty">No messages yet.</p>
+        <p className="chat-log-empty">Ingen beskeder endnu.</p>
       )}
     </section>
   )
@@ -1238,7 +1294,7 @@ return (
         </div>
       )}
 
-      {!isTextOnly && (
+      {!isTextOnly && !isNoAssistance && (
         <button
           className="chat-log-toggle"
           type="button"
@@ -1265,7 +1321,7 @@ return (
 >
   <img src={pearKnowledgeIcon} alt="" />
 </button>
-      {!isTextOnly && chatLogPanel}
+      {!isTextOnly && !isNoAssistance && chatLogPanel}
       {isCategoryDialogOpen && (
         <dialog
           ref={categoryDialogRef}
@@ -1291,60 +1347,63 @@ return (
           </div>
         </dialog>
       )}
-      <section className="pear-stage" aria-label="Pear video preview">
-        {!isTextOnly && (
-          <button
-            className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
-            type="button"
-            onClick={handleMicrophoneToggle}
-            disabled={isMicrophoneStarting}
-            aria-label={
-              isMicrophoneStarting
-                ? 'Waiting for microphone permission'
-                : isMicrophoneMuted
-                  ? 'Unmute microphone'
-                  : 'Mute microphone'
-            }
-            aria-pressed={!isMicrophoneMuted}
-            title={
-              isMicrophoneMuted
-                ? 'Unmute mikrofon for at snakke'
-                : 'Mute microphone and save the current recording'
-            }
-          >
-            <span className="microphone-button-content">
-              {isMicrophoneMuted ? (
-                <MicOff size={24} aria-hidden="true" />
-              ) : (
-                <Mic size={24} aria-hidden="true" />
-              )}
-              <span>
-                {isMicrophoneStarting
-                  ? 'Starting…'
+      {!isNoAssistance && (
+        <section className="pear-stage" aria-label="Pear video preview">
+          {!isTextOnly && (
+            <button
+              className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
+              type="button"
+              onClick={handleMicrophoneToggle}
+              disabled={isMicrophoneStarting}
+              aria-label={
+                isMicrophoneStarting
+                  ? 'Waiting for microphone permission'
                   : isMicrophoneMuted
-                    ? 'Unmute'
-                    : 'Mute'}
-              </span>
-              {!isMicrophoneMuted && (
-                <span className="microphone-meter" aria-hidden="true">
-                  {micLevels.map((level, index) => (
-                    <span
-                      key={index}
-                      className="microphone-meter-bar"
-                      style={{ height: `${3 + level * 11}px` }}
-                    />
-                  ))}
+                    ? 'Unmute microphone'
+                    : 'Mute microphone'
+              }
+              aria-pressed={!isMicrophoneMuted}
+              title={
+                isMicrophoneMuted
+                  ? 'Unmute mikrofon for at snakke'
+                  : 'Mute microphone and save the current recording'
+              }
+            >
+              <span className="microphone-button-content">
+                {isMicrophoneMuted ? (
+                  <MicOff size={24} aria-hidden="true" />
+                ) : (
+                  <Mic size={24} aria-hidden="true" />
+                )}
+                <span>
+                  {isMicrophoneStarting
+                    ? 'Starting…'
+                    : isMicrophoneMuted
+                      ? 'Unmute'
+                      : 'Mute'}
                 </span>
-              )}
-            </span>
-          </button>
-        )}
-        <img
-          className="pear-preview"
-          src={currentPearSprite}
-          alt="Pear programmer"
-        />
-      </section>
+                {!isMicrophoneMuted && (
+                  <span className="microphone-meter" aria-hidden="true">
+                    {micLevels.map((level, index) => (
+                      <span
+                        key={index}
+                        className="microphone-meter-bar"
+                        style={{ height: `${3 + level * 11}px` }}
+                      />
+                    ))}
+                  </span>
+                )}
+              </span>
+            </button>
+          )}
+          <img
+            className="pear-preview"
+            src={currentPearSprite}
+            alt="Pear programmer"
+          />
+          {isTextOnly && chatLogPanel}
+        </section>
+      )}
       <div className="editor-and-output">
         <section className="code-editor" aria-label="Code editor">
           <header className="editor-toolbar">
@@ -1378,7 +1437,7 @@ return (
           <header className="python-console-toolbar">
             <span className="editor-file-name">Output</span>
             <button
-              className={`python-run-button${tutorialStep === 3 ? ' tutorial-run-highlight' : ''}`}
+              className={`python-run-button${tutorialStep === (isNoAssistance ? 2 : 3) ? ' tutorial-run-highlight' : ''}`}
               type="button"
               onClick={handleRunCode}
               disabled={isRunningCode}
@@ -1448,7 +1507,7 @@ return (
               )}
               {exerciseIndex < categoryExercises.length - 1 && (
                 <button
-                  className={`prompt-submit${solutionCorrect === true ? ' next-exercise-solved' : ''}`}
+                  className={`prompt-submit${completionPraiseShown ? ' next-exercise-solved' : ''}`}
                   type="button"
                   disabled={isSending || isRunningCode}
                   onClick={() => loadExercise(selectedCategory, exerciseIndex + 1)}
@@ -1460,27 +1519,41 @@ return (
   <summary className="prompt-submit exercise-progress-toggle">
     {exercises[selectedCategory].label}{' '}
     <span className="exercise-progress-count">
-      {exerciseIndex + 1}/{categoryExercises.length}
+      {solvedCount}/{categoryExercises.length}
     </span>
   </summary>
   <div className="exercise-progress-panel">
     <strong>{exercises[selectedCategory].label}</strong>
-    <progress
-      aria-label="Placering i kategorien"
-      value={exerciseIndex + 1}
+        <progress
+      aria-label="Løste øvelser i kategorien"
+      value={solvedCount}
       max={categoryExercises.length}
     />
-    <ol className="exercise-progress-list">
-      {categoryExercises.map((exercise, index) => (
-        <li
-          key={exercise.label}
-          aria-current={index === exerciseIndex ? 'step' : undefined}
+   <ol className="exercise-progress-list" role="list">
+  {categoryExercises.map((exercise, index) => {
+    const isSolved = solvedExerciseIds.includes(
+      `${selectedCategory}-${index + 1}`,
+    )
+
+    return (
+      <li
+        key={exercise.label}
+        aria-current={index === exerciseIndex ? 'step' : undefined}
+      >
+        <span
+          className={`exercise-progress-marker${isSolved ? ' is-solved' : ''}`}
         >
+          {isSolved ? <Check size={16} strokeWidth={3} role="img" aria-label="Løst" /> : index + 1}
+        </span>
+
+        <div className="exercise-progress-row-copy">
           <span>{exercise.label}</span>
           {index === exerciseIndex && <small>Åben nu</small>}
-        </li>
-      ))}
-    </ol>
+        </div>
+      </li>
+    )
+  })}
+</ol>
   </div>
 </details>
             </nav>
@@ -1488,31 +1561,15 @@ return (
         )}
         {isTextOnly && (
           <form className="text-chat-form" onSubmit={handleQuestionSubmit}>
-            <div className={`text-chat-history${isChatLogOpen ? ' is-open' : ''}`}>
-              <button
-                className="text-chat-log-toggle"
-                type="button"
-                onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
-                aria-label={isChatLogOpen ? 'Hide chat history' : 'Show chat history'}
-                title={isChatLogOpen ? 'Hide chat history' : 'Show chat history'}
-                aria-expanded={isChatLogOpen}
-                aria-controls="chat-log-panel"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d={isChatLogOpen ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'} />
-                </svg>
-              </button>
-              {chatLogPanel}
-            </div>
-            <label htmlFor="text-chat-question">Ask Pear a question</label>
             <textarea
               id="text-chat-question"
               name="question"
               className="text-chat-input"
-              placeholder="Type your question here..."
-              rows={2}
+              placeholder="Spørg Per om hjælp til koden her..."
+              rows={1}
               value={questionDraft}
               onChange={(event) => setQuestionDraft(event.target.value)}
+              onKeyDown={handleQuestionKeyDown}
               disabled={isSending}
               required
             />

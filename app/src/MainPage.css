@@ -368,7 +368,7 @@
 
 .text-chat-input {
   width: 100%;
-  min-height: 56px;
+  min-height: 44px;
   box-sizing: border-box;
   padding: 9px 12px;
   border: 1px solid #555;
@@ -385,8 +385,9 @@
 }
 
 .text-chat-history {
+  position: relative;
   grid-column: 1 / -1;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #555;
   border-radius: 6px;
   background: #292929;
@@ -432,18 +433,137 @@
   stroke-width: 2;
 }
 
-.text-chat-history .text-chat-log-panel {
-  position: relative;
+.main-page .text-chat-history .text-chat-log-panel {
+  position: absolute;
   top: auto;
-  right: auto;
-  width: auto;
+  right: -1px;
+  bottom: calc(100% + 8px);
+  left: -1px;
+  z-index: 4;
+  width: 100%;
+  max-width: 100%;
   max-height: min(20dvh, 160px);
   gap: 8px;
   padding: 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #292929;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.main-page .text-chat-history .prompt-message p {
+  overflow-wrap: anywhere;
+}
+
+.main-page[data-condition='2'] .pear-stage {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
+  gap: clamp(12px, 2vw, 32px);
+  padding: 16px clamp(16px, 3vw, 48px);
+  align-items: center;
+}
+
+.main-page[data-condition='2'] .pear-preview {
+  grid-column: 1;
+  justify-self: end;
+}
+
+.main-page[data-condition='2'] .text-chat-log-panel {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  align-self: center;
+  justify-self: stretch;
+  width: auto;
+  max-width: none;
+  height: clamp(180px, 72%, 280px);
+  max-height: calc(100% - 32px);
+  gap: 10px;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #555;
+  border-radius: 24px 24px 24px 8px;
+  background: rgba(30, 30, 30, 0.98);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.main-page[data-condition='2'] .text-chat-log-panel::before {
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  width: 0;
+  height: 0;
+  border-top: 14px solid transparent;
+  border-right: 14px solid #555;
+  border-bottom: 14px solid transparent;
+  content: '';
+  transform: translateY(-50%);
+}
+
+.main-page[data-condition='2'] .text-chat-log-panel::after {
+  position: absolute;
+  top: 50%;
+  left: -12px;
+  width: 0;
+  height: 0;
+  border-top: 12px solid transparent;
+  border-right: 12px solid #1e1e1e;
+  border-bottom: 12px solid transparent;
+  content: '';
+  transform: translateY(-50%);
+}
+
+.main-page[data-condition='2'] .text-chat-log-panel .prompt-message {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #252526;
+}
+
+.main-page[data-condition='2'] .text-chat-log-panel .prompt-message-user {
+  margin-left: 24px;
+  background: #34313a;
+}
+
+@media (max-width: 760px) {
+  .main-page[data-condition='2'] .pear-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(140px, 40%);
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .main-page[data-condition='2'] .pear-preview {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .main-page[data-condition='2'] .text-chat-log-panel {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
+
+  .main-page[data-condition='2'] .text-chat-log-panel::before {
+    top: -14px;
+    left: 50%;
+    border-top: 0;
+    border-right: 14px solid transparent;
+    border-bottom: 14px solid #555;
+    border-left: 14px solid transparent;
+    transform: translateX(-50%);
+  }
+
+  .main-page[data-condition='2'] .text-chat-log-panel::after {
+    top: -12px;
+    left: 50%;
+    border-top: 0;
+    border-right: 12px solid transparent;
+    border-bottom: 12px solid #1e1e1e;
+    border-left: 12px solid transparent;
+    transform: translateX(-50%);
+  }
 }
 
 .exercise-briefing {
@@ -649,7 +769,8 @@ button.prompt-submit:not(:disabled):active {
   right: 120px;
 }
 
-.main-page[data-condition='2'] .category-toggle {
+.main-page[data-condition='2'] .category-toggle,
+.main-page[data-condition='3'] .category-toggle {
   right: 16px;
 }
 
@@ -673,7 +794,8 @@ button.prompt-submit:not(:disabled):active {
     right: 92px;
   }
 
-  .main-page[data-condition='2'] .category-toggle {
+  .main-page[data-condition='2'] .category-toggle,
+  .main-page[data-condition='3'] .category-toggle {
     right: 12px;
   }
 }
@@ -874,7 +996,7 @@ button.prompt-submit:not(:disabled):active {
   max-width: 85%;
   height: auto;
   max-height: none;
-  margin: 0 0 clamp(-48px, -2.5vw, -40px);
+  margin: 0;
   transform: none;
 }
 
@@ -885,7 +1007,7 @@ button.prompt-submit:not(:disabled):active {
 
   .pear-stage > .pear-preview {
     align-self: start;
-    margin-top: clamp(-68px, -3.6vw, -56px);
+    margin-top: 0;
   }
 }
 
@@ -899,7 +1021,7 @@ button.prompt-submit:not(:disabled):active {
 
     width: var(--per-short-width);
     align-self: start;
-    margin-top: calc(var(--per-short-width) * -0.12);
+    margin-top: 0;
   }
 }
 
@@ -1169,4 +1291,83 @@ button.prompt-submit:not(:disabled):active {
     min-height: 0;
     max-height: none;
   }
+
+  .main-page[data-condition='3'] .editor-and-output {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+.main-page[data-condition='3'] {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.main-page[data-condition='3'] .editor-and-output {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: calc(
+    var(--top-button-size) + (2 * var(--top-button-inset))
+  );
+}
+
+.main-page[data-condition='3'] .prompt-form {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 760px) {
+  .main-page[data-condition='3'] .editor-and-output {
+    grid-template-rows: minmax(200px, 2fr) minmax(145px, 1fr);
+    height: auto;
+    max-height: none;
+  }
+}
+
+.exercise-progress-list li:not([aria-current='step']) {
+  color: #a7a7a7;
+}
+.main-page .exercise-progress-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.main-page .exercise-progress-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.main-page .exercise-progress-list li[aria-current='step'] {
+  background: transparent;
+}
+
+.exercise-progress-row-copy {
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.exercise-progress-list li[aria-current='step'] .exercise-progress-row-copy {
+  background: rgb(147 153 79 / 22%);
+}
+
+.exercise-progress-marker {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(20px, 2.2vw, 26px);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid #92985c;
+  border-radius: 50%;
+  background: #63645e;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.exercise-progress-marker.is-solved {
+  background: #71882e;
+  border-color: #a4ab60;
 }
