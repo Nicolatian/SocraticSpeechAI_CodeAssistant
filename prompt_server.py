@@ -403,6 +403,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         exercise_id = payload.get("exerciseId")
         code_works = payload.get("codeWorks")
         duration_seconds = payload.get("durationSeconds")
+        confidence = payload.get("confidence")
         if (
             not isinstance(user_id, str)
             or not user_id.strip()
@@ -414,6 +415,10 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             or not isinstance(duration_seconds, (int, float))
             or not math.isfinite(duration_seconds)
             or duration_seconds < 0
+            or isinstance(confidence, bool)
+            or not isinstance(confidence, (int, float))
+            or not math.isfinite(confidence)
+            or not 0 <= confidence <= 100
         ):
             self._send_json(400, {"error": "Invalid code run completion information."})
             return
@@ -427,7 +432,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
 
         try:
             run_number = run_code(
-                user_id.strip(), code, exercise_id, code_works, duration_seconds
+                user_id.strip(), code, exercise_id, code_works, duration_seconds, confidence,
             )
         except (sqlite3.Error, TypeError, ValueError):
             self.log_error("Could not save participant code run.")

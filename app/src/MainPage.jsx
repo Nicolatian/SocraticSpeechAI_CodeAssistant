@@ -215,6 +215,8 @@ const tutorialSprites = {
   const [speechAudioUrl, setSpeechAudioUrl] = useState('')
   const [playingSpeechUrl, setPlayingSpeechUrl] = useState('')
   const llmFinishedAtRef = useRef(null);
+  const [isConfidenceDialogOpen, setIsConfidenceDialogOpen] = useState(false)
+  const [confidence, setConfidence] = useState(50)
   const [showHappySprite, setShowHappySprite] = useState(false)
   const speechAudioRef = useRef(null)
   const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
@@ -630,6 +632,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           code: run.code,
           exerciseId: run.exerciseId,
           codeWorks,
+          confidence: run.confidence,
           durationSeconds: (performance.now() - run.startedAt) / 1000,
         }),
       })
@@ -1000,6 +1003,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setCodeWorks(false)
     setHasRunCode(false)
   }
+  
   function handleCodeChange(event) {
     setCode(event.target.value)
     setCodeWorks(false)
@@ -1008,13 +1012,15 @@ onHighlightStarted: (_element, _step, { state }) => {
     setCompletionPraiseShown(false)
     latestSuccessfulRunRef.current = null
   }
-  function handleRunCode() {
+  function executeCode(confidenceRating) {
     if (!code.trim()) {
       setConsoleOutput('Du har ikke skrevet nogen kode. Skriv noget kode og prøv igen.')
       setCodeWorks(false)
       setHasRunCode(true)
       return
     }
+
+    
     if (!pythonWorkerRef.current) {
       setConsoleOutput('Python kan ikke compile koden. Prøv at genindlæse siden')
       setCodeWorks(false)
@@ -1038,10 +1044,11 @@ onHighlightStarted: (_element, _step, { state }) => {
     setHasRunCode(false)
     if (userId) {
       runStartsRef.current.set(runId, {
-        startedAt: performance.now(),
-        code,
-        exerciseId: selectedCategory || null,
-      })
+      startedAt: performance.now(),
+      code,
+      exerciseId: selectedCategory || null,
+      confidence: confidenceRating,
+    })
     }
     // Send Python code to the worker
     pythonWorkerRef.current.postMessage({
@@ -1049,6 +1056,19 @@ onHighlightStarted: (_element, _step, { state }) => {
       code,
     })
   }
+function handleRunCode() {
+    if (isRunningCode) return
+
+      setConfidence(50)
+      setIsConfidenceDialogOpen(true)
+    }
+
+function confirmConfidenceAndRun() {
+  setIsConfidenceDialogOpen(false)
+  executeCode(confidence)
+}
+
+
   const isPerSpeaking =
     !isTextOnly && Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
   const isPerBusy = isSending || (!isTextOnly && Boolean(speechAudioUrl))
@@ -1116,6 +1136,73 @@ onHighlightStarted: (_element, _step, { state }) => {
   //Layout with the code, scrollbar and line values integrated
   return (
     <main className="main-page" data-condition={condition}>
+
+      {isConfidenceDialogOpen && (
+        <div className="confidence-overlay">
+          <div
+            className="confidence-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confidence-title"
+          >
+            <h2 id="confidence-title">
+              How confident are you in your answer?
+            </h2>
+
+            <p>
+              How certain are you that your code solves the exercise?
+            </p>
+
+            <div className="confidence-value">
+              {confidence}%
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={confidence}
+              onChange={(event) =>
+                setConfidence(Number(event.target.value))
+              }
+              className="confidence-slider"
+            />
+
+            <div className="confidence-labels">
+              <span>0%</span>
+              <span>100%</span>
+            </div>
+
+            <p className="confidence-category">
+              {confidence >= 90
+                ? 'A – Very confident'
+                : confidence >= 70
+                  ? 'B – Moderately confident'
+                  : confidence >= 50
+                    ? 'C – Somewhat confident'
+                    : confidence >= 30
+                      ? 'D – Slightly confident'
+                      : 'E – Hardly confident'}
+            </p>
+
+            <button
+              type="button"
+              onClick={confirmConfidenceAndRun}
+            >
+              Confirm & Run Code
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsConfidenceDialogOpen(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
       {!isTextOnly && (
         <button
           className="chat-log-toggle"

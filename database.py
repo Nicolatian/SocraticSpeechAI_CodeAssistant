@@ -131,7 +131,8 @@ def log_login(user_id):
         """, (user_id, "login", json.dumps({})))
 
 
-def run_code(user_id, code, exercise_id, code_works, duration_seconds):
+
+def run_code(user_id, code, exercise_id, code_works, duration_seconds, confidence):
     """Save a completed code run and return its sequential number."""
     if (
         not isinstance(code_works, bool)
@@ -139,6 +140,10 @@ def run_code(user_id, code, exercise_id, code_works, duration_seconds):
         or not isinstance(duration_seconds, (int, float))
         or not math.isfinite(duration_seconds)
         or duration_seconds < 0
+        or isinstance(confidence, bool)
+        or not isinstance(confidence, (int, float))
+        or not math.isfinite(confidence)
+        or not 0 <= confidence <= 100
     ):
         raise ValueError("Invalid code run completion information.")
 
@@ -151,11 +156,14 @@ def run_code(user_id, code, exercise_id, code_works, duration_seconds):
         """, (user_id,))
         if updated_user.rowcount == 0:
             return None
+
         run_number = connection.execute(
             "SELECT run_count FROM users WHERE user_id = ?", (user_id,)
         ).fetchone()[0]
+
         completed_at = datetime.now(timezone.utc)
         started_at = completed_at - timedelta(seconds=duration_seconds)
+
         connection.execute("""
             INSERT INTO events (user_id, event_type, details)
             VALUES (?, ?, ?)
@@ -167,6 +175,7 @@ def run_code(user_id, code, exercise_id, code_works, duration_seconds):
                 "exercise_id": exercise_id,
                 "run_number": run_number,
                 "completed": code_works,
+                "confidence": round(confidence, 1),
                 "started_at": started_at.isoformat(timespec="milliseconds").replace(
                     "+00:00", "Z"
                 ),
@@ -176,7 +185,9 @@ def run_code(user_id, code, exercise_id, code_works, duration_seconds):
                 "duration_seconds": round(duration_seconds, 3),
             }),
         ))
+
         return run_number
+
 
 
 def get_run_count(user_id):
