@@ -12,3 +12,6 @@ venv-tts/
 models/**/checkpoint-*/
 *.pt
 *.pth
+pear_logs.db
+output.wav
+output.wav

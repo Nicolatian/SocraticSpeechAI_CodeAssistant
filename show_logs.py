@@ -9,141 +9,187 @@ from database import init_db
 DB_PATH = Path(__file__).with_name("pear_logs.db")
 
 
-def _format_event(row, verified, related):
-    details = json.loads(row["details"] or "{}")
-    analysis = details.get("analysis") or related.get("analysis") or {}
-    model_outputs = analysis.get("model_outputs") or {}
-    aelaectra = model_outputs.get("aelaectra") or {}
-    mow = model_outputs.get("mow_disfluency") or {}
-    disfluency_counts = analysis.get("disfluency_counts") or {}
-    silero_vad = details.get("silero_vad") or related.get("silero_vad") or {}
-    exercise_id = details.get("exercise_id")
+def _event_details(event):
+    if isinstance(event["details"], dict):
+        return event["details"]
+    details = json.loads(event["details"] or "{}")
+    return details if isinstance(details, dict) else {}
+
+
+def _format_conversation(conversation, events):
+    user_id = conversation["user_id"]
+    exercise_id = conversation["exercise_id"]
+    question = conversation["question"]
+    relevant = [
+        event
+        for event in events
+        if event["user_id"] == user_id
+        and _event_details(event).get("exercise_id") == exercise_id
+        and event["created_at"] <= conversation["created_at"]
+    ]
+
+    question_events = [
+        event for event in relevant
+        if _event_details(event).get(
+            "question", _event_details(event).get("transcription")
+        ) == question
+    ]
+    question_event = next(
+        (event for event in reversed(question_events)
+         if event["event_type"] == "question_submitted"),
+        question_events[-1] if question_events else None,
+    )
+    run_events = [
+        event for event in relevant
+        if event["event_type"] == "run_code"
+        and (question_event is None or event["event_id"] < question_event["event_id"])
+    ]
+    run_event = run_events[-1] if run_events else None
+    analysis_event = next(
+        (event for event in reversed(question_events)
+         if event["event_type"] == "hviske_analysis"),
+        None,
+    )
+    verification_event = next(
+        (event for event in reversed(relevant)
+         if event["event_type"] in {
+             "verification_prompt", "exercise_solution_verified"
+         }),
+        None,
+    )
+
+    question_details = _event_details(question_event) if question_event else {}
+    run_details = _event_details(run_event) if run_event else {}
+    analysis_details = _event_details(analysis_event) if analysis_event else {}
+    verification_details = (
+        _event_details(verification_event) if verification_event else {}
+    )
+    analysis = analysis_details.get("analysis") or {}
+    outputs = analysis.get("model_outputs") or {}
+    aelaectra = outputs.get("aelaectra") or {}
+    mow = outputs.get("mow_disfluency") or {}
+    disfluency = analysis.get("disfluency_counts") or {}
+    silero_vad = (
+        question_details.get("silero_vad")
+        or analysis_details.get("silero_vad")
+        or {}
+    )
+    verified = any(
+        event["event_type"] == "exercise_solution_verified"
+        for event in relevant
+    )
 
     return {
         "Condition ID": (
-            row["condition_id"]
-            or details.get("condition_id")
-            or related.get("condition_id")
+            (question_event["condition_id"] if question_event else None)
+            or question_details.get("condition_id")
+            or run_details.get("condition_id")
         ),
         "Exercise ID": exercise_id,
-        "User ID": row["user_id"],
-        "Submitted code": (
-            row["submitted_code"]
-            or details.get("submitted_code", details.get("code"))
-            or related.get("submitted_code")
-        ),
-        "Code Run number": details.get("run_number", related.get("run_number")),
-        "Confidence": details.get("confidence", related.get("confidence")),
-        "Belief-Text": details.get("belief_text", related.get("belief_text")),
-        "Question": details.get(
-            "question", details.get("transcription", related.get("question"))
-        ),
-        "Event ID": row["event_id"],
-        "Event type": row["event_type"],
-        "Event timestamp": row["created_at"],
-        "Aelaectra classification": aelaectra.get(
-            "classification",
-            analysis.get("classification", details.get("classification")),
-        ),
-        "Aelaectra confidence": (
-            aelaectra.get("confidence", analysis.get("confidence"))
-        ),
-        "Aelaectra scores": aelaectra.get("scores"),
-        "Mow filled pauses": mow.get(
-            "fillers", disfluency_counts.get("filled_pauses")
-        ),
-        "Mow repetitions": mow.get(
-            "repetitions", disfluency_counts.get("repetitions")
-        ),
-        "Mow revisions": mow.get(
-            "revisions", disfluency_counts.get("revisions")
-        ),
-        "Mow partial words": mow.get(
-            "partial_words", disfluency_counts.get("partial_words")
-        ),
-        "SileroVad pause duration": silero_vad.get(
-            "pauses_durations", silero_vad.get("pause_duration")
-        ),
-        "Weighted support score": analysis.get(
-            "weighted_support_score",
-            details.get(
-                "weighted_support_score", related.get("weighted_support_score")
+        "User ID": user_id,
+        "Conversation ID": conversation["conversation_id"],
+        "Code Run Number": run_details.get("run_number"),
+        "Confidence": run_details.get("confidence"),
+        "Belief Text": run_details.get("belief_text"),
+        "Current Compile Output": run_details.get("compiled_code"),
+        "VERIFICATION_PROMPT": verification_details.get(
+            "solution_correct",
+            verification_details.get(
+                "verification_prompt",
+                verification_event is not None
+                and verification_event["event_type"] == "exercise_solution_verified",
             ),
         ),
-        "IF exercise_solution_verified event for this user and exercise": (
-            (row["user_id"], exercise_id) in verified
+        "Current Editor": next(
+            (
+                value
+                for value in (
+                    question_event["submitted_code"] if question_event else None,
+                    question_details.get("submitted_code"),
+                    run_details.get("submitted_code"),
+                    run_event["submitted_code"] if run_event else None,
+                )
+                if value is not None
+            ),
+            None,
         ),
+        "Question": question,
+        "Answer": conversation["answer"],
+        "Event ID": question_event["event_id"] if question_event else None,
+        "Event Type": question_event["event_type"] if question_event else None,
+        "Event Timestamp": (
+            question_event["created_at"] if question_event else conversation["created_at"]
+        ),
+        "Ælectra Classification": aelaectra.get(
+            "classification", analysis.get("classification")
+        ),
+        "Ælectra Confidence": aelaectra.get("confidence", analysis.get("confidence")),
+        "Ælectra Scores": aelaectra.get("scores"),
+        "MOW Filled Pauses": mow.get(
+            "fillers", disfluency.get("filled_pauses")
+        ),
+        "MOW Repetitions": mow.get(
+            "repetitions", disfluency.get("repetitions")
+        ),
+        "MOW Revisions": mow.get("revisions", disfluency.get("revisions")),
+        "MOW Partial Words": mow.get(
+            "partial_words", disfluency.get("partial_words")
+        ),
+        "Silero VAD Pause Duration": silero_vad.get(
+            "pauses_durations", silero_vad.get("pause_duration")
+        ),
+        "exercise_solution_verified": verified,
+        "Code works": run_details.get("code_works"),
+        "Weighted support score": analysis.get("weighted_support_score"),
     }
+
+
+def _print_log(record):
+    print("LOGGING FOR DATABASE")
+    for label, value in record.items():
+        print(f"{label}: {json.dumps(value, ensure_ascii=False)}")
+    print()
 
 
 def main():
     parser = argparse.ArgumentParser(description="Print saved user logs.")
     parser.add_argument("--user-id")
-    parser.add_argument("--event-type")
     args = parser.parse_args()
 
     init_db()
     with sqlite3.connect(DB_PATH) as connection:
         connection.row_factory = sqlite3.Row
-        rows = connection.execute(
+        event_rows = connection.execute(
             """
-            SELECT event_id, events.user_id, event_type, details, created_at,
+            SELECT event_id, user_id, event_type, details, created_at,
                    condition_id, submitted_code
             FROM events
-            WHERE (? IS NULL OR events.user_id = ?)
+            WHERE (? IS NULL OR user_id = ?)
             ORDER BY event_id
             """,
             (args.user_id, args.user_id),
         ).fetchall()
-        verified = {
-            (row["user_id"], json.loads(row["details"]).get("exercise_id"))
-            for row in connection.execute(
-                "SELECT user_id, details FROM events "
-                "WHERE event_type = 'exercise_solution_verified'"
-            )
-        }
+        conversations = connection.execute(
+            """
+            SELECT conversation_id, user_id, exercise_id, question, answer,
+                   created_at
+            FROM conversations
+            WHERE (? IS NULL OR user_id = ?)
+            ORDER BY created_at, user_id, conversation_id
+            """,
+            (args.user_id, args.user_id),
+        ).fetchall()
 
-    if not rows:
+    events = [dict(event) for event in event_rows]
+    for event in events:
+        event["details"] = _event_details(event)
+
+    if not conversations:
         print("No matching database logs.")
         return
 
-    related_events = {}
-    for row in rows:
-        details = json.loads(row["details"] or "{}")
-        exercise_id = details.get("exercise_id")
-        key = (row["user_id"], exercise_id)
-        related = related_events.setdefault(key, {})
-        event_type = row["event_type"]
-
-        if event_type == "question_submitted":
-            related["question"] = details.get("question")
-            related["submitted_code"] = details.get("submitted_code")
-            related["condition_id"] = details.get("condition_id")
-        elif event_type == "hviske_analysis":
-            related["question"] = details.get("transcription")
-            related["analysis"] = details.get("analysis")
-            related["silero_vad"] = details.get("silero_vad")
-            related["condition_id"] = details.get("condition_id")
-        elif event_type == "run_code":
-            related["submitted_code"] = row["submitted_code"] or details.get("code")
-            related["run_number"] = details.get("run_number")
-            related["confidence"] = details.get("confidence")
-            related["belief_text"] = details.get("belief_text")
-            related["condition_id"] = details.get("condition_id")
-        elif event_type == "exercise_solution_verified":
-            related["weighted_support_score"] = details.get(
-                "weighted_support_score"
-            )
-
-        if args.event_type is None or event_type == args.event_type:
-            print("LOGGING FOR DATABASE")
-            for label, value in _format_event(row, verified, related).items():
-                if value is not None:
-                    print(f"{label}: {json.dumps(value, ensure_ascii=False)}")
-            print()
-
-        if event_type == "exercise_solution_verified":
-            related_events.pop(key, None)
+    for conversation in conversations:
+        _print_log(_format_conversation(conversation, events))
 
 
 if __name__ == "__main__":

@@ -1211,6 +1211,7 @@ function confirmConfidenceAndRun() {
 return (
   <main className="main-page" data-condition={condition}>
     {isConfidenceDialogOpen && (
+       <div className="confidence-overlay">
         <div
           className="confidence-panel"
           role="dialog"
@@ -1284,6 +1285,7 @@ return (
             </button>
           </div>
         </div>
+      </div>
       )}
     <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
       <House size={24} aria-hidden="true" />

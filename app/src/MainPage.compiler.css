@@ -19,11 +19,12 @@
 }
 
 .python-console {
+  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid #444;
   border-radius: 8px;
   background: #1e1e1e;
@@ -94,4 +95,190 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(0, 1fr));
   }
+}
+.confidence-explanation label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.confidence-explanation textarea {
+  width: 100%;
+  min-height: 65px;
+  height: 65px;
+  padding: 10px;
+  box-sizing: border-box;
+  resize: vertical;
+
+  color: #ffffff;
+  background: #191919;
+  border: 1px solid #555;
+  border-radius: 7px;
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.confidence-explanation textarea:focus {
+  outline: none;
+  border-color: #6b8cff;
+}
+
+/* Confidence panel */
+
+.confidence-panel h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.confidence-panel > p {
+  margin: 0;
+  font-size: 13px;
+   color: #d0c8df;
+}
+
+/* Percentage */
+
+.confidence-value {
+  color: #a99ae8;
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Slider */
+
+.confidence-slider {
+  width: 100%;
+  accent-color: #9b83d5;
+  cursor: pointer;
+}
+
+.confidence-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #aaaaaa;
+  font-size: 11px;
+}
+
+.confidence-category {
+  padding: 8px;
+  background: #383344;
+  color: #c5b5f5 !important;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Explanation */
+
+.confidence-explanation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confidence-explanation label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6dcff;
+}
+
+.confidence-explanation textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px;
+  box-sizing: border-box;
+
+  resize: vertical;
+
+  color: #ffffff;
+  background: #191919;
+  border: 1px solid #555;
+  border-radius: 7px;
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.confidence-explanation textarea:focus {
+  outline: none;
+  border-color: #9b83d5;
+}
+
+/* Buttons */
+
+.confidence-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.confidence-actions button {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confidence-actions button:first-child {
+  background: #444444;
+  color: #ffffff;
+}
+
+.confidence-actions button:last-child {
+  background: #8973bd;
+  color: #ffffff;
+}
+
+.confidence-actions button:hover {
+  filter: brightness(1.15);
+}
+.confidence-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: transparent;
+}
+
+.confidence-panel {
+  position: relative;
+  width: min(480px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 20px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  background: #252525;
+  color: #ffffff;
+  border: 1px solid #555;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+}
+.confidence-panel h2 {
+  color: #e6dcff;
+  font-size: 20px;
+  margin: 0;
+}
+.confidence-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.confidence-actions button {
+  white-space: nowrap;
 }

@@ -435,6 +435,8 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         condition_id = payload.get("conditionId")
         confidence = payload.get("confidence")
         belief_text = payload.get("beliefText", "")
+        compiled_code = payload.get("compiledCode")
+        code_works = payload.get("codeWorks")
         
         if (
             not isinstance(user_id, str)
@@ -447,6 +449,8 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             or not math.isfinite(confidence)
             or not 0 <= confidence <= 100
             or not isinstance(belief_text, str)
+            or (compiled_code is not None and not isinstance(compiled_code, str))
+            or (code_works is not None and not isinstance(code_works, bool))
             or (
                 condition_id is not None
                 and (
@@ -472,6 +476,8 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                 confidence,
                 belief_text,
                 condition_id,
+                compiled_code,
+                code_works,
             )
         except (sqlite3.Error, TypeError, ValueError):
             self.log_error("Could not save participant code run.")

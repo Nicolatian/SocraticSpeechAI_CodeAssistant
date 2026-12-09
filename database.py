@@ -104,12 +104,13 @@ def init_db():
         )
         connection.execute("""
             CREATE TABLE IF NOT EXISTS conversations (
-                conversation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id INTEGER NOT NULL,
                 user_id TEXT NOT NULL,
                 exercise_id TEXT,
                 question TEXT NOT NULL,
                 answer TEXT NOT NULL,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (user_id, conversation_id),
                 FOREIGN KEY (user_id) REFERENCES users(user_id)
             )
         """)
@@ -118,24 +119,39 @@ def init_db():
         }
         if "exercise_id" not in conversation_columns:
             connection.execute("ALTER TABLE conversations ADD COLUMN exercise_id TEXT")
-        _migrate_legacy_id_table(
-            connection,
-            "conversations",
-            "conversation_id",
-            ("user_id", "exercise_id", "question", "answer", "created_at"),
-            "created_at, user_id, conversation_id",
-            """
-                CREATE TABLE {table} (
-                    conversation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conversation_primary_key = [
+            row[1]
+            for row in sorted(
+                connection.execute("PRAGMA table_info(conversations)"),
+                key=lambda row: row[5],
+            )
+            if row[5]
+        ]
+        if conversation_primary_key != ["user_id", "conversation_id"]:
+            connection.execute("ALTER TABLE conversations RENAME TO conversations_old")
+            connection.execute("""
+                CREATE TABLE conversations (
+                    conversation_id INTEGER NOT NULL,
                     user_id TEXT NOT NULL,
                     exercise_id TEXT,
                     question TEXT NOT NULL,
                     answer TEXT NOT NULL,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (user_id, conversation_id),
                     FOREIGN KEY (user_id) REFERENCES users(user_id)
                 )
-            """,
-        )
+            """)
+            connection.execute("""
+                INSERT INTO conversations (
+                    conversation_id, user_id, exercise_id, question, answer,
+                    created_at
+                )
+                SELECT ROW_NUMBER() OVER (
+                    PARTITION BY user_id ORDER BY created_at, conversation_id
+                ), user_id, exercise_id, question, answer, created_at
+                FROM conversations_old
+            """)
+            connection.execute("DROP TABLE conversations_old")
 
 
 def log_login(user_id, condition_id=None):
@@ -168,6 +184,8 @@ def run_code(
     confidence,
     belief_text,
     condition_id=None,
+    compiled_code=None,
+    code_works=None,
 ):
     if (
         isinstance(confidence, bool)
@@ -176,6 +194,8 @@ def run_code(
         or not 0 <= confidence <= 100
         or not isinstance(belief_text, str)
         or not isinstance(submitted_code, str)
+        or (compiled_code is not None and not isinstance(compiled_code, str))
+        or (code_works is not None and not isinstance(code_works, bool))
     ):
         raise ValueError("Invalid code run completion information.")
     _validate_condition_id(condition_id)
@@ -208,6 +228,11 @@ def run_code(
                 "run_number": run_number,
                 "confidence": round(confidence, 1),
                 "belief_text": belief_text,
+                **(
+                    {"compiled_code": compiled_code, "code_works": code_works}
+                    if compiled_code is not None and code_works is not None
+                    else {}
+                ),
             }),
             condition_id,
             submitted_code,
@@ -265,16 +290,18 @@ def log_conversation(
 
     with closing(sqlite3.connect(DB_PATH)) as connection, connection:
         connection.execute("PRAGMA foreign_keys = ON")
-        user = connection.execute(
-            "SELECT user_id FROM users WHERE user_id = ?", (user_id,)
-        ).fetchone()
-        if user is None:
-            return False
-        connection.execute("""
-            INSERT INTO conversations (user_id, exercise_id, question, answer)
-            VALUES (?, ?, ?, ?)
-        """, (user_id, exercise_id, question, answer))
-        return True
+        connection.execute("BEGIN IMMEDIATE")
+        cursor = connection.execute("""
+            INSERT INTO conversations (
+                conversation_id, user_id, exercise_id, question, answer
+            )
+            SELECT COALESCE((
+                SELECT MAX(conversation_id) FROM conversations
+                WHERE user_id = users.user_id
+            ), 0) + 1, user_id, ?, ?, ?
+            FROM users WHERE user_id = ?
+        """, (exercise_id, question, answer, user_id))
+        return cursor.rowcount > 0
 
 
 def get_conversations(user_id, limit=100):
