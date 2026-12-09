@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import pearSprite from './assets/pearProgrammerSprite.png'
+import pearSprite from './assets/pearProgrammerHAPPYSprite.png'
+import pearKnowledgeIcon from './assets/PearKnowledgeIcon.png'
 import MainPage from './MainPage.jsx'
 import './App.css'
 
@@ -14,25 +15,6 @@ function getConditionFromUrl() {
 
   const savedCondition = sessionStorage.getItem(CONDITION_STORAGE_KEY)
   return CONDITIONS.includes(savedCondition) ? savedCondition : '1'
-}
-
-function ArrowIcon() {
-  return (
-    <svg
-      className="btn-arrow"
-      viewBox="0 0 24 24"
-      width="28"
-      height="28"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 12h16M14 6l6 6-6 6" />
-    </svg>
-  )
 }
 
 function App() {
@@ -114,46 +96,69 @@ async function handleLogin(event) {
   if (currentPage === 'main') {
     return <MainPage condition={condition} />
   }
-
   return (
     <main className="start-page">
-      {/* LEFT SIDE: title, info and login */}
+
+      {/* Diagonal title banner */}
+      <h1 className="start-banner">
+        Your Pear-Programmer Per
+      </h1>
+
+      {/* LEFT SIDE */}
       <section className="login-panel">
-        <h1 className="logo-title">Programming Pear</h1>
+        <div className="login-card">
 
-        <div className="info">
-          <h2>Hvad er Pear Programmer?</h2>
-          <p>
-            Pear Programmer er en hjemmeside, der lærer dig at skrive og køre
-            Python-kode direkte i browseren.
-          </p>
-
-          <h2>Hvordan virker det?</h2>
-          <p>
-            Pear Programmer bruger Pyodide, som gør det muligt at køre
-            Python-kode direkte i browseren. Du skriver din kode i
-            kodeeditoren og ser resultatet med det samme.
-          </p>
-        </div>
-
-        <form className="login-form" onSubmit={handleLogin}>
-          <label className="visually-hidden" htmlFor="login-id">
-            Login ID
-          </label>
-          <input
-            id="login-id"
-            className="login-input"
-            type="text"
-            placeholder="Insert LogIn ID"
-            value={userId}
-            onChange={(event) => setUserId(event.target.value)}
-            autoComplete="username"
-            required
+          {/* Graduation pear decoration */}
+          <img
+            src={pearKnowledgeIcon}
+            className="login-pear-icon"
+            alt=""
           />
 
-          <label className="condition-field">
-            <span>Condition</span>
+          {/* Information */}
+          <div className="info">
+            <h2>Hvad er Pear Programmer?</h2>
+
+            <p>
+              Pear Programmer er en virtuel programmeringsmakker,
+              som hjælper dig med at læse, forstå og skrive Python-kode
+              direkte i browseren.
+            </p>
+
+            <h2>Hvordan virker det?</h2>
+
+            <p>
+              Du arbejder med små programmeringsøvelser, hvor du skal
+              finde og rette fejl i koden. Du kan skrive, ændre og
+              køre koden direkte i kodeeditoren og se resultatet
+              med det samme.
+            </p>
+          </div>
+
+          {/* Login form */}
+          <form className="login-form" onSubmit={handleLogin}>
+
+            <label htmlFor="login-id">
+              Bruger-ID
+            </label>
+
+            <input
+              id="login-id"
+              className="login-input"
+              type="text"
+              placeholder="Indtast bruger-ID"
+              value={userId}
+              onChange={(event) => setUserId(event.target.value)}
+              autoComplete="username"
+              required
+            />
+
+            <label htmlFor="login-condition">
+              Condition
+            </label>
+
             <select
+              id="login-condition"
               className="login-input"
               value={condition}
               onChange={(event) => setCondition(event.target.value)}
@@ -164,26 +169,27 @@ async function handleLogin(event) {
                 </option>
               ))}
             </select>
-          </label>
 
-          <button type="submit" className="btn btn-login">
-            <span>Log ind</span>
-            <ArrowIcon />
-          </button>
-        </form>
-      </section>
+            <button type="submit" className="btn-login">
+              Log ind
+            </button>
 
-      {/* RIGHT SIDE: purple stage with the pear */}
-      <section className="stage" aria-label="Pear Programmer">
-        <div className="pear-wrap">
-          <p className="speech-bubble">Er du klar til at lære noget kode?!</p>
-          <img
-            src={pearSprite}
-            className="pear"
-            alt="Pear Programmer Sprite"
-          />
+          </form>
         </div>
       </section>
+
+      {/* RIGHT SIDE */}
+      <section className="stage" aria-label="Pear Programmer">
+        <img
+          src={pearSprite}
+          className="pear"
+          alt="Per, din programmeringsmakker"
+        />
+      </section>
+
+      {/* Decorative bottom banner */}
+      <div className="start-bottom-banner" aria-hidden="true" />
+
     </main>
   )
 }

@@ -1,265 +1,824 @@
-/* ---------- Color pallette ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+/* =========================================
+   FRONT PAGE - COLOUR PALETTE
+========================================= */
+
 .start-page {
-  --lavender: #e8e8ff;
-  --purple-top: #c583ec;
-  --purple-bottom: #70478a;
-  --title-purple: #b44cf0;
-  --ink: #1b1b1f;
-  --green: #7fc267;
-  --green-dark: #5ea64a;
-  --red: #d63a3f;
-  --red-dark: #b82c31;
-  --field: #d9d9d9;
+  --page-bg: #181820;
+  --panel-bg: #252526;
+  --field-bg: #1e1e1e;
+
+  --stage-top: #40374f;
+  --stage-bottom: #24202f;
+
+  --banner-bg: #292433;
+  --banner-text: #b8bf70;
+
+  --pear-green: #93994f;
+  --pear-green-hover: #a4ab60;
+  --pear-green-border: #4c5129;
+  --pear-green-shadow: #16190e;
+
+  --purple: var(--accent, #c8afe8);
+  --purple-border: var(--accent-border, #75638e);
+
+  --text: #f1f1f1;
+  --text-muted: #c5c5ce;
+  --border: #48484f;
+
+  position: relative;
+  isolation: isolate;
 
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 60% 40%;
+
   width: 100%;
-  height: 100svh;
-  overflow: hidden;
-  color: var(--ink);
-  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  overflow: clip;
+
+  background: var(--page-bg);
+  color: var(--text);
+
+  font-family: var(--sans, 'Segoe UI', sans-serif);
   text-align: left;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.start-page,
+.start-page * {
+  box-sizing: border-box;
 }
 
-/* ---------- Left panel ---------- */
-.login-panel {
+/* =========================================
+   LEFT SIDE - LOGIN PANEL
+========================================= */
+
+.start-page .login-panel {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding:
+    clamp(105px, 16vh, 185px)
+    clamp(28px, 4vw, 90px)
+    clamp(90px, 13vh, 150px);
+
+  background: var(--page-bg);
+}
+
+
+/* Main login card */
+
+.start-page .login-card {
+  position: relative;
+
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 0;
-  padding: clamp(24px, 5vh, 56px) clamp(20px, 4vw, 56px);
-  background: var(--lavender);
-  overflow-y: auto;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 660px;
+
+  padding:
+    clamp(44px, 6vh, 80px)
+    clamp(24px, 3.5vw, 65px);
+
+  background: var(--panel-bg);
+
+  border: 1px solid var(--border);
+  border-radius: 22px;
+
+  box-shadow:
+    4px 5px 0 #111116,
+    0 12px 30px rgba(0, 0, 0, 0.25);
 }
 
-.logo-title {
-  margin: 0;
-  font-size: clamp(2rem, 4.2vw, 3.25rem);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+/* =========================================
+   GRADUATION PEAR ICON
+========================================= */
+
+.start-page .login-pear-icon {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: clamp(70px, 8vw, 145px);
+  height: auto;
+
+  transform: translate(-32%, -48%) rotate(14deg);
+
+  image-rendering: pixelated;
+
+  pointer-events: none;
+  user-select: none;
+
+  z-index: 2;
+}
+
+/* =========================================
+   INFORMATION TEXT
+========================================= */
+
+.start-page .info {
+  width: 100%;
+  max-width: 520px;
+
   text-align: center;
-  color: var(--title-purple);
-  /* black outline + soft purple glow, like the sketch */
-  -webkit-text-stroke: 2px #000;
-  paint-order: stroke fill;
-  text-shadow:
-    0 0 6px rgba(180, 76, 240, 0.9),
-    0 0 14px rgba(180, 76, 240, 0.55);
 }
 
-.info {
-  max-width: 420px;
-  margin-top: clamp(20px, 5vh, 56px);
+.start-page .info h2 {
+  margin: 0 0 6px;
+
+  color: var(--purple);
+
+  font-size: clamp(1.05rem, 1.25vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.start-page .info p {
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: clamp(0.9rem, 1.05vw, 1.1rem);
   line-height: 1.55;
 }
 
-.info h2 {
-  margin: 0 0 4px;
-  font-size: 1.05rem;
-  font-weight: 700;
+.start-page .info p + h2 {
+  margin-top: clamp(18px, 3vh, 35px);
 }
 
-.info p {
-  margin: 0 0 16px;
-  font-size: 0.95rem;
-  color: #3a3a46;
-}
+/* =========================================
+   LOGIN FORM
+========================================= */
 
-/* ---------- Login form ---------- */
-.login-form {
+.start-page .login-form {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  margin: auto 0;          /* centres the form in the leftover space */
-  padding-top: 24px;
+
+  width: min(100%, 290px);
+
+  margin-top: clamp(22px, 4vh, 44px);
 }
 
-.login-input {
-  width: min(100%, 236px);
-  box-sizing: border-box;
-  padding: 7px 14px;
-  font: inherit;
+.start-page .login-form label {
+  margin-bottom: 6px;
+
+  color: var(--text);
+
   font-size: 0.95rem;
-  color: var(--ink);
-  background: var(--field);
-  border: 1px solid #555;
-  border-radius: 999px;
-  outline: none;
-  transition: box-shadow 0.15s, background 0.15s;
-}
-
-.condition-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: min(100%, 236px);
-  font-size: 0.9rem;
   font-weight: 600;
 }
 
-.login-input::placeholder {
-  color: #777;
+.start-page .login-input {
+  width: 100%;
+  min-height: 46px;
+
+  padding: 10px 14px;
+  margin-bottom: 18px;
+
+  background: var(--field-bg);
+  color: var(--text);
+  color-scheme: dark;
+
+  border: 1px solid #555;
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 1rem;
+
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.login-input:focus-visible {
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(180, 76, 240, 0.5);
+.start-page .login-input::placeholder {
+  color: #9da0a6;
 }
 
-.btn {
+.start-page .login-input:hover {
+  border-color: var(--purple-border);
+}
+
+.start-page .login-input:focus {
+  outline: none;
+
+  border-color: var(--purple);
+  background: #232128;
+
+  box-shadow: 0 0 0 3px rgba(184, 155, 225, 0.18);
+}
+
+.start-page select.login-input {
+  cursor: pointer;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.start-page .btn-login {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: min(100%, 212px);
-  box-sizing: border-box;
-  padding: 8px 22px 8px 28px;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 52px;
+
+  margin-top: 6px;
+  padding: 10px 20px;
+
+  background: var(--pear-green);
+  color: #171a0e;
+
+  border: 1px solid var(--pear-green-border);
+  border-radius: 10px;
+
   font: inherit;
-  font-size: 1.3rem;
-  color: var(--ink);
-  border: 1px solid #444;
-  border-radius: 999px;
+  font-size: 1.1rem;
+  font-weight: 700;
+
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+
+  box-shadow: 3px 4px 0 var(--pear-green-shadow);
+
+  transition:
+    background-color 0.15s ease,
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
 }
 
-.btn span {
-  flex: 1;
-  text-align: center;
-  padding-left: 28px; /* balances the arrow so the label looks centred */
+
+/* Hover */
+
+.start-page .btn-login:hover {
+  background: var(--pear-green-hover);
 }
 
-.btn-arrow {
-  flex: none;
-  transition: transform 0.15s;
+
+/* Pressed */
+
+.start-page .btn-login:active {
+  transform: translate(2px, 3px);
+
+  box-shadow: 1px 1px 0 var(--pear-green-shadow);
 }
 
-.btn-login {
-  background: var(--green);
+
+/* Keyboard navigation */
+
+.start-page .btn-login:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 4px;
 }
 
-.btn-exit {
-  background: var(--red);
-}
+/* =========================================
+   RIGHT SIDE - PER
+========================================= */
 
-.btn-login:hover {
-  background: var(--green-dark);
-}
-
-.btn-exit:hover {
-  background: var(--red-dark);
-}
-
-.btn:hover {
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-.btn:hover .btn-arrow {
-  transform: translateX(4px);
-}
-
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.btn:focus-visible {
-  outline: 3px solid var(--title-purple);
-  outline-offset: 3px;
-}
-
-/* ---------- Right SIDE ---------- */
-.stage {
+.start-page .stage {
   position: relative;
+
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-height: 0;
+
+  min-width: 0;
   overflow: hidden;
+
   background: linear-gradient(
     180deg,
-    var(--purple-top) 0%,
-    var(--purple-bottom) 100%
+    var(--stage-top) 0%,
+    var(--stage-bottom) 100%
   );
+
+  border-left: 1px solid var(--border);
 }
 
-.pear-wrap {
-  position: relative;
-  width: min(80%, 460px);
-  margin-bottom: -6%;        /* lets the laptop sit cropped at the bottom edge */
-}
+.start-page .pear {
+  position: absolute;
+  bottom: 0;
 
-.pear {
   display: block;
-  width: 100%;
-  height: auto;
+
+  width: 96%;
+  height: 80%;
+
+  object-fit: contain;
+  object-position: center bottom;
+
+  image-rendering: pixelated;
+
+  pointer-events: none;
+  user-select: none;
 }
 
-/* Speech bubble */
-.speech-bubble {
+/* =========================================
+   DIAGONAL TITLE BANNER
+========================================= */
+
+.start-page .start-banner {
   position: absolute;
-  left: -4%;
-  bottom: 88%;
-  max-width: 11.5em;
+
+  top: clamp(42px, 7vh, 85px);
+  left: 50%;
+
+  z-index: 5;
+
+  width: 130%;
   margin: 0;
-  padding: 14px 18px;
-  font-size: 0.95rem;
-  line-height: 1.35;
+
+  padding: 9px 0 9px 20%;
+
+  transform: translate(-50%, -50%) rotate(9deg);
+
+  background: var(--banner-bg);
+  color: var(--banner-text);
+
+  border-top: 3px solid #51465f;
+  border-bottom: 3px solid #51465f;
+
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+
+font-family: 'Press Start 2P', monospace;
+font-size: 2vw;
+font-weight: 400;
+line-height: 1.2;
+letter-spacing: 0;
+
   text-align: center;
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid #333;
-  border-radius: 22px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  text-shadow:
+  0.06em 0.06em 0 #62682f,
+  0.12em 0.12em 0 #171a0e;
+
+  pointer-events: none;
 }
 
-.speech-bubble::after {
-  content: '';
+/* =========================================
+   BOTTOM DECORATIVE BANNER
+========================================= */
+
+.start-page .start-bottom-banner {
   position: absolute;
-  right: 18px;
-  bottom: -16px;
-  width: 18px;
-  height: 18px;
-  background: #fff;
-  border-right: 1px solid #333;
-  border-bottom: 1px solid #333;
-  transform: skewY(40deg) rotate(8deg);
-  transform-origin: top right;
+
+  bottom: 6%;
+  left: 0;
+
+  z-index: 3;
+
+  width: 100%;
+  height: clamp(36px, 7vh, 75px);
+
+  background: rgba(41, 36, 51, 0.78);
+
+  border-top: 3px solid rgba(117, 99, 142, 0.5);
+  border-bottom: 3px solid rgba(117, 99, 142, 0.5);
+
+  pointer-events: none;
 }
 
-/* ---------- Small screens: stack, pear on top ---------- */
+.start-page .login-card {
+  z-index: 4;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+
+/* Smaller laptop screens */
+
+@media (min-width: 761px) and (max-height: 800px) {
+
+  .start-page .login-panel {
+    padding-top: 95px;
+    padding-bottom: 65px;
+  }
+
+  .start-page .login-card {
+    padding: 32px 28px;
+  }
+
+  .start-page .info p {
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .start-page .info p + h2 {
+    margin-top: 16px;
+  }
+
+  .start-page .login-form {
+    margin-top: 20px;
+  }
+
+  .start-page .login-input {
+    min-height: 42px;
+    margin-bottom: 12px;
+  }
+
+  .start-page .btn-login {
+    min-height: 46px;
+  }
+
+  .start-page .start-bottom-banner {
+    bottom: 3%;
+    height: 38px;
+  }
+}
+
+
+/* Very short screens */
+
+@media (min-width: 761px) and (max-height: 650px) {
+
+  .start-page .login-panel {
+    padding-bottom: 24px;
+  }
+
+  .start-page .login-card {
+    padding-block: 24px;
+  }
+}
+
+
+/* Tablets and mobile */
+
 @media (max-width: 760px) {
+
   .start-page {
     grid-template-columns: 1fr;
-    grid-template-rows: 38svh 1fr;
+    grid-template-rows: auto auto auto;
+    align-content: start;
   }
 
-  .stage {
-    order: -1;
+  .start-page .start-banner {
+    position: relative;
+
+    top: auto;
+    left: auto;
+
+    grid-row: 1;
+
+    width: 100%;
+    padding: 16px 8px;
+
+    transform: none;
+
+   font-size: clamp(0.75rem, 3.2vw, 1.4rem);
+    line-height: 1.5;
   }
 
-  .pear-wrap {
-    width: min(70%, 260px);
+  .start-page .stage {
+    grid-row: 2;
+
+    height: clamp(170px, 32svh, 320px);
+
+    border-left: none;
+    border-bottom: 1px solid var(--border);
   }
 
-  .speech-bubble {
-    font-size: 0.8rem;
-    padding: 10px 12px;
+  .start-page .pear {
+    width: 90%;
+    height: 96%;
   }
 
-  .info {
-    display: none; /* keep the login reachable without scrolling */
+  .start-page .login-panel {
+    grid-row: 3;
+
+    padding: 44px 24px 32px;
   }
+
+  .start-page .login-card {
+    max-width: 540px;
+
+    padding: 38px 22px 28px;
+  }
+
+  .start-page .login-pear-icon {
+    width: 72px;
+  }
+
+  .start-page .login-form {
+    width: min(100%, 320px);
+  }
+
+  .start-page .start-bottom-banner {
+    display: none;
+  }
+}
+
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .start-page .btn-login,
+  .start-page .login-input {
+    transition: none;
+  }
+}
+
+/* =========================================
+   DESKTOP SCREEN SCALING
+========================================= */
+
+@media (min-width: 761px) {
+
+  .start-page {
+    height: 100dvh;
+    min-height: 0;
+
+    grid-template-rows: minmax(0, 1fr);
+
+    overflow: hidden;
+  }
+
+ .start-page .login-panel {
+  min-height: 0;
+
+  padding: 10dvh 4vw 7dvh;
+
+  align-items: center;
+  justify-content: center;
+
+  overflow: visible;
+}
+
+}
+
+
+
+/* =========================================
+   RESPONSIVE LOGIN FORM
+========================================= */
+
+@media (min-width: 761px) {
+
+  .start-page .login-form {
+    width: min(100%, 32dvh, 290px);
+
+    margin-top: clamp(14px, 3dvh, 35px);
+  }
+
+  .start-page .login-form label {
+    font-size: clamp(0.8rem, 1.7dvh, 0.95rem);
+
+    margin-bottom: 0.5dvh;
+  }
+
+  .start-page .login-input {
+    min-height: 0;
+    height: clamp(34px, 5dvh, 48px);
+
+    padding: 0 14px;
+
+    margin-bottom: clamp(8px, 1.6dvh, 18px);
+
+    font-size: clamp(0.85rem, 1.8dvh, 1rem);
+  }
+
+  .start-page .btn-login {
+    min-height: 0;
+    height: clamp(38px, 5.5dvh, 52px);
+
+    padding: 0 20px;
+    margin-top: 0.5dvh;
+
+    font-size: clamp(0.9rem, 2dvh, 1.1rem);
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE PER SPRITE
+========================================= */
+
+@media (min-width: 761px) {
+
+  .start-page .stage {
+    position: relative;
+
+    height: 100%;
+    min-height: 0;
+
+    overflow: hidden;
+  }
+
+  .start-page .pear {
+    position: absolute;
+
+    left: 50%;
+    bottom: -7.5dvh;
+
+    transform: translateX(-50%);
+
+    width: 100%;
+    height: 88%;
+
+    object-fit: contain;
+    object-position: center bottom;
+
+    image-rendering: pixelated;
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE GRADUATION PEAR
+========================================= */
+
+@media (min-width: 761px) {
+
+  .start-page .login-pear-icon {
+    width: clamp(65px, min(8vw, 16dvh), 145px);
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE BANNERS
+========================================= */
+
+@media (min-width: 761px) {
+
+.start-page .start-banner {
+  top: 9.5dvh;
+
+  font-size: min(2.1vw, 4.5dvh, 3rem);
+
+  padding-top: 2dvh;
+  padding-bottom: 2dvh;
+}
+
+ .start-page .start-bottom-banner {
+  display: block;
+
+  bottom: 5dvh;
+  height: 7dvh;
+
+  border-top-width: clamp(1px, 0.3dvh, 3px);
+  border-bottom-width: clamp(1px, 0.3dvh, 3px);
+}
+
+}
+
+/* =========================================
+   PROPORTIONAL LOGIN CARD SCALING
+========================================= */
+
+@media (min-width: 761px) {
+
+  /* Scale the entire card according to screen size */
+
+  .start-page .login-card {
+    container-type: inline-size;
+
+    width: min(760px, 100%, 84dvh);
+    max-width: none;
+
+    padding: 0;
+
+    border-radius: min(22px, 2.4dvh);
+  }
+
+
+  /* Information section */
+
+  .start-page .info {
+    width: 79%;
+    max-width: none;
+
+    margin-top: 8cqw;
+  }
+
+  .start-page .info h2 {
+    font-size: 3.4cqw;
+
+    margin: 0 0 0.9cqw;
+
+    line-height: 1.3;
+  }
+
+  .start-page .info p {
+    font-size: 2.7cqw;
+
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .start-page .info p + h2 {
+    margin-top: 4cqw;
+  }
+
+
+  /* Login form */
+
+  .start-page .login-form {
+    width: 44%;
+
+    margin-top: 4.5cqw;
+    margin-bottom: 8cqw;
+  }
+
+  .start-page .login-form label {
+    font-size: 2.3cqw;
+
+    margin-bottom: 0.8cqw;
+  }
+
+
+  /* Input fields */
+
+  .start-page .login-input {
+    width: 100%;
+
+    height: 7cqw;
+    min-height: 0;
+
+    padding: 0 2cqw;
+    margin-bottom: 2.2cqw;
+
+    font-size: 2.4cqw;
+
+    border-radius: 1.5cqw;
+  }
+
+
+  /* Login button */
+
+  .start-page .btn-login {
+    height: 7.6cqw;
+    min-height: 0;
+
+    padding: 0;
+    margin-top: 0.6cqw;
+
+    font-size: 2.7cqw;
+
+    border-radius: 1.5cqw;
+  }
+
+
+  /* Graduation pear */
+
+  .start-page .login-pear-icon {
+    width: 22cqw;
+  }
+
+}
+
+/* Wider login card proportions */
+
+@media (min-width: 761px) {
+
+  .start-page .info {
+    width: 82%;
+    margin-top: 7cqw;
+  }
+
+  .start-page .info h2 {
+    font-size: 3cqw;
+  }
+
+  .start-page .info p {
+    font-size: 2.4cqw;
+  }
+
+  .start-page .login-form {
+    width: 48%;
+    margin-top: 4cqw;
+    margin-bottom: 7cqw;
+  }
+
+  .start-page .login-form label {
+    font-size: 2cqw;
+  }
+
+  .start-page .login-input {
+    height: 6cqw;
+    font-size: 2.1cqw;
+  }
+
+  .start-page .btn-login {
+    height: 6.6cqw;
+    font-size: 2.4cqw;
+  }
+
+  .start-page .login-pear-icon {
+    width: 19cqw;
+  }
+
 }

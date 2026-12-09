@@ -1210,77 +1210,69 @@ function confirmConfidenceAndRun() {
   //Layout with the code, scrollbar and line values integrated
 return (
   <main className="main-page" data-condition={condition}>
-    <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
-      <House size={24} aria-hidden="true" />
-      <span>Hjem</span>
-    </a>
-      
-      {isConfidenceDialogOpen && (
-        <div className="confidence-overlay">
-          <div
-            className="confidence-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confidence-title"
-          >
-            <h2 id="confidence-title">
-              How confident are you in your answer?
-            </h2>
+    {isConfidenceDialogOpen && (
+        <div
+          className="confidence-panel"
+          role="dialog"
+          aria-labelledby="confidence-title"
+        >
+          <h2 id="confidence-title">
+            How confident are you in your answer?
+          </h2>
 
-            <p>
-              How certain are you that your code solves the exercise?
-            </p>
+          <p>
+            How certain are you that your code solves the exercise?
+          </p>
 
-            <div className="confidence-value">
-              {confidence}%
-            </div>
+          <div className="confidence-value">
+            {confidence}%
+          </div>
 
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              value={confidence}
-              onChange={(event) =>
-                setConfidence(Number(event.target.value))
-              }
-              className="confidence-slider"
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={confidence}
+            onChange={(event) =>
+              setConfidence(Number(event.target.value))
+            }
+            className="confidence-slider"
+          />
+
+          <div className="confidence-labels">
+            <span>0%</span>
+            <span>100%</span>
+          </div>
+
+          <p className="confidence-category">
+            {confidence >= 90
+              ? 'A – Very confident'
+              : confidence >= 70
+                ? 'B – Moderately confident'
+                : confidence >= 50
+                  ? 'C – Somewhat confident'
+                  : confidence >= 30
+                    ? 'D – Slightly confident'
+                    : 'E – Hardly confident'}
+          </p>
+
+          <div className="confidence-explanation">
+            <label htmlFor="belief-text">
+              What do you believe your code will do?
+            </label>
+
+            <textarea
+              id="belief-text"
+              value={beliefText}
+              onChange={(event) => setBeliefText(event.target.value)}
+              placeholder="Describe what you expect to happen when your code runs..."
+              rows={4}
             />
+          </div>
 
-            <div className="confidence-labels">
-              <span>0%</span>
-              <span>100%</span>
-            </div>
-
-            <p className="confidence-category">
-              {confidence >= 90
-                ? 'A – Very confident'
-                : confidence >= 70
-                  ? 'B – Moderately confident'
-                  : confidence >= 50
-                    ? 'C – Somewhat confident'
-                    : confidence >= 30
-                      ? 'D – Slightly confident'
-                      : 'E – Hardly confident'}
-            </p>
-            <div className="confidence-explanation">
-              <label htmlFor="belief-text">
-                What do you believe your code will do?
-              </label>
-
-              <textarea
-                id="belief-text"
-                value={beliefText}
-                onChange={(event) => setBeliefText(event.target.value)}
-                placeholder="Describe what you expect to happen when your code runs..."
-                rows={4}
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={confirmConfidenceAndRun}
-            >
+          <div className="confidence-actions">
+            <button type="button" onClick={confirmConfidenceAndRun}>
               Confirm & Run Code
             </button>
 
@@ -1293,6 +1285,12 @@ return (
           </div>
         </div>
       )}
+    <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
+      <House size={24} aria-hidden="true" />
+      <span>Hjem</span>
+    </a>
+      
+      
 
       {!isTextOnly && !isNoAssistance && (
         <button
@@ -1434,17 +1432,24 @@ return (
           </div>
         </section>
         <section className="python-console" aria-label="Python output">
-          <header className="python-console-toolbar">
-            <span className="editor-file-name">Output</span>
-            <button
-              className={`python-run-button${tutorialStep === (isNoAssistance ? 2 : 3) ? ' tutorial-run-highlight' : ''}`}
-              type="button"
-              onClick={handleRunCode}
-              disabled={isRunningCode}
-            >
-              {isRunningCode ? 'Running...' : 'Run code'}
-            </button>
-          </header>
+          
+<header className="python-console-toolbar">
+  <span className="editor-file-name">Output</span>
+
+    <div className="run-button-wrapper">
+      <button
+        className={`python-run-button${tutorialStep === (isNoAssistance ? 2 : 3) ? ' tutorial-run-highlight' : ''}`}
+        type="button"
+        onClick={handleRunCode}
+        disabled={isRunningCode}
+      >
+        {isRunningCode ? 'Running...' : 'Run code'}
+      </button>
+
+      
+    </div>
+  </header>
+
           <pre className="python-console-output" aria-live="polite">
             {consoleOutput}
           </pre>
