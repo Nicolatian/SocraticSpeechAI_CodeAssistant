@@ -902,3 +902,271 @@ button.prompt-submit:not(:disabled):active {
     margin-top: calc(var(--per-short-width) * -0.12);
   }
 }
+
+.main-page {
+  --top-button-size: clamp(64px, min(8vw, 15dvh), 112px);
+  --top-button-inset: clamp(8px, 0.8vw, 16px);
+  --top-button-gap: clamp(8px, 0.65vw, 12px);
+}
+
+.main-page .chat-log-toggle,
+.main-page .category-toggle {
+  box-sizing: border-box;
+  top: var(--top-button-inset);
+  width: var(--top-button-size);
+  height: var(--top-button-size);
+  padding: 0;
+}
+
+.main-page .chat-log-toggle {
+  right: var(--top-button-inset);
+}
+
+.main-page .category-toggle {
+  right: calc(
+    var(--top-button-inset) + var(--top-button-size) + var(--top-button-gap)
+  );
+}
+
+.main-page .chat-log-toggle svg {
+  width: 62%;
+  height: 62%;
+}
+
+.main-page .category-toggle img {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  transform: none;
+}
+
+.main-page .chat-log-panel {
+  top: calc(var(--top-button-inset) + var(--top-button-size) + 12px);
+  right: var(--top-button-inset);
+
+  width: min(
+    clamp(240px, 42vw, 440px),
+    calc(100% - 2 * var(--top-button-inset))
+  );
+
+  max-height: min(
+    560px,
+    65dvh,
+    calc(100dvh - var(--top-button-inset) - var(--top-button-size) - 24px)
+  );
+}
+
+.main-page .main-home-link {
+  top: var(--top-button-inset);
+  left: var(--top-button-inset);
+  min-height: 44px;
+  height: clamp(44px, calc(var(--top-button-size) * 0.45), 52px);
+  min-width: clamp(104px, calc(var(--top-button-size) * 1.08), 124px);
+}
+
+.main-page .main-home-link svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .main-page .chat-log-panel {
+    width: min(
+      clamp(175px, 38vw, 230px),
+      calc(100% - 2 * var(--top-button-inset))
+    );
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .main-page .chat-log-panel .prompt-history-header {
+    top: -10px;
+    margin: -10px -10px 0;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+}
+
+.main-page {
+  --exercise-button-height: clamp(
+    44px,
+    calc(var(--top-button-size) * 0.45),
+    52px
+  );
+}
+
+.main-page .exercise-navigation > button.prompt-submit,
+.main-page .exercise-progress-toggle,
+.main-page .python-console .python-run-button {
+  box-sizing: border-box;
+  min-height: var(--exercise-button-height);
+  padding: 6px 12px;
+}
+
+.main-page .exercise-navigation > button.prompt-submit {
+  min-width: 120px;
+}
+
+.main-page .python-console .python-run-button {
+  min-width: 100px;
+}
+
+@media (max-width: 700px) {
+  .main-page {
+    --exercise-button-height: 38px;
+  }
+
+  .main-page .exercise-navigation > button.prompt-submit,
+  .main-page .exercise-progress-toggle,
+  .main-page .python-console .python-run-button {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .main-page .exercise-navigation > button.prompt-submit {
+    min-width: 104px;
+  }
+
+  .main-page .python-console .python-run-button {
+    min-width: 88px;
+  }
+
+ .main-page .prompt-form {
+  padding-block: 7px;
+  row-gap: 6px;
+}
+
+.main-page .exercise-briefing {
+  gap: 4px;
+  padding-bottom: 5px;
+}
+
+.main-page .exercise-briefing-copy {
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+  .main-page .editor-workspace {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  .main-page .exercise-progress-panel {
+    width: min(210px, calc(100vw - 24px));
+    max-height: none;
+    overflow: visible;
+    padding: 8px;
+    gap: 5px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .main-page .exercise-progress-list {
+    padding-inline-start: 18px;
+  }
+
+  .main-page .exercise-progress-list li {
+    padding: 3px 4px;
+  }
+}
+
+/* Give the editor more room when the panels sit side by side. */
+.main-page .editor-and-output {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.main-page .editor-and-output > :is(.code-editor, .python-console) {
+  min-width: 0;
+  min-height: 0;
+}
+
+.main-page .python-console-output {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Keep both panels usable when the browser is narrow or short. */
+@media (max-width: 760px), (max-height: 600px) {
+  .main-page {
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .main-page .editor-and-output {
+    flex: 0 0 auto;
+    min-height: 230px;
+  }
+
+  .main-page .prompt-form {
+    flex-shrink: 0;
+  }
+}
+
+/* Stack the panels on narrow screens, with less height for Output. */
+@media (max-width: 760px) {
+  .main-page .editor-and-output {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(200px, 40dvh, 280px)
+                       clamp(145px, 25dvh, 190px);
+    height: auto;
+    max-height: none;
+  }
+
+  .main-page .editor-and-output > :is(.code-editor, .python-console) {
+    height: auto;
+  }
+}
+
+@media (min-width: 761px) {
+  .main-page .editor-and-output {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .main-page .editor-and-output > :is(.code-editor, .python-console) {
+    align-self: stretch;
+    height: auto;
+    max-height: none;
+  }
+}
+
+.main-page .pear-stage .microphone-toggle {
+  --mic-size: clamp(64px, min(6vw, 13dvh), 88px);
+
+  box-sizing: border-box;
+  width: var(--mic-size);
+  height: var(--mic-size);
+  top: auto;
+  right: auto;
+  bottom: 10px;
+  left: calc(33.33% - clamp(12px, 2vw, 32px));
+  transform: translateX(-50%);
+}
+
+.main-page .microphone-toggle .microphone-button-content > svg {
+  width: clamp(18px, calc(var(--mic-size) * 0.3), 26px);
+  height: clamp(18px, calc(var(--mic-size) * 0.3), 26px);
+}
+
+@media (max-width: 760px) {
+  .main-page .pear-stage .microphone-toggle {
+    left: max(
+      calc(var(--mic-size) / 2 + 8px),
+      calc(50% - clamp(44px, 14vw, 96px))
+    );
+  }
+}
+
+@media (min-width: 761px) {
+  .main-page[data-condition='2'] .editor-and-output {
+    flex: 0 0 auto;
+    height: clamp(200px, 28dvh, 240px);
+    min-height: 0;
+    max-height: none;
+  }
+}
