@@ -1,0 +1,7 @@
+﻿conversation_id,user_id,exercise_id,question,answer,created_at
+9,Pilot,array-indexing-3,Hej Per øh kan du hjælpe mig med at forklare den her opgave anderledes? Så forklare det på en anden måde for mig for jeg kan bedre forstå hvad det er øh jeg skal gøre og hvad øh samples per second egentlig sådan betyder og ja hjælpe mig,"Jeg forstår, at du har brug for en anden forklaring af opgaven og hvad `samples_per_second` betyder.
+
+Opgaven handler om at udskrive målinger fra et EKG fra tidspunktet 2.0 sekunder til og med 3.0 sekunder. `samples_per_second` fortæller dig, hvor mange målinger der tages hvert sekund. I dette tilfælde er det 2 målinger pr. sekund. Det betyder, at målingerne ikke er taget hvert 1. sekund, men to gange så ofte.",2026-12-09 21:40:58
+10,Pilot,array-indexing-3,Jeg må være ærlig og sige at jeg forstår dem stadigvæk ikke helt. Jeg er stadigvæk nordisk,"Jeg ser, at du stadig har svært ved at forstå, hvordan `samples_per_second` og indekseringen hænger sammen. Lad os prøve igen med et konkret eksempel.
+
+Du har 2 målinger pr. sekund, så hver måling i listen `ecg` svarer til 0.5 sekunder. Hvis du vil udskrive målinger fra 2.0 til 3.0 sekunder, skal du finde ud af, hvilke indekser i listen der svarer til dette tidsrum.",2026-12-09 21:44:13
