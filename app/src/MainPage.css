@@ -868,3 +868,37 @@ button.prompt-submit:not(:disabled):active {
     box-shadow: 3px 4px 0 #17121d, 0 0 12px 3px rgb(147 199 110 / 60%);
   }
 }
+
+.pear-stage > .pear-preview {
+  width: clamp(400px, 30vw, 560px);
+  max-width: 85%;
+  height: auto;
+  max-height: none;
+  margin: 0 0 clamp(-48px, -2.5vw, -40px);
+  transform: none;
+}
+
+@media (min-width: 1600px) {
+  .pear-stage {
+    padding-top: 0;
+  }
+
+  .pear-stage > .pear-preview {
+    align-self: start;
+    margin-top: clamp(-68px, -3.6vw, -56px);
+  }
+}
+
+@media (max-width: 1599px) and (max-height: 650px) {
+  .pear-stage {
+    padding-top: 0;
+  }
+
+  .pear-stage > .pear-preview {
+    --per-short-width: min(85%, clamp(280px, 60dvh, 380px));
+
+    width: var(--per-short-width);
+    align-self: start;
+    margin-top: calc(var(--per-short-width) * -0.12);
+  }
+}

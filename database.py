@@ -132,7 +132,7 @@ def log_login(user_id):
 
 
 
-def run_code(user_id, code, exercise_id, code_works, duration_seconds, confidence):
+def run_code(user_id, code, exercise_id, code_works, duration_seconds, confidence, belief_text):
     """Save a completed code run and return its sequential number."""
     if (
         not isinstance(code_works, bool)

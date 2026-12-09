@@ -217,6 +217,7 @@ const tutorialSprites = {
   const llmFinishedAtRef = useRef(null);
   const [isConfidenceDialogOpen, setIsConfidenceDialogOpen] = useState(false)
   const [confidence, setConfidence] = useState(50)
+  const [beliefText, setBeliefText] = useState('')
   const [showHappySprite, setShowHappySprite] = useState(false)
   const speechAudioRef = useRef(null)
   const [isMicrophoneMuted, setIsMicrophoneMuted] = useState(true)
@@ -633,6 +634,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           exerciseId: run.exerciseId,
           codeWorks,
           confidence: run.confidence,
+          beliefText: run.beliefText,
           durationSeconds: (performance.now() - run.startedAt) / 1000,
         }),
       })
@@ -1012,7 +1014,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setCompletionPraiseShown(false)
     latestSuccessfulRunRef.current = null
   }
-  function executeCode(confidenceRating) {
+  function executeCode(confidenceRating, studentbelief) {
     if (!code.trim()) {
       setConsoleOutput('Du har ikke skrevet nogen kode. Skriv noget kode og prøv igen.')
       setCodeWorks(false)
@@ -1048,6 +1050,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       code,
       exerciseId: selectedCategory || null,
       confidence: confidenceRating,
+      belief: studentbelief,
     })
     }
     // Send Python code to the worker
@@ -1057,15 +1060,16 @@ onHighlightStarted: (_element, _step, { state }) => {
     })
   }
 function handleRunCode() {
-    if (isRunningCode) return
+  if (isRunningCode) return
 
-      setConfidence(50)
-      setIsConfidenceDialogOpen(true)
-    }
+  setConfidence(50)
+  setBeliefText('')
+  setIsConfidenceDialogOpen(true)
+}
 
 function confirmConfidenceAndRun() {
   setIsConfidenceDialogOpen(false)
-  executeCode(confidence)
+  executeCode(confidence, beliefText)
 }
 
 
@@ -1185,6 +1189,19 @@ function confirmConfidenceAndRun() {
                       ? 'D – Slightly confident'
                       : 'E – Hardly confident'}
             </p>
+            <div className="confidence-explanation">
+              <label htmlFor="belief-text">
+                What do you believe your code will do?
+              </label>
+
+              <textarea
+                id="belief-text"
+                value={beliefText}
+                onChange={(event) => setBeliefText(event.target.value)}
+                placeholder="Describe what you expect to happen when your code runs..."
+                rows={4}
+              />
+            </div>
 
             <button
               type="button"
