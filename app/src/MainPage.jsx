@@ -1152,9 +1152,13 @@ function confirmConfidenceAndRun() {
     </section>
   )
   //Layout with the code, scrollbar and line values integrated
-  return (
-    <main className="main-page" data-condition={condition}>
-
+return (
+  <main className="main-page" data-condition={condition}>
+    <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
+      <House size={24} aria-hidden="true" />
+      <span>Hjem</span>
+    </a>
+      
       {isConfidenceDialogOpen && (
         <div className="confidence-overlay">
           <div
@@ -1288,10 +1292,6 @@ function confirmConfidenceAndRun() {
         </dialog>
       )}
       <section className="pear-stage" aria-label="Pear video preview">
-        <a className="main-home-link" href="/" title="Gå tilbage til forsiden">
-           <House size={24} aria-hidden="true" />
-            <span>Hjem</span>
-        </a>
         {!isTextOnly && (
           <button
             className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
