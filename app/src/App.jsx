@@ -3,6 +3,19 @@ import pearSprite from './assets/pearProgrammerSprite.png'
 import MainPage from './MainPage.jsx'
 import './App.css'
 
+const CONDITIONS = ['1', '2', '3']
+const CONDITION_STORAGE_KEY = 'pear-condition'
+
+function getConditionFromUrl() {
+  const urlCondition = new URLSearchParams(window.location.search).get('condition')
+  if (CONDITIONS.includes(urlCondition)) {
+    return urlCondition
+  }
+
+  const savedCondition = sessionStorage.getItem(CONDITION_STORAGE_KEY)
+  return CONDITIONS.includes(savedCondition) ? savedCondition : '1'
+}
+
 function ArrowIcon() {
   return (
     <svg
@@ -24,16 +37,17 @@ function ArrowIcon() {
 
 function App() {
   const [userId, setUserId] = useState('')
+  const [condition, setCondition] = useState('1')
   const [currentPage, setCurrentPage] = useState('loading')
 
   // Check the URL after the component has mounted
   useEffect(() => {
     function checkPage() {
-      if (window.location.pathname === '/MainPage') {
-        setCurrentPage('main')
-      } else {
-        setCurrentPage('home')
+      const isMainPage = window.location.pathname === '/MainPage'
+      if (isMainPage) {
+        setCondition(getConditionFromUrl())
       }
+      setCurrentPage(isMainPage ? 'main' : 'home')
     }
 
     checkPage()
@@ -76,14 +90,14 @@ async function handleLogin(event) {
 
     // Save the User ID in F12 application session storage for later use
     sessionStorage.setItem('pear-user-id', trimmedId)
+    sessionStorage.setItem(CONDITION_STORAGE_KEY, condition)
 
     // Navigate to MainPage
-    window.history.pushState({}, '', '/MainPage')
+    window.history.pushState({}, '', `/MainPage?condition=${condition}`)
     setCurrentPage('main')
 
   } catch (error) {
     console.error(error)
-    alert('Could not log in. Please try again.')
   }
 }
 
@@ -97,7 +111,7 @@ async function handleLogin(event) {
   }
 
   if (currentPage === 'main') {
-    return <MainPage />
+    return <MainPage condition={condition} />
   }
 
   return (
@@ -135,6 +149,21 @@ async function handleLogin(event) {
             autoComplete="username"
             required
           />
+
+          <label className="condition-field">
+            <span>Condition</span>
+            <select
+              className="login-input"
+              value={condition}
+              onChange={(event) => setCondition(event.target.value)}
+            >
+              {CONDITIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <button type="submit" className="btn btn-login">
             <span>Log ind</span>

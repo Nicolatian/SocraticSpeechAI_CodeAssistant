@@ -100,6 +100,15 @@
   transition: box-shadow 0.15s, background 0.15s;
 }
 
+.condition-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 236px);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .login-input::placeholder {
   color: #777;
 }

@@ -13,6 +13,10 @@ import './MainPage.css'
 import './MainPage.compiler.css'
 const MAX_HISTORY_MESSAGES = 12
 const MAX_HISTORY_CHARACTERS = 8_000
+const CHAT_SAVE_WARNINGS = new Set([
+  'The answer was generated but could not be saved.',
+  'The answer was generated but the user was not found, so it was not saved.',
+])
 const RECORDING_SAMPLE_RATE = 16_000
 const SPEECH_SILENCE_DURATION = 3_000
 const SPEECH_VOLUME_THRESHOLD = 0.012
@@ -170,7 +174,8 @@ async function getResponseError(response, service) {
   }
   return `${service} request failed (${response.status}).`
 }
-function MainPage() {
+function MainPage({ condition = '1' }) {
+  const isTextOnly = condition === '2'
   const userId = sessionStorage.getItem('pear-user-id')
   const tutorialKey = `pear-tutorial-seen:${userId}`
   const [showTutorial, setShowTutorial] = useState(
@@ -192,6 +197,7 @@ const tutorialSprites = {
     () => new URLSearchParams(window.location.search).get('category') ?? '',
   )
   const [exerciseIndex, setExerciseIndex] = useState(0)
+  const [questionDraft, setQuestionDraft] = useState('')
   const exerciseDraftsRef = useRef(new Map())
   const categoryExercises = exercisesByCategory[selectedCategory] ?? []
   const selectedExercise = categoryExercises[exerciseIndex]  //States of initial code, scroll position of the editor, and line count for line numbers
@@ -206,8 +212,6 @@ const tutorialSprites = {
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [streamingAnswer, setStreamingAnswer] = useState('')
-  const [requestError, setRequestError] = useState('')
-  const [speechError, setSpeechError] = useState('')
   const [speechAudioUrl, setSpeechAudioUrl] = useState('')
   const [playingSpeechUrl, setPlayingSpeechUrl] = useState('')
   const llmFinishedAtRef = useRef(null);
@@ -217,7 +221,6 @@ const tutorialSprites = {
     const [micLevels, setMicLevels] = useState(() => Array(7).fill(0))
   const [isMicrophoneStarting, setIsMicrophoneStarting] = useState(false)
   const [isSavingRecording, setIsSavingRecording] = useState(false)
-  const [microphoneError, setMicrophoneError] = useState('')
   const microphoneCaptureRef = useRef(null)
   const assistantBusyRef = useRef(false)
   const pendingRecordingSavesRef = useRef(0)
@@ -257,7 +260,7 @@ const tutorialSprites = {
     }
     function handleAudioError() {
       if (!active) return
-      setSpeechError('Audio playback failed.')
+      console.warn('Audio playback failed.')
       finishPlayback()
     }
     audio.addEventListener('playing', handlePlaying)
@@ -268,11 +271,7 @@ const tutorialSprites = {
     audio.load()
     audio.play().catch((error) => {
       if (!active) return
-      setSpeechError(
-        error?.name === 'NotAllowedError'
-          ? 'Automatic playback was blocked by the browser.'
-          : `Audio playback failed: ${error?.message ?? 'Unknown playback error.'}`,
-      )
+      console.warn('Audio playback failed.', error)
       finishPlayback()
     })
     return () => {
@@ -289,7 +288,6 @@ const tutorialSprites = {
 const [consoleOutput, setConsoleOutput] = useState('Press Run code to see the output here.')
 const [solutionCorrect, setSolutionCorrect] = useState(null)
 const [isVerifying, setIsVerifying] = useState(false)
-const [verificationError, setVerificationError] = useState('')
 const verificationRunsRef = useRef(new Map())
 const latestSuccessfulRunRef = useRef(null)
 const lastPraisedRunIdRef = useRef(null)
@@ -298,7 +296,6 @@ const [codeWorks, setCodeWorks] = useState(false)
 const [hasRunCode, setHasRunCode] = useState(false)
 const [isRunningCode, setIsRunningCode] = useState(false)
 const [runCount, setRunCount] = useState(null)
-const [runTrackingError, setRunTrackingError] = useState('')
 const pythonWorkerRef = useRef(null)
 const runIdRef = useRef(0)
 const runStartsRef = useRef(new Map())
@@ -321,7 +318,6 @@ const runStartsRef = useRef(new Map())
     }
     pendingRecordingSavesRef.current += 1
     setIsSavingRecording(true)
-    setMicrophoneError('')
     try {
       const saveRequest = recordingSaveQueueRef.current.then(async () => {
         const response = await fetch('/api/audio-recording', {
@@ -355,9 +351,7 @@ const runStartsRef = useRef(new Map())
       recordingSaveQueueRef.current = saveRequest.catch(() => {})
       await saveRequest
     } catch (error) {
-      setMicrophoneError(
-        error instanceof Error ? error.message : 'Could not save the recording.',
-      )
+      console.error('Could not save the recording.', error)
     } finally {
       pendingRecordingSavesRef.current -= 1
       setIsSavingRecording(pendingRecordingSavesRef.current > 0)
@@ -377,9 +371,7 @@ const runStartsRef = useRef(new Map())
     if (capture.context.state !== 'closed') {
       void capture.context.close().catch((error) => {
         if (saveSpeech) {
-          setMicrophoneError(
-            `Could not close the microphone audio context: ${error.message}`,
-          )
+          console.error('Could not close the microphone audio context.', error)
         }
       })
     }
@@ -480,17 +472,12 @@ const runStartsRef = useRef(new Map())
     }
   }
   async function handleMicrophoneToggle() {
-    setMicrophoneError('')
     if (isMicrophoneMuted) {
       setIsMicrophoneStarting(true)
       try {
         await startMicrophoneCapture()
       } catch (error) {
-        setMicrophoneError(
-          error instanceof Error
-            ? `Could not access the microphone: ${error.message}`
-            : 'Could not access the microphone.',
-        )
+        console.error('Could not access the microphone.', error)
       } finally {
         setIsMicrophoneStarting(false)
       }
@@ -521,13 +508,10 @@ useEffect(() => {
         setRunCount((current) =>
           current === null ? result.runCount : Math.max(current, result.runCount),
         )
-        setRunTrackingError('')
       }
     } catch (error) {
       if (!cancelled) {
-        setRunTrackingError(
-          error instanceof Error ? error.message : 'Could not load run count.',
-        )
+        console.error('Could not load run count.', error)
       }
     }
   }
@@ -586,19 +570,21 @@ onHighlightStarted: (_element, _step, { state }) => {
               'Brug "Run code" knappen for at se, hvad programmet udskriver, eller hvilken fejl der eventuelt opstår.',
           },
         },
-                {
+                ...(!isTextOnly ? [{
           element: '.microphone-toggle',
           popover: {
             title: 'Mute/Unmute Knap',
             description:
               'Unmute dig selv, så jeg kan høre dig, når du vil stille mig et spørgsmål eller svare på et af mine. Mute dig selv igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
           },
-        },
+        }] : []),
        {
           element: '.chat-log-toggle',
           popover: {
             title: 'Se samtalen igen',
-            description: 'Her kan du genlæse vores samtale, f.eks. hvis du bliver i tvivl om jeg måske hørte forkert.',
+            description: isTextOnly
+              ? 'Her kan du genlæse vores samtale.'
+              : 'Her kan du genlæse vores samtale, f.eks. hvis du bliver i tvivl om jeg måske hørte forkert.',
           },
         },
         {
@@ -624,7 +610,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       cancelAnimationFrame(frame)
       if (tour.isActive()) tour.destroy()
     }
-  }, [showTutorial, tutorialKey])
+  }, [showTutorial, tutorialKey, isTextOnly])
   useEffect(() => {
     if (isCategoryDialogOpen && categoryDialogRef.current && !categoryDialogRef.current.open) {
       categoryDialogRef.current.showModal()
@@ -658,12 +644,9 @@ onHighlightStarted: (_element, _step, { state }) => {
           setRunCount((current) =>
             current === null ? result.runNumber : Math.max(current, result.runNumber),
           )
-          setRunTrackingError('')
         })
         .catch((error) => {
-          setRunTrackingError(
-            error instanceof Error ? error.message : 'Could not save code run.',
-          )
+          console.error('Could not save code run.', error)
         })
     }
     const worker = new Worker(`${import.meta.env.BASE_URL}python.worker.js`, {
@@ -725,7 +708,6 @@ onHighlightStarted: (_element, _step, { state }) => {
    function loadExercise(category, index) {
     const exercise = exercisesByCategory[category]?.[index]
     setSolutionCorrect(null)
-    setVerificationError('')
     if (!exercise || isSending) return
     if (selectedExercise) {
       exerciseDraftsRef.current.set(selectedExercise, code)
@@ -740,8 +722,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     latestSuccessfulRunRef.current = null
     lastPraisedRunIdRef.current = null
     setCompletionPraiseShown(false)
-    setRequestError('')
-    setSpeechError('')
     setSpeechAudioUrl('')
     setStreamingAnswer('')
     setSentCodeCharacters(null)
@@ -768,6 +748,8 @@ onHighlightStarted: (_element, _step, { state }) => {
     setHistory(messages)
   }
   async function speakFeedback(text) {
+    if (isTextOnly) return
+
     assistantBusyRef.current = true
     try {
       const response = await fetch('/tts', {
@@ -785,11 +767,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       setSpeechAudioUrl(`${result.audioUrl}?v=${Date.now()}`)
     } catch (error) {
       assistantBusyRef.current = false
-      setSpeechError(
-        error instanceof Error
-          ? `Speech could not be generated: ${error.message}`
-          : 'Speech could not be generated.',
-      )
+      console.warn('Speech could not be generated.', error)
     }
   }
   function incorrectCodeFeedback() {
@@ -818,8 +796,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     //Send a question to the backend API and handle the response
     setPendingQuestion(trimmedQuestion)
     setIsSending(true)
-    setRequestError('')
-    setSpeechError('')
     setSpeechAudioUrl('')
     setStreamingAnswer('')
     setSentCodeCharacters(null)
@@ -858,7 +834,11 @@ onHighlightStarted: (_element, _step, { state }) => {
           answer += event.token
           setStreamingAnswer(answer)
         } else if (typeof event.warning === 'string') {
-          setRequestError(event.warning)
+          if (isTextOnly && CHAT_SAVE_WARNINGS.has(event.warning)) {
+            console.warn('Prompt API reported a chat-save warning.', event.warning)
+          } else {
+            console.warn('Prompt API reported a warning.', event.warning)
+          }
         } else if (
           event.studentAnalysis &&
           typeof event.studentAnalysis === 'object'
@@ -867,7 +847,9 @@ onHighlightStarted: (_element, _step, { state }) => {
         } else if (typeof event.error === 'string') {
           throw new Error(event.error)
         } else if (event.done === true) {
-          llmFinishedAtRef.current = performance.now();
+          if (!isTextOnly) {
+            llmFinishedAtRef.current = performance.now()
+          }
           responseComplete = true
         }
       }
@@ -879,31 +861,32 @@ onHighlightStarted: (_element, _step, { state }) => {
         { role: 'user', content: trimmedQuestion },
         { role: 'assistant', content: answer },
       ])
+      if (isTextOnly) {
+        setQuestionDraft('')
+      }
       setPendingQuestion('')
       setStreamingAnswer('')
       previousSubmittedCodeRef.current = codeToSend
       setSentCodeCharacters(codeCharacters)
-      try {
-        const speechResponse = await fetch('/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: cleanSpeechText(answer) }),
-        })
-        if (!speechResponse.ok) {
-          throw new Error(await getResponseError(speechResponse, 'TTS server'))
+      if (!isTextOnly) {
+        try {
+          const speechResponse = await fetch('/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: cleanSpeechText(answer) }),
+          })
+          if (!speechResponse.ok) {
+            throw new Error(await getResponseError(speechResponse, 'TTS server'))
+          }
+          const result = await readJsonResponse(speechResponse, 'TTS server')
+          if (typeof result.audioUrl !== 'string') {
+            throw new Error('The TTS server returned an invalid audio response.')
+          }
+          setSpeechAudioUrl(`${result.audioUrl}?v=${Date.now()}`)
+          awaitingAudioPlayback = true
+        } catch (error) {
+          console.warn('Speech could not be generated.', error)
         }
-        const result = await readJsonResponse(speechResponse, 'TTS server')
-        if (typeof result.audioUrl !== 'string') {
-          throw new Error('The TTS server returned an invalid audio response.')
-        }
-        setSpeechAudioUrl(`${result.audioUrl}?v=${Date.now()}`)
-        awaitingAudioPlayback = true
-      } catch (error) {
-        setSpeechError(
-          error instanceof Error
-            ? `Speech could not be generated: ${error.message}`
-            : 'Speech could not be generated.',
-        )
       }
       const completedRun = latestSuccessfulRunRef.current
       if (
@@ -920,9 +903,7 @@ onHighlightStarted: (_element, _step, { state }) => {
         )
       }
     } catch (error) {
-      setRequestError(
-        error instanceof Error ? error.message : 'Could not send the question.',
-      )
+      console.error('Could not send the question.', error)
     } finally {
       setPendingQuestion('')
       setIsSending(false)
@@ -934,6 +915,12 @@ onHighlightStarted: (_element, _step, { state }) => {
   useEffect(() => {
     sendQuestionRef.current = sendQuestion
   })
+  function handleQuestionSubmit(event) {
+    event.preventDefault()
+    const question = questionDraft.trim()
+    if (!question || isSending) return
+    void sendQuestion(question)
+  }
   async function verifySolution(
     exercise,
     code,
@@ -943,7 +930,6 @@ onHighlightStarted: (_element, _step, { state }) => {
   ) {
   setIsVerifying(true)
   setSolutionCorrect(null)
-  setVerificationError('')
   try {
     const response = await fetch('/api/verify-solution', {
       method: 'POST',
@@ -989,11 +975,7 @@ onHighlightStarted: (_element, _step, { state }) => {
 }
   } catch (error) {
   if (runId === runIdRef.current) {
-    setVerificationError(
-      error instanceof Error
-        ? error.message
-        : 'Could not verify the solution.'
-    )
+      console.error('Could not verify the solution.', error)
   }
 } finally {
   if (runId === runIdRef.current) {
@@ -1004,8 +986,6 @@ onHighlightStarted: (_element, _step, { state }) => {
   //Clear the chat history
   function handleClearHistory() {
     saveHistory([])
-    setRequestError('')
-    setSpeechError('')
     setStreamingAnswer('')
   }
   //Handle the tab key in the code editor to insert spaces instead of browser default behavior
@@ -1027,7 +1007,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSolutionCorrect(null)
     setCompletionPraiseShown(false)
     latestSuccessfulRunRef.current = null
-    setVerificationError('')
   }
   function handleRunCode() {
     if (!code.trim()) {
@@ -1048,7 +1027,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSolutionCorrect(null)
     setCompletionPraiseShown(false)
     latestSuccessfulRunRef.current = null
-    setVerificationError('')
     verificationRunsRef.current.set(runId, {
       exercisePrompt: selectedExercise?.exercisePrompt ?? '',
       verificationCriteria: selectedExercise?.verificationCriteria ?? [],
@@ -1071,9 +1049,9 @@ onHighlightStarted: (_element, _step, { state }) => {
       code,
     })
   }
-    const isPerSpeaking =
-    Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
-  const isPerBusy = isSending || Boolean(speechAudioUrl)
+  const isPerSpeaking =
+    !isTextOnly && Boolean(speechAudioUrl) && playingSpeechUrl === speechAudioUrl
+  const isPerBusy = isSending || (!isTextOnly && Boolean(speechAudioUrl))
   const isPerHappy = solutionCorrect === true && showHappySprite
   useEffect(() => {
     if (!isPerHappy || isPerBusy || showTutorial) return
@@ -1090,23 +1068,70 @@ onHighlightStarted: (_element, _step, { state }) => {
   } else if (isPerHappy) {
     currentPearSprite = pearHappySprite
   }
+  const chatLogPanel = isChatLogOpen && (
+    <section
+      className={`chat-log-panel${isTextOnly ? ' text-chat-log-panel' : ''}`}
+      id="chat-log-panel"
+      aria-label="Chat log"
+    >
+      {!isTextOnly && (
+        <header className="prompt-history-header">
+          <span>Historik</span>
+          <button
+            className="prompt-clear-history"
+            type="button"
+            onClick={handleClearHistory}
+            disabled={isSending}
+          >
+            Clear history
+          </button>
+        </header>
+      )}
+      {history.map((message, index) => (
+        <article
+          className={`prompt-message prompt-message-${message.role}`}
+          key={`${index}-${message.role}`}
+        >
+          <strong>{message.role === 'user' ? 'You' : 'Pear Programmer'}</strong>
+          <p>{message.content}</p>
+        </article>
+      ))}
+      {pendingQuestion && (
+        <article className="prompt-message prompt-message-user">
+          <strong>You</strong>
+          <p>{pendingQuestion}</p>
+        </article>
+      )}
+      {streamingAnswer && (
+        <article className="prompt-message prompt-message-assistant">
+          <strong>Pear Programmer</strong>
+          <p>{streamingAnswer}</p>
+        </article>
+      )}
+      {!history.length && !streamingAnswer && (
+        <p className="chat-log-empty">No messages yet.</p>
+      )}
+    </section>
+  )
   //Layout with the code, scrollbar and line values integrated
   return (
-    <main className="main-page">
-      <button
-        className="chat-log-toggle"
-        type="button"
-        onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
-        aria-label={isChatLogOpen ? 'Hide chat log' : 'Show chat log'}
-        title={isChatLogOpen ? 'Skjul samtaleloggen' : 'Vis samtaleloggen'}
-        aria-expanded={isChatLogOpen}
-        aria-controls="chat-log-panel"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 5.75A2.75 2.75 0 0 1 6.75 3h10.5A2.75 2.75 0 0 1 20 5.75v7.5A2.75 2.75 0 0 1 17.25 16H11l-4.5 4v-4h-.75A2.75 2.75 0 0 1 3 13.25v-7.5A2.75 2.75 0 0 1 5.75 3" />
-          <path d="M7.5 8h9M7.5 11.5h6" />
-        </svg>
-      </button>
+    <main className="main-page" data-condition={condition}>
+      {!isTextOnly && (
+        <button
+          className="chat-log-toggle"
+          type="button"
+          onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
+          aria-label={isChatLogOpen ? 'Hide chat log' : 'Show chat log'}
+          title={isChatLogOpen ? 'Skjul samtaleloggen' : 'Vis samtaleloggen'}
+          aria-expanded={isChatLogOpen}
+          aria-controls="chat-log-panel"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 5.75A2.75 2.75 0 0 1 6.75 3h10.5A2.75 2.75 0 0 1 20 5.75v7.5A2.75 2.75 0 0 1 17.25 16H11l-4.5 4v-4h-.75A2.75 2.75 0 0 1 3 13.25v-7.5A2.75 2.75 0 0 1 5.75 3" />
+            <path d="M7.5 8h9M7.5 11.5h6" />
+          </svg>
+        </button>
+      )}
       <button
   className="category-toggle"
   type="button"
@@ -1118,49 +1143,7 @@ onHighlightStarted: (_element, _step, { state }) => {
 >
   <img src={pearKnowledgeIcon} alt="" />
 </button>
-      {isChatLogOpen && (
-        <section
-          className="chat-log-panel"
-          id="chat-log-panel"
-          aria-label="Chat log"
-        >
-          <header className="prompt-history-header">
-            <span>Historik</span>
-            <button
-              className="prompt-clear-history"
-              type="button"
-              onClick={handleClearHistory}
-              disabled={isSending}
-            >
-              Clear history
-            </button>
-          </header>
-          {history.map((message, index) => (
-            <article
-              className={`prompt-message prompt-message-${message.role}`}
-              key={`${index}-${message.role}`}
-            >
-              <strong>{message.role === 'user' ? 'You' : 'Pear Programmer'}</strong>
-              <p>{message.content}</p>
-            </article>
-          ))}
-          {pendingQuestion && (
-            <article className="prompt-message prompt-message-user">
-              <strong>You</strong>
-              <p>{pendingQuestion}</p>
-            </article>
-          )}
-          {streamingAnswer && (
-            <article className="prompt-message prompt-message-assistant">
-              <strong>Pear Programmer</strong>
-              <p>{streamingAnswer}</p>
-            </article>
-          )}
-          {!history.length && !streamingAnswer && (
-            <p className="chat-log-empty">No messages yet.</p>
-          )}
-        </section>
-      )}
+      {!isTextOnly && chatLogPanel}
       {isCategoryDialogOpen && (
         <dialog
           ref={categoryDialogRef}
@@ -1191,53 +1174,53 @@ onHighlightStarted: (_element, _step, { state }) => {
            <House size={24} aria-hidden="true" />
             <span>Hjem</span>
         </a>
-         <button
-  className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
-  type="button"
-  onClick={handleMicrophoneToggle}
-  disabled={isMicrophoneStarting}
-  aria-label={
-    isMicrophoneStarting
-      ? 'Waiting for microphone permission'
-      : isMicrophoneMuted
-        ? 'Unmute microphone'
-        : 'Mute microphone'
-  }
-  aria-pressed={!isMicrophoneMuted}
-  title={
-    isMicrophoneMuted
-      ? 'Unmute mikrofon for at snakke'
-      : 'Mute microphone and save the current recording'
-  }
->
-<span className="microphone-button-content">
-  {isMicrophoneMuted ? (
-    <MicOff size={24} aria-hidden="true" />
-  ) : (
-    <Mic size={24} aria-hidden="true" />
-  )}
-
-  <span>
-    {isMicrophoneStarting
-      ? 'Starting…'
-      : isMicrophoneMuted
-        ? 'Unmute'
-        : 'Mute'}
-  </span>
-
-  {!isMicrophoneMuted && (
-    <span className="microphone-meter" aria-hidden="true">
-      {micLevels.map((level, index) => (
-        <span
-          key={index}
-          className="microphone-meter-bar"
-          style={{ height: `${3 + level * 11}px` }}
-        />
-      ))}
-    </span>
-  )}
-</span>
-</button>
+        {!isTextOnly && (
+          <button
+            className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
+            type="button"
+            onClick={handleMicrophoneToggle}
+            disabled={isMicrophoneStarting}
+            aria-label={
+              isMicrophoneStarting
+                ? 'Waiting for microphone permission'
+                : isMicrophoneMuted
+                  ? 'Unmute microphone'
+                  : 'Mute microphone'
+            }
+            aria-pressed={!isMicrophoneMuted}
+            title={
+              isMicrophoneMuted
+                ? 'Unmute mikrofon for at snakke'
+                : 'Mute microphone and save the current recording'
+            }
+          >
+            <span className="microphone-button-content">
+              {isMicrophoneMuted ? (
+                <MicOff size={24} aria-hidden="true" />
+              ) : (
+                <Mic size={24} aria-hidden="true" />
+              )}
+              <span>
+                {isMicrophoneStarting
+                  ? 'Starting…'
+                  : isMicrophoneMuted
+                    ? 'Unmute'
+                    : 'Mute'}
+              </span>
+              {!isMicrophoneMuted && (
+                <span className="microphone-meter" aria-hidden="true">
+                  {micLevels.map((level, index) => (
+                    <span
+                      key={index}
+                      className="microphone-meter-bar"
+                      style={{ height: `${3 + level * 11}px` }}
+                    />
+                  ))}
+                </span>
+              )}
+            </span>
+          </button>
+        )}
         <img
           className="pear-preview"
           src={currentPearSprite}
@@ -1313,15 +1296,10 @@ onHighlightStarted: (_element, _step, { state }) => {
               Godt gået! Opgaven er løst.
             </p>
           )}
-          {runTrackingError && (
-            <p className="python-console-tracking-error" role="alert">
-              Run count could not be updated: {runTrackingError}
-            </p>
-          )}
         </section>
       </div>
       <section className="prompt-form">
-        {speechAudioUrl && (
+        {!isTextOnly && speechAudioUrl && (
           <audio
             key={speechAudioUrl}
             ref={speechAudioRef}
@@ -1389,6 +1367,45 @@ onHighlightStarted: (_element, _step, { state }) => {
 </details>
             </nav>
           </section>
+        )}
+        {isTextOnly && (
+          <form className="text-chat-form" onSubmit={handleQuestionSubmit}>
+            <div className={`text-chat-history${isChatLogOpen ? ' is-open' : ''}`}>
+              <button
+                className="text-chat-log-toggle"
+                type="button"
+                onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
+                aria-label={isChatLogOpen ? 'Hide chat history' : 'Show chat history'}
+                title={isChatLogOpen ? 'Hide chat history' : 'Show chat history'}
+                aria-expanded={isChatLogOpen}
+                aria-controls="chat-log-panel"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={isChatLogOpen ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'} />
+                </svg>
+              </button>
+              {chatLogPanel}
+            </div>
+            <label htmlFor="text-chat-question">Ask Pear a question</label>
+            <textarea
+              id="text-chat-question"
+              name="question"
+              className="text-chat-input"
+              placeholder="Type your question here..."
+              rows={2}
+              value={questionDraft}
+              onChange={(event) => setQuestionDraft(event.target.value)}
+              disabled={isSending}
+              required
+            />
+            <button
+              className="prompt-submit"
+              type="submit"
+              disabled={isSending}
+            >
+              {isSending ? 'Sending...' : 'Send'}
+            </button>
+          </form>
         )}
       </section>
     </main>
