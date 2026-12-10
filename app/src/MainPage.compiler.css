@@ -206,7 +206,6 @@
 }
 
 /* Buttons */
-
 .confidence-actions {
   display: flex;
   justify-content: flex-end;
@@ -215,26 +214,42 @@
 }
 
 .confidence-actions button {
+  --button-bg: #444;
+  --button-hover: #555;
+  --button-border: #626262;
+
   padding: 9px 12px;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid var(--button-border);
+  border-radius: 10px;
+  background: var(--button-bg);
+  color: #fff;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 3px 4px 0 #17121d;
+  transition: background-color 120ms ease, transform 80ms ease,
+    box-shadow 80ms ease;
 }
 
+/* Bekræft & Kør Kode */
 .confidence-actions button:first-child {
-  background: #444444;
-  color: #ffffff;
+  --button-bg: var(--accent-bg, #3e354e);
+  --button-hover: color-mix(in srgb, var(--button-bg), #9b83d5 15%);
+  --button-border: var(--accent-border, #78668f);
 }
 
-.confidence-actions button:last-child {
-  background: #8973bd;
-  color: #ffffff;
+.confidence-actions button:not(:disabled):hover {
+  background: var(--button-hover);
 }
 
-.confidence-actions button:hover {
-  filter: brightness(1.15);
+.confidence-actions button:not(:disabled):active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 #17121d;
+}
+
+.confidence-actions button:focus-visible {
+  outline: 2px solid #9b83d5;
+  outline-offset: 3px;
 }
 .confidence-overlay {
   position: fixed;

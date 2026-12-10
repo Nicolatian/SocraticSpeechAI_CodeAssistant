@@ -1,7 +1,7 @@
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import { useEffect, useRef, useState } from 'react'
-import { Check, House, Mic, MicOff } from 'lucide-react'
+import { Check, House, List, Mic, MicOff } from 'lucide-react'
 import pearSprite from './assets/pearProgrammerSprite.png'
 import pearExplainingSprite from './assets/pearProgrammerExplainingSprite.png'
 import pearHappySprite from './assets/pearProgrammerHAPPYSprite.png'
@@ -98,6 +98,61 @@ function getRecentHistory(messages) {
   }
   return messages.slice(startIndex)
 }
+function findPythonCommentStart(line, multilineString) {
+  let quote = multilineString.quote
+  let isTripleQuoted = multilineString.isTripleQuoted
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index]
+    if (quote) {
+      if (character === '\\') {
+        index += 1
+      } else if (
+        isTripleQuoted &&
+        line.startsWith(quote.repeat(3), index)
+      ) {
+        quote = null
+        isTripleQuoted = false
+        index += 2
+      } else if (!isTripleQuoted && character === quote) {
+        quote = null
+      }
+      continue
+    }
+    if (character === '#') {
+      return index
+    }
+    if (character === "'" || character === '"') {
+      quote = character
+      isTripleQuoted = line.startsWith(character.repeat(3), index)
+      if (isTripleQuoted) {
+        index += 2
+      }
+    }
+  }
+  multilineString.quote = isTripleQuoted ? quote : null
+  multilineString.isTripleQuoted = isTripleQuoted
+  return -1
+}
+function renderHighlightedPython(code) {
+  const multilineString = { quote: null, isTripleQuoted: false }
+  const lines = code.split('\n')
+  return lines.map((line, index) => {
+    const commentStart = findPythonCommentStart(line, multilineString)
+    return (
+      <span key={index}>
+        {commentStart < 0 ? (
+          line
+        ) : (
+          <>
+            {line.slice(0, commentStart)}
+            <span className="editor-comment">{line.slice(commentStart)}</span>
+          </>
+        )}
+        {index < lines.length - 1 ? '\n' : ''}
+      </span>
+    )
+  })
+}
 async function* readServerEvents(response) {
   const reader = response.body?.getReader()
   if (!reader) {
@@ -174,9 +229,9 @@ async function getResponseError(response, service) {
   }
   return `${service} request failed (${response.status}).`
 }
-function MainPage({ condition = '1' }) {
-  const isTextOnly = condition === '2'
-  const isNoAssistance = condition === '3'
+function MainPage({ condition = 'A' }) {
+  const isTextOnly = condition === 'B'
+  const isNoAssistance = condition === 'C'
   const userId = sessionStorage.getItem('pear-user-id')
   const tutorialKey = `pear-tutorial-seen:${userId}`
   const [showTutorial, setShowTutorial] = useState(
@@ -228,13 +283,14 @@ const tutorialSprites = {
       : null
   //States of initial code, scroll position of the editor, and line count for line numbers
   const [code, setCode] = useState(
-    selectedExercise?.starterCode ?? '# Select a category to load its exercise.\n',
+    selectedExercise?.starterCode ?? '# Vælg en kategori for at indlæse dens opgave.\n',
   )
   const lineCount = code.split('\n').length
   const previousSubmittedCodeRef = useRef(
-    selectedExercise?.starterCode ?? '# Select a category to load its exercise.\n',
+    selectedExercise?.starterCode ?? '# Vælg en kategori for at indlæse dens opgave.\n',
   )
   const [editorScrollTop, setEditorScrollTop] = useState(0)
+  const [editorScrollLeft, setEditorScrollLeft] = useState(0)
   const [pendingQuestion, setPendingQuestion] = useState('')
   const [isSending, setIsSending] = useState(false)
   const [streamingAnswer, setStreamingAnswer] = useState('')
@@ -314,7 +370,7 @@ const tutorialSprites = {
     }
   }, [speechAudioUrl])
 // Python code editor state
-const [consoleOutput, setConsoleOutput] = useState('Press Run code to see the output here.')
+const [consoleOutput, setConsoleOutput] = useState('Tryk på kør kode for at se output her.')
 const [solutionCorrect, setSolutionCorrect] = useState(null)
 const [isVerifying, setIsVerifying] = useState(false)
 const verificationRunsRef = useRef(new Map())
@@ -607,7 +663,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           popover: {
             title: 'Kør koden og se resultatet',
             description:
-              'Brug "Run code" knappen for at se, hvad programmet udskriver, eller hvilken fejl der eventuelt opstår.',
+              'Brug "Kør kode" knappen for at se, hvad programmet udskriver, eller hvilken fejl der eventuelt opstår.',
           },
         },
         ...(!isTextOnly && !isNoAssistance
@@ -617,7 +673,7 @@ onHighlightStarted: (_element, _step, { state }) => {
                 popover: {
                   title: 'Mute/Unmute Knap',
                   description:
-                    'Unmute dig selv, så jeg kan høre dig, når du vil stille mig et spørgsmål eller svare på et af mine. Mute dig selv igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
+                    'Slå mikrofonen til, når du vil stille mig et spørgsmål eller svare på et af mine. Slå den fra igen, når du ikke taler, så jeg ikke opfanger støj og afbryder dig!',
                 },
               },
             ]
@@ -639,7 +695,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           element: '.category-toggle',
           popover: {
             title: 'Vælg lærings-kategori',
-            description: 'Her kan du ændre kategori hvis du fortryder eller vil have en pause fra den nuværende.',
+            description: 'Her kan du ændre kategori hvis du fortryder eller vil have en pause fra den nuværende opgave.',
           },
         },
       ],
@@ -778,7 +834,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setStreamingAnswer('')
     setSentCodeCharacters(null)
     runIdRef.current += 1
-    setConsoleOutput('Press Run code to see the output here.')
+    setConsoleOutput('Tryk på kør kode for at se output her.')
     setCodeWorks(false)
     setHasRunCode(false)
     setIsRunningCode(false)
@@ -989,7 +1045,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     code,
     output,
     runId,
-    speakIncorrectFeedback = false,
+    speakExecutionFeedback = false,
   ) {
   setIsVerifying(true)
   setSolutionCorrect(null)
@@ -1040,8 +1096,10 @@ onHighlightStarted: (_element, _step, { state }) => {
         )
       }
 
-      correctCodeFeedback()
-    } else if (speakIncorrectFeedback) {
+      if (speakExecutionFeedback) {
+        correctCodeFeedback()
+      }
+    } else if (speakExecutionFeedback) {
       incorrectCodeFeedback()
     }
 }
@@ -1108,7 +1166,7 @@ onHighlightStarted: (_element, _step, { state }) => {
       code,
       exerciseId: selectedExerciseId,
     })
-    setConsoleOutput('Running code...')
+    setConsoleOutput('Kører kode...')
     setCodeWorks(false)
     setHasRunCode(false)
     if (userId) {
@@ -1177,7 +1235,7 @@ function confirmConfidenceAndRun() {
             onClick={handleClearHistory}
             disabled={isSending}
           >
-            Clear history
+            Ryd historik
           </button>
         </header>
       )}
@@ -1186,7 +1244,7 @@ function confirmConfidenceAndRun() {
           className={`prompt-message prompt-message-${message.role}`}
           key={`${index}-${message.role}`}
         >
-          <strong>{message.role === 'user' ? 'You' : 'Pear Programmer'}</strong>
+          <strong>{message.role === 'user' ? 'Dig' : 'Per'}</strong>
           <p>{message.content}</p>
         </article>
       ))}
@@ -1218,11 +1276,11 @@ return (
           aria-labelledby="confidence-title"
         >
           <h2 id="confidence-title">
-            How confident are you in your answer?
+            Hvor sikker er du på dit svar?
           </h2>
 
           <p>
-            How certain are you that your code solves the exercise?
+            Hvor sikker er du på, at din kode løser opgaven?
           </p>
 
           <div className="confidence-value">
@@ -1248,40 +1306,40 @@ return (
 
           <p className="confidence-category">
             {confidence >= 90
-              ? 'A – Very confident'
+              ? 'A – Meget sikker'
               : confidence >= 70
-                ? 'B – Moderately confident'
+                ? 'B – Ret sikker'
                 : confidence >= 50
-                  ? 'C – Somewhat confident'
+                  ? 'C – Nogenlunde sikker'
                   : confidence >= 30
-                    ? 'D – Slightly confident'
-                    : 'E – Hardly confident'}
+                    ? 'D – Lidt sikker'
+                    : 'E – Ikke særlig sikker'}
           </p>
 
           <div className="confidence-explanation">
             <label htmlFor="belief-text">
-              What do you believe your code will do?
+              Hvad tror du, din kode gør?
             </label>
 
             <textarea
               id="belief-text"
               value={beliefText}
               onChange={(event) => setBeliefText(event.target.value)}
-              placeholder="Describe what you expect to happen when your code runs..."
+              placeholder="Beskriv, hvad du forventer der sker, når din kode kører..."
               rows={4}
             />
           </div>
 
           <div className="confidence-actions">
             <button type="button" onClick={confirmConfidenceAndRun}>
-              Confirm & Run Code
+              Bekræft & Kør Kode
             </button>
 
             <button
               type="button"
               onClick={() => setIsConfidenceDialogOpen(false)}
             >
-              Cancel
+              Annuller
             </button>
           </div>
         </div>
@@ -1299,7 +1357,7 @@ return (
           className="chat-log-toggle"
           type="button"
           onClick={() => setIsChatLogOpen((isOpen) => !isOpen)}
-          aria-label={isChatLogOpen ? 'Hide chat log' : 'Show chat log'}
+          aria-label={isChatLogOpen ? 'Skjul samtaleloggen' : 'Vis samtaleloggen'}
           title={isChatLogOpen ? 'Skjul samtaleloggen' : 'Vis samtaleloggen'}
           aria-expanded={isChatLogOpen}
           aria-controls="chat-log-panel"
@@ -1319,7 +1377,11 @@ return (
   aria-haspopup="dialog"
   title="Skift læringskategori"
 >
+  {isNoAssistance ? (
+  <List size={24} aria-hidden="true" />
+) : (
   <img src={pearKnowledgeIcon} alt="" />
+)}
 </button>
       {!isTextOnly && !isNoAssistance && chatLogPanel}
       {isCategoryDialogOpen && (
@@ -1331,7 +1393,7 @@ return (
           onClose={() => setIsCategoryDialogOpen(false)}
         >
           <h2 id="category-dialog-title">Vælg en kategori</h2>
-          <p>Vælg et emne for at fortsætte.</p>
+          <p>Tryk på en kategori nedenfor for at fortsætte.</p>
           <div className="category-options">
             {Object.entries(exercises).map(([category, exercise]) => (
               <button
@@ -1347,8 +1409,9 @@ return (
           </div>
         </dialog>
       )}
+            <div className="exercise-stage">
       {!isNoAssistance && (
-        <section className="pear-stage" aria-label="Pear video preview">
+        <section className="pear-stage" aria-label="Pæres programørforhåndsvisning">
           {!isTextOnly && (
             <button
               className={`microphone-toggle${isMicrophoneMuted ? '' : ' is-unmuted'}`}
@@ -1357,10 +1420,10 @@ return (
               disabled={isMicrophoneStarting}
               aria-label={
                 isMicrophoneStarting
-                  ? 'Waiting for microphone permission'
+                  ? 'Afventer mikrofon tilladelse'
                   : isMicrophoneMuted
-                    ? 'Unmute microphone'
-                    : 'Mute microphone'
+                    ? 'Unmute mikrofon'
+                    : 'Mute mikrofon'
               }
               aria-pressed={!isMicrophoneMuted}
               title={
@@ -1377,7 +1440,7 @@ return (
                 )}
                 <span>
                   {isMicrophoneStarting
-                    ? 'Starting…'
+                    ? 'Starter…'
                     : isMicrophoneMuted
                       ? 'Unmute'
                       : 'Mute'}
@@ -1404,96 +1467,10 @@ return (
           {isTextOnly && chatLogPanel}
         </section>
       )}
-      <div className="editor-and-output">
-        <section className="code-editor" aria-label="Code editor">
-          <header className="editor-toolbar">
-            <span className="editor-file-name">main.py</span>
-            <span className="editor-language">Python</span>
-          </header>
-          <div className="editor-workspace">
-            <pre
-              className="editor-line-numbers"
-              aria-hidden="true"
-              style={{ transform: `translateY(-${editorScrollTop}px)` }}
-            >
-              {Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}
-            </pre>
-            <textarea
-              aria-label="Python code"
-              className="editor-input"
-              value={code}
-              onChange={handleCodeChange}
-              onKeyDown={handleEditorKeyDown}
-              onScroll={(event) => setEditorScrollTop(event.currentTarget.scrollTop)}
-              spellCheck="false"
-              autoCapitalize="off"
-              autoComplete="off"
-              autoCorrect="off"
-              wrap="off"
-            />
-          </div>
-        </section>
-        <section className="python-console" aria-label="Python output">
-          
-<header className="python-console-toolbar">
-  <span className="editor-file-name">Output</span>
-
-    <div className="run-button-wrapper">
-      <button
-        className={`python-run-button${tutorialStep === (isNoAssistance ? 2 : 3) ? ' tutorial-run-highlight' : ''}`}
-        type="button"
-        onClick={handleRunCode}
-        disabled={isRunningCode}
-      >
-        {isRunningCode ? 'Running...' : 'Run code'}
-      </button>
-
       
-    </div>
-  </header>
-
-          <pre className="python-console-output" aria-live="polite">
-            {consoleOutput}
-          </pre>
-          <div className="python-console-status" role="status">
-            <span>
-              {isVerifying
-                ? 'Checking solution...'
-                : solutionCorrect === null
-                  ? 'Not verified'
-                  : solutionCorrect
-                    ? 'Assignment completed!'
-                    : 'Assignment not completed'}
-            </span>
-            <span>
-              {isRunningCode
-                ? 'Executing Python...'
-                : hasRunCode
-                  ? codeWorks
-                    ? 'Code works'
-                    : 'Code has an error'
-                  : 'Not run yet'}
-            </span>
-          </div>
-          {completionPraiseShown && (
-            <p className="python-console-success" role="status">
-              Godt gået! Opgaven er løst.
-            </p>
-          )}
-        </section>
-      </div>
-      <section className="prompt-form">
-        {!isTextOnly && speechAudioUrl && (
-          <audio
-            key={speechAudioUrl}
-            ref={speechAudioRef}
-            hidden
-            aria-hidden="true"
-            src={speechAudioUrl}
-          />
-        )}
         {selectedExercise && (
-                  <section className="exercise-briefing" aria-label="Exercise instructions">
+                  <section className="exercise-briefing" aria-label="Øvelsesinstruktioner">
+                      <div className="exercise-briefing-card">
             <div className="exercise-briefing-copy">
   <strong>
     Øvelse {exerciseIndex + 1} af {categoryExercises.length} ·{' '}
@@ -1522,7 +1499,10 @@ return (
                   Næste øvelse
                 </button>
               )}
+              </nav>
+              </div>
               <details className="exercise-progress" key={selectedCategory}>
+                
   <summary className="prompt-submit exercise-progress-toggle">
     {exercises[selectedCategory].label}{' '}
     <span className="exercise-progress-count">
@@ -1541,7 +1521,6 @@ return (
     const isSolved = solvedExerciseIds.includes(
       `${selectedCategory}-${index + 1}`,
     )
-
     return (
       <li
         key={exercise.label}
@@ -1552,7 +1531,6 @@ return (
         >
           {isSolved ? <Check size={16} strokeWidth={3} role="img" aria-label="Løst" /> : index + 1}
         </span>
-
         <div className="exercise-progress-row-copy">
           <span>{exercise.label}</span>
           {index === exerciseIndex && <small>Åben nu</small>}
@@ -1563,8 +1541,110 @@ return (
 </ol>
   </div>
 </details>
-            </nav>
           </section>
+        )}
+      </div>
+
+      <div className="editor-and-output">
+        <section className="code-editor" aria-label="Code editor">
+          <header className="editor-toolbar">
+            <span className="editor-file-name">main.py</span>
+            <span className="editor-language">Python</span>
+          </header>
+          <div className="editor-workspace">
+            <pre
+              className="editor-line-numbers"
+              aria-hidden="true"
+              style={{ transform: `translateY(-${editorScrollTop}px)` }}
+            >
+              {Array.from({ length: lineCount }, (_, index) => index + 1).join('\n')}
+            </pre>
+           <pre className="editor-highlight" aria-hidden="true">
+  <span
+    style={{
+      display: 'block',
+      transform: `translate(${-editorScrollLeft}px, -${editorScrollTop}px)`,
+    }}
+  >
+    {renderHighlightedPython(code)}
+  </span>
+</pre>
+            <textarea
+              aria-label="Python-kode"
+              className="editor-input"
+              value={code}
+              onChange={handleCodeChange}
+              onKeyDown={handleEditorKeyDown}
+              onScroll={(event) => {
+                setEditorScrollTop(event.currentTarget.scrollTop)
+                setEditorScrollLeft(event.currentTarget.scrollLeft)
+              }}
+              spellCheck="false"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              wrap="off"
+            />
+          </div>
+        </section>
+        <section className="python-console" aria-label="Python-output">
+          
+<header className="python-console-toolbar">
+  <span className="editor-file-name">Output</span>
+
+    <div className="run-button-wrapper">
+      <button
+        className={`python-run-button${tutorialStep === (isNoAssistance ? 2 : 3) ? ' tutorial-run-highlight' : ''}`}
+        type="button"
+        onClick={handleRunCode}
+        disabled={isRunningCode}
+      >
+        {isRunningCode ? 'Kører...' : 'Kør kode'}
+      </button>
+
+      
+    </div>
+  </header>
+
+          <pre className="python-console-output" aria-live="polite">
+            {consoleOutput}
+          </pre>
+          <div className="python-console-status" role="status">
+            <span>
+              {isVerifying
+                ? 'Checker løsning...'
+                : solutionCorrect === null
+                  ? 'Ikke kontrolleret'
+                  : solutionCorrect
+                    ? 'Opgaven er løst!'
+                    : 'Opgaven er ikke løst'}
+            </span>
+            <span>
+              {isRunningCode
+                ? 'Kører Python...'
+                : hasRunCode
+                  ? codeWorks
+                    ? 'Koden virker'
+                    : 'Koden har en fejl'
+                  : 'Ikke kørt endnu'}
+            </span>
+          </div>
+          {completionPraiseShown && (
+            <p className="python-console-success" role="status">
+              Godt gået! Opgaven er løst.
+            </p>
+          )}
+        </section>
+      </div>
+      <section className="prompt-form">
+        {!isTextOnly && speechAudioUrl && (
+          <audio
+            key={speechAudioUrl}
+            ref={speechAudioRef}
+            hidden
+            aria-hidden="true"
+            src={speechAudioUrl}
+          />
         )}
         {isTextOnly && (
           <form className="text-chat-form" onSubmit={handleQuestionSubmit}>
@@ -1585,7 +1665,7 @@ return (
               type="submit"
               disabled={isSending}
             >
-              {isSending ? 'Sending...' : 'Send'}
+              {isSending ? 'Sender...' : 'Send'}
             </button>
           </form>
         )}

@@ -321,6 +321,26 @@
   user-select: none;
 }
 
+.editor-highlight {
+  position: absolute;
+  inset: 14px 0 14px 48px;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 16px;
+  color: #d4d4d4;
+  font: inherit;
+  line-height: inherit;
+  tab-size: 2;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editor-comment {
+  color: #6a9955;
+}
+
 .editor-input {
   position: absolute;
   inset: 14px 0 14px 48px;
@@ -333,11 +353,17 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #d4d4d4;
+  color: transparent;
+  caret-color: #d4d4d4;
   font: inherit;
   line-height: inherit;
   tab-size: 2;
   white-space: pre;
+}
+
+.editor-input::selection {
+  color: #d4d4d4;
+  background: #264f78;
 }
 
 .editor-input:focus-visible {
@@ -1370,4 +1396,199 @@ button.prompt-submit:not(:disabled):active {
 .exercise-progress-marker.is-solved {
   background: #71882e;
   border-color: #a4ab60;
+}
+
+/* Exercise controls above the editor and Output */
+.main-page > .exercise-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main-page > .exercise-stage:has(> .pear-stage) {
+  flex: 1 1 auto;
+}
+
+.main-page .exercise-stage > .exercise-briefing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px clamp(10px, 2vw, 28px) 12px;
+  border: 0;
+  font: 14px/1.4 var(--sans, system-ui, sans-serif);
+}
+
+.main-page .exercise-briefing-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #737940;
+  border-radius: 12px;
+  background: #252526;
+}
+
+.main-page .exercise-briefing-card .exercise-navigation {
+  gap: 6px;
+}
+
+/* Open toward Output, with room below the button. */
+.main-page .exercise-stage .exercise-progress-panel {
+  top: calc(100% + 8px);
+  bottom: auto;
+  width: min(320px, calc(100vw - 56px));
+}
+
+/* The bottom area is only needed when the text-chat form is present. */
+.main-page > .prompt-form:not(:has(.text-chat-form)) {
+  padding: 0;
+  border: 0;
+}
+
+/* Condition 3 has no Per stage, so reserve space for its top buttons. */
+.main-page[data-condition='3'] > .exercise-stage {
+  margin-top: calc(var(--top-button-size) + 2 * var(--top-button-inset));
+}
+
+.main-page[data-condition='3'] > .editor-and-output {
+  margin-top: 0;
+}
+
+/* Put Per and the floating controls in the same grid cell. */
+.main-page:is([data-condition='A'], [data-condition='B']) > .exercise-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr);
+}
+
+.main-page:is([data-condition='A'], [data-condition='B'])
+  .exercise-stage > :is(.pear-stage, .exercise-briefing) {
+  grid-area: 1 / 1;
+}
+
+.main-page:is([data-condition='A'], [data-condition='B'])
+  .exercise-stage > .exercise-briefing {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  font-size: clamp(12px, 1.3vw, 14px);
+  pointer-events: none;
+}
+
+.main-page:is([data-condition='A'], [data-condition='B']) .exercise-briefing-card {
+  width: min(100%, clamp(170px, 24vw, 360px));
+  pointer-events: auto;
+}
+
+.main-page .exercise-briefing-card .exercise-navigation > button.prompt-submit {
+  min-width: 0;
+}
+
+.main-page:is([data-condition='A'], [data-condition='B'])
+  .exercise-stage .exercise-progress {
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+/* Center Per and compensate for the transparent edges of his sprite. */
+.main-page:is([data-condition='A'], [data-condition='B']) .pear-stage {
+  padding-top: 0;
+}
+
+.main-page:is([data-condition='A'], [data-condition='B']) .pear-stage > .pear-preview {
+  --per-width: min(85vw, clamp(400px, 30vw, 560px));
+  width: var(--per-width);
+  justify-self: center;
+  align-self: safe end;
+  margin: calc(var(--per-width) * -0.10) 0 calc(var(--per-width) * -0.17);
+}
+
+@media (min-width: 761px) {
+  .main-page:is([data-condition='A'], [data-condition='B']) > .editor-and-output {
+    flex: 0 0 auto;
+    height: clamp(250px, 40dvh, 500px);
+    min-height: 0;
+    max-height: none;
+  }
+
+  .main-page[data-condition='B'] > .editor-and-output {
+    height: clamp(230px, 36dvh, 380px);
+  }
+}
+
+@media (max-width: 1000px), (max-height: 679px) {
+  .main-page:is([data-condition='A'], [data-condition='B'])
+    .exercise-stage > .exercise-briefing {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 760px) {
+  .main-page:is([data-condition='A'], [data-condition='B'])
+    .exercise-stage > .exercise-briefing {
+    padding-top: 124px;
+  }
+
+  .main-page[data-condition='A'] .pear-stage .microphone-toggle {
+    --mic-size: clamp(44px, 9vw, 56px);
+    top: calc(var(--top-button-inset) + 52px);
+    bottom: auto;
+    left: var(--top-button-inset);
+    transform: none;
+  }
+}
+
+/* Condition C: control layout */
+.main-page[data-condition='C'] {
+  --control-button-size: 48px;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.main-page[data-condition='C'] > .category-toggle {
+  right: var(--top-button-inset);
+  width: var(--control-button-size);
+  height: var(--control-button-size);
+}
+
+.main-page[data-condition='C'] > .exercise-stage {
+  flex: 0 0 auto;
+  margin-top: calc(var(--control-button-size) + 2 * var(--top-button-inset));
+}
+
+.main-page[data-condition='C'] > .editor-and-output {
+  flex: 1 0 230px;
+  height: auto;
+  min-height: 230px;
+  max-height: none;
+  margin-top: 0;
+}
+
+.main-page[data-condition='C'] > .prompt-form {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .main-page[data-condition='C'] > .editor-and-output {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 761px) {
+  .main-page[data-condition='C'] > .exercise-stage {
+    margin-top: calc(
+      var(--control-button-size) + 2 * var(--top-button-inset)
+      + clamp(16px, 5dvh, 48px)
+    );
+  }
 }
