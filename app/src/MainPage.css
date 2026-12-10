@@ -357,6 +357,7 @@
   caret-color: #d4d4d4;
   font: inherit;
   line-height: inherit;
+  letter-spacing: inherit;
   tab-size: 2;
   white-space: pre;
 }
@@ -1591,4 +1592,15 @@ button.prompt-submit:not(:disabled):active {
       + clamp(16px, 5dvh, 48px)
     );
   }
+}
+
+.main-page[data-condition='A'] .exercise-stage > .chat-log-panel {
+  --chat-log-top: calc(var(--top-button-inset) + var(--top-button-size) + 12px);
+
+  top: var(--chat-log-top);
+  max-height: max(
+    0px,
+    calc(100% - var(--chat-log-top) - var(--exercise-button-height) - 28px)
+  );
+  overflow-y: auto;
 }

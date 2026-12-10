@@ -375,7 +375,6 @@ const [solutionCorrect, setSolutionCorrect] = useState(null)
 const [isVerifying, setIsVerifying] = useState(false)
 const verificationRunsRef = useRef(new Map())
 const latestSuccessfulRunRef = useRef(null)
-const lastPraisedRunIdRef = useRef(null)
 const [completionPraiseShown, setCompletionPraiseShown] = useState(false)
 const [codeWorks, setCodeWorks] = useState(false)
 const [hasRunCode, setHasRunCode] = useState(false)
@@ -828,7 +827,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     setHistory([])
     studentAnalysisRef.current = null
     latestSuccessfulRunRef.current = null
-    lastPraisedRunIdRef.current = null
     setCompletionPraiseShown(false)
     setSpeechAudioUrl('')
     setStreamingAnswer('')
@@ -902,6 +900,18 @@ onHighlightStarted: (_element, _step, { state }) => {
     let awaitingAudioPlayback = false
     const exerciseContext = exercise?.exercisePrompt ?? ''
     const previousCode = previousSubmittedCodeRef.current
+    const completedRun = latestSuccessfulRunRef.current
+    const verificationResult =
+      completedRun &&
+      completedRun.exerciseId === selectedExerciseId &&
+      completedRun.code === codeToSend &&
+      typeof solutionCorrect === 'boolean'
+        ? {
+            solution_correct: solutionCorrect,
+            output: completedRun.output,
+            verification_criteria: completedRun.verificationCriteria,
+          }
+        : null
     //Send a question to the backend API and handle the response
     setPendingQuestion(trimmedQuestion)
     setIsSending(true)
@@ -924,6 +934,7 @@ onHighlightStarted: (_element, _step, { state }) => {
           previousCode,
           history: getRecentHistory(conversation),
           exerciseContext,
+          verificationResult,
         }),
       })
       if (!response.ok) {
@@ -940,8 +951,17 @@ onHighlightStarted: (_element, _step, { state }) => {
       }
       let answer = ''
       let responseComplete = false
+      let speakPraiseReceived = false
       for await (const event of readServerEvents(response)) {
-        if (typeof event.token === 'string') {
+        if (event.speakPraise === true) {
+          if (typeof event.answer !== 'string') {
+            throw new Error('The server returned an invalid praise response.')
+          }
+          speakPraiseReceived = true
+          answer = event.answer
+          setStreamingAnswer(answer)
+          setCompletionPraiseShown(true)
+        } else if (typeof event.token === 'string' && !speakPraiseReceived) {
           answer += event.token
           setStreamingAnswer(answer)
         } else if (typeof event.warning === 'string') {
@@ -955,10 +975,16 @@ onHighlightStarted: (_element, _step, { state }) => {
           typeof event.studentAnalysis === 'object'
         ) {
           studentAnalysisRef.current = event.studentAnalysis
+          if (
+            verificationResult?.solution_correct &&
+            ['correct', 'partial'].includes(event.studentAnalysis.classification)
+          ) {
+            setCompletionPraiseShown(true)
+          }
         } else if (typeof event.error === 'string') {
           throw new Error(event.error)
         } else if (event.done === true) {
-          if (!isTextOnly) {
+          if (!isTextOnly && !speakPraiseReceived) {
             llmFinishedAtRef.current = performance.now()
           }
           responseComplete = true
@@ -998,20 +1024,6 @@ onHighlightStarted: (_element, _step, { state }) => {
         } catch (error) {
           console.warn('Speech could not be generated.', error)
         }
-      }
-      const completedRun = latestSuccessfulRunRef.current
-      if (
-        completedRun &&
-        completedRun.exerciseId === selectedExerciseId &&
-        completedRun.code === codeToSend &&
-        completedRun.runId !== lastPraisedRunIdRef.current
-      ) {
-        await verifySolution(
-          completedRun,
-          completedRun.code,
-          completedRun.output,
-          completedRun.runId,
-        )
       }
     } catch (error) {
       console.error('Could not send the question.', error)
@@ -1085,7 +1097,6 @@ onHighlightStarted: (_element, _step, { state }) => {
     setShowHappySprite(result.solutionCorrect)
     if (result.speakPraise) {
       setCompletionPraiseShown(true)
-        lastPraisedRunIdRef.current = runId
     }
         if (result.solutionCorrect) {
       const solvedId = exercise.exerciseId
@@ -1160,6 +1171,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     setSolutionCorrect(null)
     setCompletionPraiseShown(false)
     latestSuccessfulRunRef.current = null
+    studentAnalysisRef.current = null
     verificationRunsRef.current.set(runId, {
       exercisePrompt: selectedExercise?.exercisePrompt ?? '',
       verificationCriteria: selectedExercise?.verificationCriteria ?? [],
@@ -1213,7 +1225,7 @@ function confirmConfidenceAndRun() {
   let currentPearSprite = pearSprite
   if (showTutorial) {
     currentPearSprite = tutorialSprites[tutorialStep] ?? pearSprite
-  } else if (isPerSpeaking) {
+    } else if (isPerSpeaking || (isTextOnly && isSending && streamingAnswer.trim())) {
     currentPearSprite = pearExplainingSprite
   } else if (isPerBusy) {
     currentPearSprite = pearThinkingSprite
@@ -1383,7 +1395,6 @@ return (
   <img src={pearKnowledgeIcon} alt="" />
 )}
 </button>
-      {!isTextOnly && !isNoAssistance && chatLogPanel}
       {isCategoryDialogOpen && (
         <dialog
           ref={categoryDialogRef}
@@ -1410,6 +1421,7 @@ return (
         </dialog>
       )}
             <div className="exercise-stage">
+                {!isTextOnly && !isNoAssistance && chatLogPanel}
       {!isNoAssistance && (
         <section className="pear-stage" aria-label="Pæres programørforhåndsvisning">
           {!isTextOnly && (
