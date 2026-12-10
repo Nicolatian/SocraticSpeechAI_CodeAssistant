@@ -76,6 +76,10 @@ SYSTEM_PROMPT = (
 	"- Brug opgavebeskrivelsen som mål og den aktuelle kode i editoren som "
 	"beskrivelse af programmets faktiske tilstand. Antag ikke, at koden virker, "
 	"og opgiv ikke et output, du ikke har kontrolleret.\n"
+	"- Hvis en uafhængig kontrol af den aktuelle kode siger, at opgaven er løst, "
+	"så sig ikke, at selve koden stadig er forkert. Hvis elevens forklaring "
+	"indeholder en misforståelse, så skeln tydeligt mellem korrekt kode og en "
+	"forklaring, der skal præciseres.\n"
 	"- Giv først en kort forklaring eller et målrettet hint, der besvarer "
 	"spørgsmålet. Stil højst ét opfølgende spørgsmål, og kun når det hjælper "
 	"eleven videre; du behøver ikke afslutte hvert svar med et spørgsmål.\n"
@@ -223,6 +227,13 @@ def clean_history(history):
 	]
 
 
+def should_speak_praise_after_explanation(verification_result):
+	return (
+		isinstance(verification_result, dict)
+		and verification_result.get("solution_correct") is True
+	)
+
+
 def build_messages(
 	prompt,
 	code=None,
@@ -232,6 +243,7 @@ def build_messages(
 	teacher_notes=None,
 	student_analysis=None,
 	input_source="typed",
+	verification_result=None,
 ):
 	messages = [{"role": "system", "content": SYSTEM_PROMPT}]
 
@@ -260,6 +272,17 @@ def build_messages(
 		parts.append(
 			"Opgavens mål (hvad programmet skal gøre):\n"
 			f"{exercise_context}\n\n"
+		)
+	if verification_result is not None:
+		status = (
+			"Opgaven er verificeret som løst."
+			if verification_result["solution_correct"]
+			else "Opgaven er ikke verificeret som løst."
+		)
+		parts.append(
+			"Resultat af den uafhængige kontrol af den aktuelle kode:\n"
+			f"{status}\n"
+			f"Faktisk output fra kørslen:\n{verification_result['output']}\n\n"
 		)
 	notes = format_teacher_notes(teacher_notes)
 	if notes:
@@ -327,6 +350,7 @@ def ask(
 	teacher_notes=None,
 	student_analysis=None,
 	input_source="typed",
+	verification_result=None,
 ):
 	request = _make_request(
 		{
@@ -340,6 +364,7 @@ def ask(
 				teacher_notes,
 				student_analysis=student_analysis,
 				input_source=input_source,
+				verification_result=verification_result,
 			),
 			"max_tokens": MAX_TOKENS,
 			"temperature": 0.2,
@@ -360,6 +385,7 @@ def ask_stream(
 	teacher_notes=None,
 	student_analysis=None,
 	input_source="typed",
+	verification_result=None,
 ):
 	request = _make_request(
 		{
@@ -373,6 +399,7 @@ def ask_stream(
 				teacher_notes,
 				student_analysis=student_analysis,
 				input_source=input_source,
+				verification_result=verification_result,
 			),
 			"stream": True,
 			"max_tokens": MAX_TOKENS,

@@ -13,6 +13,7 @@ import './MainPage.css'
 import './MainPage.compiler.css'
 const MAX_HISTORY_MESSAGES = 12
 const MAX_HISTORY_CHARACTERS = 8_000
+const SPEAK_PRAISE_TEXT = 'Godt gået, din forklaring er korrekt.'
 const CHAT_SAVE_WARNINGS = new Set([
   'The answer was generated but could not be saved.',
   'The answer was generated but the user was not found, so it was not saved.',
@@ -880,7 +881,7 @@ onHighlightStarted: (_element, _step, { state }) => {
     void speakFeedback('Hvorfor tror du den fejlede?')
   }
   function correctCodeFeedback() {
-    void speakFeedback('Kan du forklare hvordan du fik det til at virke?')
+    void speakFeedback('Hvad tror du, der sker, når koden kører?')
   }
   async function sendQuestion(
     prompt,
@@ -905,9 +906,9 @@ onHighlightStarted: (_element, _step, { state }) => {
       completedRun &&
       completedRun.exerciseId === selectedExerciseId &&
       completedRun.code === codeToSend &&
-      typeof solutionCorrect === 'boolean'
+      typeof completedRun.solutionCorrect === 'boolean'
         ? {
-            solution_correct: solutionCorrect,
+            solution_correct: completedRun.solutionCorrect,
             output: completedRun.output,
             verification_criteria: completedRun.verificationCriteria,
           }
@@ -949,16 +950,21 @@ onHighlightStarted: (_element, _step, { state }) => {
           'The prompt API did not confirm the editor code. Restart prompt_server.py and try again.',
         )
       }
-      let answer = ''
+      const praiseVerifiedSolution = verificationResult?.solution_correct === true
+      let answer = praiseVerifiedSolution ? SPEAK_PRAISE_TEXT : ''
       let responseComplete = false
-      let speakPraiseReceived = false
+      let speakPraiseReceived = praiseVerifiedSolution
+      if (praiseVerifiedSolution) {
+        setStreamingAnswer(answer)
+        setCompletionPraiseShown(true)
+      }
       for await (const event of readServerEvents(response)) {
         if (event.speakPraise === true) {
           if (typeof event.answer !== 'string') {
             throw new Error('The server returned an invalid praise response.')
           }
           speakPraiseReceived = true
-          answer = event.answer
+          answer = praiseVerifiedSolution ? SPEAK_PRAISE_TEXT : event.answer
           setStreamingAnswer(answer)
           setCompletionPraiseShown(true)
         } else if (typeof event.token === 'string' && !speakPraiseReceived) {
@@ -1094,6 +1100,9 @@ onHighlightStarted: (_element, _step, { state }) => {
     }
     if (runId === runIdRef.current) {
     setSolutionCorrect(result.solutionCorrect)
+    if (latestSuccessfulRunRef.current?.runId === runId) {
+      latestSuccessfulRunRef.current.solutionCorrect = result.solutionCorrect
+    }
     setShowHappySprite(result.solutionCorrect)
     if (result.speakPraise) {
       setCompletionPraiseShown(true)

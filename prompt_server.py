@@ -22,7 +22,13 @@ from database import (
     run_code,
 )
 
-from prompt import ask, ask_stream, combine_student_analysis, verify_solution
+from prompt import (
+    ask,
+    ask_stream,
+    combine_student_analysis,
+    should_speak_praise_after_explanation,
+    verify_solution,
+)
 
 MAX_LOG_REQUEST_SIZE = 16_384
 
@@ -31,6 +37,8 @@ PORT = int(os.environ.get("PROMPT_API_PORT", "8001"))
 MAX_REQUEST_SIZE = 65_536
 MAX_CODE_CHARACTERS = 20_000
 MAX_EXERCISE_CONTEXT_CHARACTERS = 12_000
+MAX_VERIFICATION_OUTPUT_CHARACTERS = 20_000
+SPEAK_PRAISE_TEXT = "Godt gået, din forklaring er korrekt."
 MAX_EXERCISE_ID_CHARACTERS = 80
 MAX_HISTORY_MESSAGES = 12
 MAX_HISTORY_CHARACTERS = 8_000
@@ -39,6 +47,7 @@ SPEECH_FRAME_SAMPLES = 480
 SPEECH_RMS_THRESHOLD = 0.012
 MIN_SPEECH_FRAMES = 6
 MIN_VAD_SPEECH_DURATION = 0.2
+CONDITION_ID_ALIASES = {"A": "1", "B": "2", "C": "3"}
 RECORDING_WAV = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "recording.wav"
 )
@@ -54,6 +63,12 @@ _hviske_worker_process = None
 _silero_vad_detector = None
 _aelaectra_classifier = None
 _mow_disfluency_model = None
+
+
+def _normalize_condition_id(condition_id):
+    if isinstance(condition_id, str):
+        return CONDITION_ID_ALIASES.get(condition_id, condition_id)
+    return condition_id
 
 
 def _load_student_models():
@@ -432,7 +447,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         user_id = payload.get("userId")
         submitted_code = payload.get("submittedCode", payload.get("code"))
         exercise_id = payload.get("exerciseId")
-        condition_id = payload.get("conditionId")
+        condition_id = _normalize_condition_id(payload.get("conditionId"))
         confidence = payload.get("confidence")
         belief_text = payload.get("beliefText", "")
         compiled_code = payload.get("compiledCode")
@@ -503,7 +518,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         student_analysis = payload.get("studentAnalysis")
         user_id = payload.get("userId")
         exercise_id = payload.get("exerciseId")
-        condition_id = payload.get("conditionId")
+        condition_id = _normalize_condition_id(payload.get("conditionId"))
 
         if (
             not isinstance(exercise_prompt, str)
@@ -581,7 +596,7 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         user_id = payload.get("userId")
-        condition_id = payload.get("conditionId")
+        condition_id = _normalize_condition_id(payload.get("conditionId"))
 
         if not isinstance(user_id, str) or not user_id.strip() or len(user_id) > 80:
             self._send_json(400, {"error": "Invalid User ID."})
@@ -844,6 +859,44 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             )
             return
 
+        verification_result = (
+            payload.get("verificationResult") if isinstance(payload, dict) else None
+        )
+        if verification_result is not None:
+            if (
+                not isinstance(verification_result, dict)
+                or type(verification_result.get("solution_correct")) is not bool
+                or not isinstance(verification_result.get("output"), str)
+                or not isinstance(
+                    verification_result.get("verification_criteria"), list
+                )
+                or not all(
+                    isinstance(item, str)
+                    for item in verification_result["verification_criteria"]
+                )
+            ):
+                self._send_json(400, {"error": "Invalid verification result."})
+                return
+            if len(verification_result["output"]) > MAX_VERIFICATION_OUTPUT_CHARACTERS:
+                self._send_json(
+                    413,
+                    {
+                        "error": (
+                            "Verification output must be "
+                            f"{MAX_VERIFICATION_OUTPUT_CHARACTERS:,} characters or fewer."
+                        )
+                    },
+                )
+                return
+            criteria_characters = sum(
+                len(item) for item in verification_result["verification_criteria"]
+            )
+            if criteria_characters > MAX_EXERCISE_CONTEXT_CHARACTERS:
+                self._send_json(
+                    413,
+                    {"error": "Verification criteria are too large."},
+                )
+                return
         user_id = payload.get("userId") if isinstance(payload, dict) else None
         if user_id is not None and (
             not isinstance(user_id, str) or not user_id.strip() or len(user_id) > 80
@@ -867,7 +920,9 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
             return
 
         exercise_id = payload.get("exerciseId") if isinstance(payload, dict) else None
-        condition_id = payload.get("conditionId") if isinstance(payload, dict) else None
+        condition_id = _normalize_condition_id(
+            payload.get("conditionId") if isinstance(payload, dict) else None
+        )
         silero_vad = payload.get("sileroVad") if isinstance(payload, dict) else None
         if condition_id is not None and (
             not isinstance(condition_id, str)
@@ -974,6 +1029,8 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                 )
                 return
 
+        speak_praise = should_speak_praise_after_explanation(verification_result)
+
         if self.path == "/api/ask/stream":
             self._handle_streamed_ask(
                 question.strip(), code, history, exercise_context, previous_code,
@@ -981,22 +1038,28 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
                 exercise_id,
                 student_analysis,
                 input_source,
+                verification_result,
+                speak_praise,
             )
             return
 
-        try:
-            answer = ask(
-                question.strip(),
-                code,
-                history,
-                exercise_context,
-                previous_code,
-                student_analysis=student_analysis,
-                input_source=input_source,
-            )
-        except RuntimeError as error:
-            self._send_json(502, {"error": str(error)})
-            return
+        if speak_praise:
+            answer = SPEAK_PRAISE_TEXT
+        else:
+            try:
+                answer = ask(
+                    question.strip(),
+                    code,
+                    history,
+                    exercise_context,
+                    previous_code,
+                    student_analysis=student_analysis,
+                    input_source=input_source,
+                    verification_result=verification_result,
+                )
+            except RuntimeError as error:
+                self._send_json(502, {"error": str(error)})
+                return
 
         if user_id is not None:
             try:
@@ -1016,7 +1079,11 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
 
         self._send_json(
             200,
-            {"answer": answer, "codeCharacters": len(code)},
+            {
+                "answer": answer,
+                "codeCharacters": len(code),
+                "speakPraise": speak_praise,
+            },
         )
 
     def _handle_streamed_ask(
@@ -1030,20 +1097,24 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         exercise_id,
         student_analysis,
         input_source,
+        verification_result,
+        speak_praise,
     ):
-        try:
-            tokens = ask_stream(
-                question,
-                code,
-                history,
-                exercise_context,
-                previous_code,
-                student_analysis=student_analysis,
-                input_source=input_source,
-            )
-        except RuntimeError as error:
-            self._send_json(502, {"error": str(error)})
-            return
+        if not speak_praise:
+            try:
+                tokens = ask_stream(
+                    question,
+                    code,
+                    history,
+                    exercise_context,
+                    previous_code,
+                    student_analysis=student_analysis,
+                    input_source=input_source,
+                    verification_result=verification_result,
+                )
+            except RuntimeError as error:
+                self._send_json(502, {"error": str(error)})
+                return
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -1061,9 +1132,16 @@ class PromptRequestHandler(BaseHTTPRequestHandler):
         try:
             send_event({"studentAnalysis": student_analysis})
             answer_parts = []
-            for token in tokens:
-                answer_parts.append(token)
-                send_event({"token": token})
+            if speak_praise:
+                answer_parts.append(SPEAK_PRAISE_TEXT)
+                send_event({
+                    "speakPraise": True,
+                    "answer": SPEAK_PRAISE_TEXT,
+                })
+            else:
+                for token in tokens:
+                    answer_parts.append(token)
+                    send_event({"token": token})
             if user_id is not None:
                 try:
                     saved = log_conversation(

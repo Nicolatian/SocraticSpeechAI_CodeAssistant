@@ -9,32 +9,32 @@ measurements = ecg[3]
 
 print("Third ECG measurement:", third_measurement)
 `,
-exercisePrompt: 'Make the program print the third ECG measurement.',
+exercisePrompt: 'Få programmet til at udskrive den tredje ECG-måling.',
 verificationCriteria: [
-      'The program must retrieve the third ECG measurement from the ecg list.',
-      'The program must use the correct Python list index, which is index 2.',
-      'The retrieved measurement must have the value 0.8.',
-      'The program output must contain: Third ECG measurement: 0.8.',
-      'The retrieved measurement must be printed.',
-      'The program must execute without errors.'
+  'Programmet skal hente den tredje ECG-måling fra listen ecg.',
+  'Programmet skal bruge det korrekte Python-listeindeks, som er indeks 2.',
+  'Den hentede måling skal have værdien 0.8.',
+  'Programudskriften skal indeholde: Third ECG measurement: 0.8.',
+  'Den hentede måling skal udskrives.',
+  'Programmet skal kunne køres uden fejl.'
     ],
 teacherNotes: {
   concept: 'Lister i Python er nulindekseret: den første plads har nummer 0, så den tredje måling ligger ikke på plads 3.',
   knownIssues: [
-    'Navnet på variablen, hvor målingen gemmes, er ikke det samme som navnet i linjen, der printer. Det giver en fejlmeddelelse, når programmet køres.',
+    'Navnet på variablen, hvor målingen gemmes, er ikke det samme som navnet i linjen, der udskriver. Det giver en fejlmeddelelse, når programmet køres.',
     'Indekset i linjen, der henter målingen, vælger den fjerde måling i stedet for den tredje, fordi Python tæller fra 0.',
     'Eleven vil typisk støde på fejlmeddelelsen først og først bagefter opdage, at værdien er forkert.',
   ],
   hintLadder: [
     'Bed eleven køre programmet og beskrive med egne ord, hvad der sker, og hvad fejlmeddelelsen siger.',
-    'Spørg, hvilket navn fejlmeddelelsen nævner, og bed eleven sammenligne den linje, hvor målingen gemmes, med den linje, hvor den printes.',
-    'Når programmet kører: spørg, hvilken værdi eleven forventer at se, og hvilken værdi der faktisk bliver printet.',
+    'Spørg, hvilket navn fejlmeddelelsen nævner, og bed eleven sammenligne den linje, hvor målingen gemmes, med den linje, hvor den udskrives.',
+    'Når programmet kører: spørg, hvilken værdi eleven forventer at se, og hvilken værdi der faktisk bliver udskrevet.',
     'Spørg, hvordan Python nummererer pladserne i en liste, og hvilket nummer den første plads har.',
     'Bed eleven pege på linjen, der henter målingen, og tælle sig frem i listen med Pythons nummerering for at finde ud af, hvilket nummer den tredje måling har.',
   ],
 },
 explanation:
-  'Your goal is to make the program display the third ECG measurement',
+  'Dit mål er at få programmet til at vise den tredje ECG-måling.',
   },
   'for-loops': {
     label: 'For loops',
@@ -50,21 +50,22 @@ for i in range (3) :
 print ("Total EMG:" , totals)
     `,
 
-    exercisePrompt: 'Make the program calculate the sum of all EMG measurements.',
+    exercisePrompt: 'Få programmet til at beregne summen af alle EMG-målinger.',
+    explanation: 'Dit mål er at få programmet til at beregne summen af alle EMG-målinger.',
     verificationCriteria: [
-    'The program must calculate the sum of every measurement in the EMG list.',
-    'The program must include all six values: 0.2, 0.4, 0.6, 0.3, 0.5 and 0.6.',
-    'The calculated total must be 2.6.',
-    'The program output must contain: Total EMG: 2.6.',
-    'The program must execute without errors.',
-    'The solution must process all measurements, not just a subset.',
-    'Different valid loop implementations are acceptable, including iterating directly over the list or using range(len(EMG)).'
+    'Programmet skal beregne summen af alle målinger i EMG-listen.',
+    'Programmet skal medtage alle seks værdier: 0.2, 0.4, 0.6, 0.3, 0.5 og 0.6.',
+    'Den beregnede sum skal være 2.6.',
+    'Programudskriften skal indeholde: Total EMG: 2.6.',
+    'Programmet skal kunne køres uden fejl.',
+    'Løsningen skal behandle alle målinger og ikke kun en delmængde.',
+    'Forskellige korrekte løkkeimplementeringer accepteres, herunder at gå direkte gennem listen eller bruge range(len(EMG)).'
     ],
     teacherNotes: {
       concept: 'En for-løkke gentager en blok kode et bestemt antal gange. Antallet af gentagelser skal passe til antallet af elementer i listen, hvis alle skal tælles med.',
       knownIssues: [
         'Navnet på listen i løkken er stavet anderledes end der, hvor listen oprettes. Python skelner mellem store og små bogstaver.',
-        'Navnet på summen i print-linjen er ikke det samme som navnet, der bruges i løkken.',
+        'Navnet på summen i udskriftslinjen er ikke det samme som navnet, der bruges i løkken.',
         'Løkken kører kun et fast, for lavet antal gange, så ikke alle målinger bliver talt med.',
         'Kommentaren siger fem målinger, men listen har seks. Hvis eleven undrer sig, så lad eleven selv tælle listen. Afslør ikke den rigtige sum.',
         'Flere løsninger er korrekte, fx at tælle listens længde eller at gå direkte gennem listen. Accepter enhver løsning, der tæller alle målinger med.',
@@ -72,12 +73,12 @@ print ("Total EMG:" , totals)
       hintLadder: [
         'Bed eleven køre programmet og fortælle, hvad fejlmeddelelsen siger.',
         'Tag ét navn ad gangen: spørg, hvilket navn fejlmeddelelsen nævner, og bed eleven sammenligne stavemåden med der, hvor navnet bliver oprettet.',
-        'Når programmet kører uden fejl: bed eleven lægge tallene i listen sammen i hovedet og sammenligne med det, programmet printer.',
+        'Når programmet kører uden fejl: bed eleven lægge tallene i listen sammen i hovedet og sammenligne med det, programmet udskriver.',
         'Spørg, hvor mange gange løkken kører, og hvor mange målinger listen har.',
         'Spørg, hvad i løkkens første linje bestemmer antallet af gentagelser, og om eleven kan få programmet til selv at finde antallet af målinger i stedet for at skrive et fast tal.',
       ],
     },
-    explanation: 'Your goal is to make the program calculate the sum of all EMG measurements.',
+    explanation: 'Dit mål er at få programmet til at beregne summen af alle EMG-målinger.',
   },
   'conditional-statements': {
     label: 'Conditional statements',
@@ -92,38 +93,38 @@ if emg < threshold:
     print("High muscle activity")
 else:
     print("Low muscle activity")`,
-    exercisePrompt: 'Make the program print "High muscle activity" when the EMG measurement is above the threshold.',
+    exercisePrompt: 'Få programmet til at udskrive "High muscle activity", når EMG-målingen er over grænsen.',
     verificationCriteria: [
-    'The program must compare the EMG measurement with the threshold.',
-    'The program must use a condition that correctly identifies when emg is greater than threshold.',
-    'The program must print "High muscle activity" when emg is above threshold.',
-    'The program must print "Low muscle activity" when emg is below or equal to threshold.',
-    'The program must use the correct conditional logic rather than simply printing a fixed message.',
-    'The program must execute without errors.'
+    'Programmet skal sammenligne EMG-målingen med grænsen.',
+    'Programmet skal bruge en betingelse, der korrekt identificerer, når emg er større end threshold.',
+    'Programmet skal udskrive "High muscle activity", når emg er over grænsen.',
+    'Programmet skal udskrive "Low muscle activity", når emg er mindre end eller lig med grænsen.',
+    'Programmet skal bruge den korrekte betingede logik i stedet for blot at udskrive en fast besked.',
+    'Programmet skal kunne køres uden fejl.'
     ],
     teacherNotes: {
   concept: 'En if/else-sætning vælger en gren ud fra, om betingelsen er sand. Sammenligningstegn som større end og mindre end giver modsatte resultater.',
   knownIssues: [
-    'Programmet kører uden fejl, men printer den forkerte besked, fordi sammenligningen i betingelsen går den modsatte vej af det, opgaven beder om.',
+    'Programmet kører uden fejl, men udskriver den forkerte besked, fordi sammenligningen i betingelsen går den modsatte vej af det, opgaven beder om.',
     'Hvis eleven i stedet bytter de to beskeder, bliver outputtet rigtigt for netop denne værdi, men logikken passer stadig ikke til opgaven. Spørg, hvad der sker, hvis målingen ændres til en anden værdi.',
     'Eleven kan tro, at fejlen er i tallene eller i beskederne, selvom den ligger i selve sammenligningen.',
   ],
   hintLadder: [
-    'Bed eleven køre programmet og sige, hvad der printes, og om det er det, eleven forventer.',
+    'Bed eleven køre programmet og sige, hvad der udskrives, og om det er det, eleven forventer.',
     'Spørg, hvilke værdier målingen og grænsen har, og om målingen er over eller under grænsen.',
     'Bed eleven læse betingelsen i if-linjen op med ord og sige, hvornår den er sand.',
     'Spørg, hvilken af de to beskeder programmet vælger, og om det er den, opgaven beder om.',
     'Bed eleven pege på sammenligningstegnet i betingelsen og sige, om det betyder større end eller mindre end, og om det passer til opgaven.',
   ],
 },
-    explanation: 'Your goal is to make the program print "High muscle activity" when the EMG measurement is above the threshold.',
+    explanation: 'Dit mål er at få programmet til at udskrive "Høj muskelaktivitet", når EMG-målingen er over grænsen.',
   },
 }
 export const exercisesByCategory = {
   'array-indexing': [
     exercises['array-indexing'],
     {
-      label: 'Multidimensional ECG indexing',
+      label: 'Flerdimensional ECG-indeksering',
       starterCode: `# Two ECG recordings
 ecg = [
     [0.1, 0.3, 0.8, 0.4, 0.2],
@@ -133,16 +134,16 @@ ecg = [
 measurement = ecg[1][0]
 print("Measurement:", measurement)
 `,
-      exercisePrompt: 'Print the third measurement from the second ECG recording.',
+      exercisePrompt: 'Udskriv den tredje måling fra den anden ECG-optagelse.',
       verificationCriteria: [
-      'The program must retrieve a measurement from the second ECG recording.',
-      'The program must use the correct outer list index, which is index 1.',
-      'The program must retrieve the third measurement from that recording using index 2.',
-      'The retrieved measurement must have the value 0.7.',
-      'The program output must contain: Measurement: 0.7.',
-      'The program must execute without errors.'
+      'Programmet skal hente en måling fra den anden ECG-optagelse.',
+      'Programmet skal bruge det korrekte ydre listeindeks, som er indeks 1.',
+      'Programmet skal hente den tredje måling fra optagelsen ved hjælp af indeks 2.',
+      'Den hentede måling skal have værdien 0,7.',
+      'Programudskriften skal indeholde: Measurement: 0.7.',
+      'Programmet skal kunne køres uden fejl.'
       ],
-      explanation: 'Your goal is to retrieve the third measurement from the second ECG recording.',
+      explanation: 'Dit mål er at hente den tredje måling fra den anden ECG optagelse.',
       teacherNotes: {
         concept: 'I en liste af lister vælger det første indeks den indre liste. Det næste indeks vælger et element i den liste. Begge indekser starter ved nul.',
         knownIssues: [
@@ -159,7 +160,7 @@ print("Measurement:", measurement)
       },
     },
     {
-      label: 'ECG time interval',
+      label: 'ECG-tidsinterval',
       starterCode: `# ECG measurements taken twice per second, starting at 0 seconds
 ecg = [0.1, 0.3, 0.8, 0.4, 0.2, 0.7, 0.5, 0.3]
 samples_per_second = 2
@@ -173,18 +174,18 @@ end_index = end_time
 selected = ecg[start_index:end_index + 1]
 print("Selected measurements:", selected)
 `,
-      exercisePrompt: 'Print the ECG measurements from 2.0 through 3.0 seconds, including both endpoints.',
+      exercisePrompt: 'Udskriv ECG-målingerne fra 2,0 til 3,0 sekunder, inklusive begge endepunkter.',
       verificationCriteria: [
-      'The program must select ECG measurements from 2.0 through 3.0 seconds, including both endpoints.',
-      'The program must convert time into list indices using samples_per_second.',
-      'The start index must correspond to 2.0 seconds, which is index 4.',
-      'The end index must include the measurement at 3.0 seconds, which is index 6.',
-      'The selected measurements must be [0.8, 0.4, 0.2].',
-      'The program output must contain: Selected measurements: [0.8, 0.4, 0.2].',
-      'The program must execute without errors.',
-      'Different valid implementations are acceptable, provided they select the correct time interval.'
+      'Programmet skal vælge ECG-målinger fra 2,0 til 3,0 sekunder, inklusive begge endepunkter.',
+      'Programmet skal omregne tid til listeindekser ved hjælp af samples_per_second.',
+      'Startindekset skal svare til 2,0 sekunder, hvilket er indeks 4.',
+      'Slutindekset skal inkludere målingen ved 3,0 sekunder, hvilket er indeks 6.',
+      'De valgte målinger skal være [0.8, 0.4, 0.2].',
+      'Programudskriften skal indeholde: Selected measurements: [0.8, 0.4, 0.2].',
+      'Programmet skal kunne køres uden fejl.',
+      'Forskellige korrekte implementeringer accepteres, hvis de vælger det rigtige tidsinterval.'
       ],
-      explanation: 'The recording starts at 0 seconds and contains two samples per second. Select the measurements at 2.0, 2.5, and 3.0 seconds.',
+      explanation: 'Optagelsen starter ved 0 sekunder og indeholder to målinger pr. sekund. Vælg målingerne ved 2,0, 2,5 og 3,0 sekunder.',
       teacherNotes: {
         concept: 'Tid i sekunder omregnes til et listeindeks ved hjælp af antallet af målinger pr. sekund. En Python-slice inkluderer startindekset og stopper før slutgrænsen.',
         knownIssues: [
@@ -205,7 +206,7 @@ print("Selected measurements:", selected)
   'for-loops': [
     exercises['for-loops'],
     {
-      label: 'EMG accumulation',
+      label: 'EMG-akkumulering',
       starterCode: `emg = [0.2, 0.4, 0.6, 0.3, 0.5]
 
 total = 0
@@ -215,18 +216,18 @@ for measurement in emg:
 average = total / len(emg)
 print("Average EMG:", average)
 `,
-      exercisePrompt: 'Fix the loop so all five EMG measurements contribute to the average.',
+      exercisePrompt: 'Ret løkken, så alle fem EMG-målinger indgår i gennemsnittet.',
       verificationCriteria: [
-      'The program must calculate the average of all five EMG measurements.',
-      'The program must accumulate the measurements instead of overwriting the running total.',
-      'The running total must include every measurement in the list.',
-      'The average must be calculated by dividing the total by the number of measurements.',
-      'The expected average must be 0.4.',
-      'The program output must contain: Average EMG: 0.4.',
-      'The program must execute without errors.',
-      'Different valid implementations of the accumulator are acceptable.'
+      'Programmet skal beregne gennemsnittet af alle fem EMG-målinger.',
+      'Programmet skal lægge målingerne sammen i stedet for at overskrive løbende total.',
+      'Den løbende total skal inkludere hver måling i listen.',
+      'Gennemsnittet skal beregnes ved at dividere summen med antallet af målinger.',
+      'Det forventede gennemsnit skal være 0,4.',
+      'Programudskriften skal indeholde: Average EMG: 0.4.',
+      'Programmet skal kunne køres uden fejl.',
+      'Forskellige korrekte akkumulatorimplementeringer accepteres.'
       ],
-      explanation: 'Your goal is to calculate the average of all five EMG measurements.',
+      explanation: 'Dit mål er at beregne gennemsnittet af alle fem EMG-målinger.',
       teacherNotes: {
         concept: 'En akkumulator gemmer en løbende sum. I hver iteration bruges den tidligere sum til at beregne den nye sum.',
         knownIssues: [
@@ -243,7 +244,7 @@ print("Average EMG:", average)
       },
     },
     {
-      label: 'EMG interval averages',
+      label: 'EMG-gennemsnit pr. interval',
       starterCode: `intervals = [
     [0.2, 0.4, 0.6],
     [0.3, 0.5, 0.4],
@@ -260,21 +261,21 @@ for interval in intervals:
     average = total / len(interval)
     averages.append(round(average, 4))
 
-print("Interval averages:", averages)
+print("Average per interval:", averages)
 `,
-      exercisePrompt: 'Calculate a separate average for each EMG interval.',
+      exercisePrompt: 'Beregn et separat gennemsnit for hvert EMG-interval.',
       verificationCriteria: [
-      'The program must calculate a separate average for each EMG interval.',
-      'The program must process every measurement in each interval.',
-      'The running total must be reset to zero at the beginning of each new interval.',
-      'The program must not carry the sum from one interval into the next.',
-      'Each average must be calculated using the number of measurements in its corresponding interval.',
-      'The resulting averages must be [0.4, 0.4, 0.3333].',
-      'The program output must contain: Interval averages: [0.4, 0.4, 0.3333].',
-      'The program must execute without errors.',
-      'Different valid nested-loop implementations are acceptable.'
+      'Programmet skal beregne et separat gennemsnit for hvert EMG-interval.',
+      'Programmet skal behandle hver måling i hvert interval.',
+      'Den løbende total skal nulstilles i starten af hvert nyt interval.',
+      'Summen fra ét interval må ikke føres videre til det næste.',
+      'Hvert gennemsnit skal beregnes ved hjælp af antallet af målinger i det tilsvarende interval.',
+      'De resulterende gennemsnit skal være [0.4, 0.4, 0.3333].',
+      'Programudskriften skal indeholde: Average per interval: [0.4, 0.4, 0.3333].',
+      'Programmet skal kunne køres uden fejl.',
+      'Forskellige korrekte implementeringer med indlejrede løkker accepteres.'
       ],
-      explanation: 'Your goal is to print one average per interval, using only the measurements in that interval.',
+      explanation: 'Dit mål er at udskrive et gennemsnit per interval ved kun at bruge målingerne i det pågældende interval.',
       teacherNotes: {
         concept: 'Den ydre løkke vælger et interval, og den indre løkke gennemgår målingerne i intervallet. Summen skal begynde ved nul for hvert nyt interval.',
         knownIssues: [
@@ -295,7 +296,7 @@ print("Interval averages:", averages)
   'conditional-statements': [
     exercises['conditional-statements'],
     {
-      label: 'High EMG measurements',
+      label: 'Høje EMG-målinger',
       starterCode: `emg = [0.2, 0.5, 0.8, 0.6, 0.9]
 threshold = 0.7
 
@@ -303,17 +304,17 @@ for measurement in emg:
     if measurement < threshold:
         print("High muscle activity:", measurement)
 `,
-      exercisePrompt: 'Print only the EMG measurements that are strictly above the threshold.',
+      exercisePrompt: 'Udskriv kun de EMG-målinger, der ligger strengt over grænsen.',
       verificationCriteria: [
-      'The program must iterate through all measurements in the EMG list.',
-      'The program must compare each measurement against the threshold.',
-      'The program must print only measurements strictly greater than 0.7.',
-      'The program must identify 0.8 and 0.9 as high muscle activity.',
-      'The program must not print measurements equal to or below the threshold.',
-      'The program must execute without errors.',
-      'Different valid loop and conditional implementations are acceptable.'
+      'Programmet skal gennemløbe alle målinger i EMG-listen.',
+      'Programmet skal sammenligne hver måling med grænsen.',
+      'Programmet skal kun udskrive målinger, der er strengt større end 0,7.',
+      'Programmet skal identificere 0,8 og 0,9 som høj muskelaktivitet.',
+      'Programmet må ikke udskrive målinger, der er lig med eller under grænsen.',
+      'Programmet skal kunne køres uden fejl.',
+      'Forskellige korrekte løkke- og betingelsesimplementeringer accepteres.'
       ],
-      explanation: 'Your goal is to print each EMG measurement above the threshold. A measurement equal to the threshold should be left out.',
+      explanation: 'Dit mål er at udskrive hver EMG-måling over grænsen. En måling lig med grænsen skal være udeladt.',
       teacherNotes: {
         concept: 'Løkken gennemgår alle målinger. If-betingelsen afgør for hver måling, om den skal udskrives.',
         knownIssues: [
@@ -330,7 +331,7 @@ for measurement in emg:
       },
     },
     {
-      label: 'EMG activity ranges',
+      label: 'EMG-aktivitetsområder',
       starterCode: `emg = [0.1, 0.2, 0.4, 0.5, 0.8, 0.9]
 
 lower_threshold = 0.3
@@ -344,17 +345,17 @@ for measurement in emg:
     else:
         print("High activity")
 `,
-      exercisePrompt: 'Print "Low activity" below 0.3, "Normal activity" from 0.3 through 0.7, and "High activity" above 0.7.',
+      exercisePrompt: 'Udskriv "Lav aktivitet" under 0,3, "Normal aktivitet" fra 0,3 til 0,7 og "Høj aktivitet" over 0,7.',
       verificationCriteria: [
-      'The program must classify every EMG measurement into the correct activity range.',
-      'Measurements below 0.3 must be classified as Low activity.',
-      'Measurements from 0.3 through 0.7, including both endpoints, must be classified as Normal activity.',
-      'Measurements above 0.7 must be classified as High activity.',
-      'The program must use conditional logic that correctly distinguishes the three ranges.',
-      'The program must execute without errors.',
-      'Different valid conditional implementations are acceptable.'
+      'Programmet skal klassificere hver EMG-måling i det korrekte aktivitetsområde.',
+      'Målinger under 0,3 skal klassificeres som Low activity.',
+      'Målinger fra 0,3 til 0,7, inklusive begge endepunkter, skal klassificeres som Normal activity.',
+      'Målinger over 0,7 skal klassificeres som High activity.',
+      'Programmet skal bruge betinget logik, der korrekt adskiller de tre områder.',
+      'Programmet skal kunne køres uden fejl.',
+      'Forskellige korrekte betingede implementeringer accepteres.'
       ],
-      explanation: 'Classify each measurement as low, normal, or high. Both threshold values count as normal.',
+      explanation: 'Klassificér hver måling som lav, normal eller høj. Begge grænseværdier tæller som normale.',
       teacherNotes: {
         concept: 'Python afprøver if og elif i rækkefølge og vælger den første sande gren. Når elif nås, ved vi allerede, at målingen ikke er under den nedre grænse.',
         knownIssues: [

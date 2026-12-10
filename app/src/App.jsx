@@ -4,7 +4,7 @@ import pearKnowledgeIcon from './assets/PearKnowledgeIcon.png'
 import MainPage from './MainPage.jsx'
 import './App.css'
 
-const CONDITIONS = ['1', '2', '3']
+const CONDITIONS = ['A', 'B', 'C']
 const CONDITION_STORAGE_KEY = 'pear-condition'
 
 function getConditionFromUrl() {
@@ -14,12 +14,12 @@ function getConditionFromUrl() {
   }
 
   const savedCondition = sessionStorage.getItem(CONDITION_STORAGE_KEY)
-  return CONDITIONS.includes(savedCondition) ? savedCondition : '1'
+  return CONDITIONS.includes(savedCondition) ? savedCondition : 'A'
 }
 
 function App() {
   const [userId, setUserId] = useState('')
-  const [condition, setCondition] = useState('1')
+  const [condition, setCondition] = useState('A')
   const [currentPage, setCurrentPage] = useState('loading')
 
   // Check the URL after the component has mounted
@@ -68,7 +68,7 @@ async function handleLogin(event) {
     })
 
     if (!response.ok) {
-      throw new Error('Could not register user.')
+      throw new Error('Brugeren kunne ikke registreres.')
     }
 
     // Save the User ID in F12 application session storage for later use
@@ -101,7 +101,7 @@ async function handleLogin(event) {
 
       {/* Diagonal title banner */}
       <h1 className="start-banner">
-        Your Pear-Programmer Per
+        Din Pear-Programmer Per
       </h1>
 
       {/* LEFT SIDE */}

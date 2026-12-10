@@ -36,7 +36,7 @@ self.onmessage = async (event) => {
       id,
       codeWorks: true,
       output: printedLines.join("\n") ||
-        "Code ran successfully. No output was printed.",
+        "kode kørte succesfuldt. Ingen output blev printet.",
     });
 
   } catch (error) {
