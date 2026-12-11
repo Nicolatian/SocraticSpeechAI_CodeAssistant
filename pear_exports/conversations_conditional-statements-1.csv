@@ -1,0 +1,16 @@
+﻿conversation_id,user_id,exercise_id,question,answer,created_at
+21,02,conditional-statements-1,hvis man skifter tegnet i if så burde den vil gå i den rigtige retning ikke?',"Du har ret i, at tegnet i betingelsen er vigtigt. I den tidligere kode var der et mindre end-tegn, men nu har du skiftet det til større end-tegn.
+
+Hvad tror du, vil programmet nu udskrive, når emg er 0.7 og threshold er 0.5?",2026-12-10 13:59:03
+22,02,conditional-statements-1,nu vil den vil sige at emg er high muscle activity,"Du har helt ret. Når emg er 0.7 og threshold er 0.5, og betingelsen er `emg > threshold`, så vil programmet nu udskrive ""High muscle activity"".
+
+Det passer med opgavens mål. Hvad tror du, vil programmet udskrive, hvis emg var 0.4 i stedet?",2026-12-10 13:59:35
+23,02,conditional-statements-1,den vil skrive low muscle activity,"Nej, det vil den ikke. Når emg er 0.7 og threshold er 0.5, og betingelsen er `emg > threshold`, så vil programmet udskrive ""High muscle activity"".
+
+Hvad tror du, der er galt i din forventning? Hvilken værdi sammenligner programmet?",2026-12-10 14:00:02
+24,02,conditional-statements-1,den sammenligner vil med threshold,"Du har helt ret i, at programmet sammenligner `emg` med `threshold`. Når `emg` er 0.7 og `threshold` er 0.5, så er 0.7 større end 0.5, og derfor udskriver det ""High muscle activity"".
+
+Hvad tror du, vil programmet udskrive, hvis `emg` var 0.4? Hvorfor?",2026-12-10 14:00:51
+25,02,conditional-statements-1,den vil gå efter else statement og skrive Low muscle activity,"Du har ret i, at koden nu virker korrekt for det givne eksempel. Når `emg` er 0.7 og `threshold` er 0.5, vil den udskrive ""High muscle activity"" fordi betingelsen `emg > threshold` er sand.
+
+Hvad tror du, vil ske, hvis `emg` ændres til 0.4? Hvilken del af koden vil blive udført?",2026-12-10 14:01:31

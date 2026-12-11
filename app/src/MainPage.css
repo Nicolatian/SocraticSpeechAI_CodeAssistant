@@ -1594,7 +1594,8 @@ button.prompt-submit:not(:disabled):active {
   }
 }
 
-.main-page[data-condition='A'] .exercise-stage > .chat-log-panel {
+.main-page[data-condition='A'] .exercise-stage > .chat-log-panel,
+.main-page[data-condition='B'] .pear-stage > .text-chat-log-panel {
   --chat-log-top: calc(var(--top-button-inset) + var(--top-button-size) + 12px);
 
   top: var(--chat-log-top);

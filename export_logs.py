@@ -9,6 +9,9 @@ from urllib.parse import quote
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "pear_logs.db"
 EXPORT_DIR = BASE_DIR / "pear_exports"
+PARTICIPANT_IDS = ("01", "02", "03", "04")
+PARTICIPANT_IDS_SQL = ", ".join(f"'{user_id}'" for user_id in PARTICIPANT_IDS)
+RECENT_DATES_SQL = "date(created_at) BETWEEN date('now', '-1 day') AND date('now')"
 
 EXPORT_DIR.mkdir(exist_ok=True)
 
@@ -23,18 +26,32 @@ conversation_columns = {
 # Retrieve all database information
 data = {
     "users": [
-        dict(row) for row in connection.execute("""
-            SELECT * FROM users ORDER BY user_id
+        dict(row) for row in connection.execute(f"""
+            SELECT * FROM users
+            WHERE user_id IN ({PARTICIPANT_IDS_SQL})
+               OR lower(user_id) = 'pilot'
+            ORDER BY user_id
         """)
     ],
     "events": [
-        dict(row) for row in connection.execute("""
-            SELECT * FROM events ORDER BY event_id
+        dict(row) for row in connection.execute(f"""
+            SELECT * FROM events
+            WHERE (
+                user_id IN ({PARTICIPANT_IDS_SQL})
+                AND {RECENT_DATES_SQL}
+                AND condition_id IN ('1', '2', '3')
+            ) OR lower(user_id) = 'pilot'
+            ORDER BY event_id
         """)
     ],
     "conversations": [
-        dict(row) for row in connection.execute("""
-            SELECT * FROM conversations ORDER BY conversation_id
+        dict(row) for row in connection.execute(f"""
+            SELECT * FROM conversations
+            WHERE (
+                user_id IN ({PARTICIPANT_IDS_SQL})
+                AND {RECENT_DATES_SQL}
+            ) OR lower(user_id) = 'pilot'
+            ORDER BY user_id, conversation_id
         """)
     ]
 }
@@ -93,15 +110,10 @@ for event in data["events"]:
         ),
     })
 
-# Count questions for each participant
-question_counts = {
-    row["user_id"]: row["question_count"]
-    for row in connection.execute("""
-        SELECT user_id, COUNT(*) AS question_count
-        FROM conversations
-        GROUP BY user_id
-    """)
-}
+question_counts = {}
+for conversation in data["conversations"]:
+    user_id = conversation["user_id"]
+    question_counts[user_id] = question_counts.get(user_id, 0) + 1
 
 # Add question count to each user
 for user in data["users"]:
@@ -161,14 +173,20 @@ for conversation in data["conversations"]:
     if exercise_id is not None:
         conversations_by_exercise.setdefault(exercise_id, []).append(conversation)
 
+expected_conversation_exports = set()
 for exercise_id, rows in sorted(conversations_by_exercise.items()):
     safe_exercise_id = quote(exercise_id, safe="")
     csv_path = EXPORT_DIR / f"conversations_{safe_exercise_id}.csv"
+    expected_conversation_exports.add(csv_path)
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
     print(f"Exercise conversations exported: {csv_path}")
+
+for csv_path in EXPORT_DIR.glob("conversations_*.csv"):
+    if csv_path not in expected_conversation_exports:
+        csv_path.unlink()
 
 
 print("\nExport completed successfully!")
