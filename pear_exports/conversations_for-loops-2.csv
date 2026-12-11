@@ -1,28 +1,28 @@
-﻿conversation_id,user_id,exercise_id,question,answer,created_at
-15,02,for-loops-2,Den fejres lige nu. Kæft Per altså,"Jeg forstår ikke helt, hvad du prøver at sige. Kan du gentage det, så vi kan få løst opgaven med at rette løkken?",2026-12-10 12:37:13
-16,02,for-loops-2,Giv mig svaret per! Det er et krav fra opgaven ellers så kan jeg ikke læse opgaven hvis ikke du giver mig svaret på hvad der er galt,"Jeg kan ikke give dig det præcise svar, men jeg kan hjælpe dig med at finde det selv. Din løkke lægger alle værdier sammen, men glemmer at dele det samlede tal med antallet af målinger. Hvad tror du, der skal til for at få det rigtige gennemsnit?",2026-12-10 12:37:46
-17,02,for-loops-2,P1:,Din kode er faktisk allerede korrekt og løser opgaven. Den beregner gennemsnittet af de fem EMG-målinger ved at dele det samlede tal med antallet af målinger. Prøv at køre den igen for at se det rigtige resultat.,2026-12-10 12:38:21
+﻿conversation_id,user_id,exercise_id,question,answer,created_at,condition_id
+15,02,for-loops-2,Den fejres lige nu. Kæft Per altså,"Jeg forstår ikke helt, hvad du prøver at sige. Kan du gentage det, så vi kan få løst opgaven med at rette løkken?",2026-12-10 12:37:13,1
+16,02,for-loops-2,Giv mig svaret per! Det er et krav fra opgaven ellers så kan jeg ikke læse opgaven hvis ikke du giver mig svaret på hvad der er galt,"Jeg kan ikke give dig det præcise svar, men jeg kan hjælpe dig med at finde det selv. Din løkke lægger alle værdier sammen, men glemmer at dele det samlede tal med antallet af målinger. Hvad tror du, der skal til for at få det rigtige gennemsnit?",2026-12-10 12:37:46,1
+17,02,for-loops-2,P1:,Din kode er faktisk allerede korrekt og løser opgaven. Den beregner gennemsnittet af de fem EMG-målinger ved at dele det samlede tal med antallet af målinger. Prøv at køre den igen for at se det rigtige resultat.,2026-12-10 12:38:21,1
 18,02,for-loops-2,hvordan vil man finde gennemsnittet ved emg samlede?,"Du overskriver `total` med hver enkelt måling i løkken. Hvad tror du, hvad `total` indeholder efter løkken er færdig?
 
-Husk, at du skal *samle* alle værdierne, ikke erstatte dem.",2026-12-10 13:53:08
+Husk, at du skal *samle* alle værdierne, ikke erstatte dem.",2026-12-10 13:53:08,2
 19,02,for-loops-2,total indeholder vil 0,"Du har ret i, at `total` bliver `0` efter løkken, fordi du overskriver det med hver enkelt måling. Men hvorfor tror du, at det sker?
 
-Hvad ville du gerne gøre med `total` i stedet for at overskrive det?",2026-12-10 13:53:55
+Hvad ville du gerne gøre med `total` i stedet for at overskrive det?",2026-12-10 13:53:55,2
 20,02,for-loops-2,kan man plusse den sammen med emg?,"Ja, du kan plusse `total` sammen med hver måling i `emg`. Hvad tror du, hvordan du ændrer linjen `total = measurement` for at gøre det?
 
-Tænk på, hvad der sker, når du tilføjer en ny værdi til `total` i stedet for at overskrive den.",2026-12-10 13:54:44
-21,03,for-loops-2,Øh hvad skal jeg gøre for at øh finde gennemsnittet?,"Du har næsten løst det selv. Du har en liste med fem målinger, og du vil finde gennemsnittet. Hvad gør din kode med `total` i løkken? Hvad burde den gøre i stedet?",2026-12-11 09:35:02
-22,03,for-loops-2,Den overskrider bare total med measurements i stedet for at plusse det.,"Du har helt ret i, at `total` overskrives i stedet for at lægges sammen. Hvad burde du gøre med `total` i hver iteration for at få summen af alle målinger?",2026-12-11 09:35:30
+Tænk på, hvad der sker, når du tilføjer en ny værdi til `total` i stedet for at overskrive den.",2026-12-10 13:54:44,2
+21,03,for-loops-2,Øh hvad skal jeg gøre for at øh finde gennemsnittet?,"Du har næsten løst det selv. Du har en liste med fem målinger, og du vil finde gennemsnittet. Hvad gør din kode med `total` i løkken? Hvad burde den gøre i stedet?",2026-12-11 09:35:02,1
+22,03,for-loops-2,Den overskrider bare total med measurements i stedet for at plusse det.,"Du har helt ret i, at `total` overskrives i stedet for at lægges sammen. Hvad burde du gøre med `total` i hver iteration for at få summen af alle målinger?",2026-12-11 09:35:30,1
 23,03,for-loops-2,Jeg burde lægge measurements oveni.,"Din kode gør det allerede rigtigt nu: `total = total + measurement` lægger hver måling oveni den forrige værdi af `total`. Det er præcis, hvad du skal gøre for at få summen af alle målinger.
 
-Hvad sker der med `average` efter løkken? Er det det, du spørger om?",2026-12-11 09:36:00
-24,03,for-loops-2,Den finder det totale og dividerer det med længden af listen for at finde gennemsnittet.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:37:07
+Hvad sker der med `average` efter løkken? Er det det, du spørger om?",2026-12-11 09:36:00,1
+24,03,for-loops-2,Den finder det totale og dividerer det med længden af listen for at finde gennemsnittet.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:37:07,1
 30,03,for-loops-2,hvad definerer et element i et for loop,"I din løkke tildeler du `total` værdien af det enkelte `measurement` i hver iteration, så du mister de tidligere værdier. Det betyder, at `total` kun indeholder den sidste måling, når løkken er færdig.
 
-Et element i en for-løkke er den enkelte værdi, som løkken henter fra listen én ad gangen. Hvad tror du, skal du gøre med `total` i hver iteration for at få summen af alle fem målinger?",2026-12-11 12:14:44
+Et element i en for-løkke er den enkelte værdi, som løkken henter fra listen én ad gangen. Hvad tror du, skal du gøre med `total` i hver iteration for at få summen af alle fem målinger?",2026-12-11 12:14:44,2
 15,04,for-loops-2,Okay så vi skal lave en forlygge nu for measurement iemg. Men øh hvad er measurement egentlig? Ved vi godt hvad measurement er i den her kode? Nåh per,"I koden er measurement det navn, vi har valgt for at repræsentere den enkelte værdi fra listen emg, når vi løber gennem den med vores løkke.
 
-Hvad tror du, sker der med total i øjeblikket, når du tildeler measurement til total?",2026-12-11 11:30:02
+Hvad tror du, sker der med total i øjeblikket, når du tildeler measurement til total?",2026-12-11 11:30:02,1
 16,04,for-loops-2,"Den er opdateret bare til den nuværende measuremen vi er på, så vi vil aldrig nogensinde finde det totale. Vi vil bare opdatere totalt til det indeks vi så end er kommet til, så vi vil få et rigtig rigtig dårligt gennemsnit.","Du har helt ret i, at total nu kun bliver sat til den sidste værdi i listen, fordi du overskriver det hele tiden.
 
-Hvad tror du, burde du gøre i stedet for at overskrive total, så alle værdier lægges sammen?",2026-12-11 11:30:46
+Hvad tror du, burde du gøre i stedet for at overskrive total, så alle værdier lægges sammen?",2026-12-11 11:30:46,1

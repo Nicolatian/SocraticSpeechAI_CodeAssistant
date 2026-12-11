@@ -149,6 +149,9 @@ exercise ID and are included only in the combined export. Use
 `--user-id <id>` to filter them. The report includes condition and exercise IDs,
 the editor code submitted for runs, Ælæctra/Mów/Silero analysis, and whether
 the exercise has a verified-solution event.
+The combined `events.csv` puts `condition_id` and its A/B/C label first.
+`events_condition_A.csv`, `events_condition_B.csv`, and
+`events_condition_C.csv` contain condition-specific event rows.
 Code runs are counted per user in the database; the Output panel shows the
 user's current run number and it continues across page reloads. Each run logs
 the current editor code, confidence, and belief text.

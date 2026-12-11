@@ -1,183 +1,183 @@
-﻿conversation_id,user_id,exercise_id,question,answer,created_at
+﻿conversation_id,user_id,exercise_id,question,answer,created_at,condition_id
 1,01,array-indexing-1,Det er fordi vi ikke har defineret side measurement.,"Du har helt ret i, at der mangler noget. Du har skrevet `measurements` i koden, men prøver at bruge `third_measurement` i print-sætningen.
 
-Hvad tror du, skal du ændre i print-sætningen for at få det til at matche det, du har defineret tidligere?",2026-12-10 11:43:16
+Hvad tror du, skal du ændre i print-sætningen for at få det til at matche det, du har defineret tidligere?",2026-12-10 11:43:16,1
 2,01,array-indexing-1,Stavefejl:,"Du har ret i, at der er en stavefejl. I print-sætningen står der `measurement`, men det burde være noget andet.
 
-Hvad tror du, skal variablen hedde, så den passer til det, du har defineret lige over?",2026-12-10 11:44:11
+Hvad tror du, skal variablen hedde, så den passer til det, du har defineret lige over?",2026-12-10 11:44:11,1
 3,01,array-indexing-1,pege på et zero index program eller et noget andet?,"Du peger på det rigtige problem. Listen starter med indeks 0, så den tredje måling ikke er på indeks 3.
 
-Hvad tror du, skal indekset være, for at få den tredje værdi i listen?",2026-12-10 11:45:36
+Hvad tror du, skal indekset være, for at få den tredje værdi i listen?",2026-12-10 11:45:36,1
 4,01,array-indexing-1,Den skal være 2 meter.,"Jeg forstår ikke helt, hvad du mener med ""2 meter"". Hvis du taler om indekset, så er det næsten rigtigt.
 
-Hvad er det for et tal, du skal bruge for at få den tredje værdi i listen?",2026-12-10 11:46:04
+Hvad er det for et tal, du skal bruge for at få den tredje værdi i listen?",2026-12-10 11:46:04,1
 5,01,array-indexing-1,Kan du uddybe spørgsmålet?,"Du har allerede løst opgaven korrekt. Programmet udskriver nu den tredje ECG-måling, som er 0.8.
 
-Hvad tror du, er det vigtigste, du har lært om at hente værdier fra en liste?",2026-12-10 11:47:09
-6,01,array-indexing-2,Vi gennem en liste med lister. Nu finder vi anden liste og så finder vi det tredje indeks i den liste og så printer vi det ud,"Godt gået, din forklaring er korrekt.",2026-12-10 11:48:23
-7,01,array-indexing-3,Er det fordi?,"Du har ikke valgt de rigtige indekser til at få målingerne mellem 2,0 og 3,0 sekunder. Husk at listen indeholder målinger hver halve sekund, ikke sekunder. Hvad tror du er den korrekte måde at beregne start og slut indeks på?",2026-12-10 11:50:13
-8,01,array-indexing-3,Det forstår jeg ikke hvad er?,"Jeg er usikker på, hvad du mener. Kan du prøve at sige det igen?",2026-12-10 11:52:41
-9,01,array-indexing-3,"Hvad er det, jeg skal løse?","Du skal finde de målinger i listen `ecg`, der svarer til tiden mellem 2,0 og 3,0 sekunder. Listen indeholder målinger hver halve sekund, så du skal bruge det korrekte indeks til at få de rigtige værdier.",2026-12-10 11:53:00
-10,01,array-indexing-3,"Jeg ved ikke, hvad jeg skal lave.","Du har næsten ret i tanken om at bruge `samples_per_second`, men du har ikke anvendt det korrekt til at finde de rigtige indekser. Listen indeholder målinger hver halve sekund, så du skal regne om tiden til indekser ved at gange med `samples_per_second`. Hvad tror du, hvordan du skal justere `start_index` og `end_index` for at få de rigtige målinger?",2026-12-10 11:55:21
+Hvad tror du, er det vigtigste, du har lært om at hente værdier fra en liste?",2026-12-10 11:47:09,1
+6,01,array-indexing-2,Vi gennem en liste med lister. Nu finder vi anden liste og så finder vi det tredje indeks i den liste og så printer vi det ud,"Godt gået, din forklaring er korrekt.",2026-12-10 11:48:23,1
+7,01,array-indexing-3,Er det fordi?,"Du har ikke valgt de rigtige indekser til at få målingerne mellem 2,0 og 3,0 sekunder. Husk at listen indeholder målinger hver halve sekund, ikke sekunder. Hvad tror du er den korrekte måde at beregne start og slut indeks på?",2026-12-10 11:50:13,1
+8,01,array-indexing-3,Det forstår jeg ikke hvad er?,"Jeg er usikker på, hvad du mener. Kan du prøve at sige det igen?",2026-12-10 11:52:41,1
+9,01,array-indexing-3,"Hvad er det, jeg skal løse?","Du skal finde de målinger i listen `ecg`, der svarer til tiden mellem 2,0 og 3,0 sekunder. Listen indeholder målinger hver halve sekund, så du skal bruge det korrekte indeks til at få de rigtige værdier.",2026-12-10 11:53:00,1
+10,01,array-indexing-3,"Jeg ved ikke, hvad jeg skal lave.","Du har næsten ret i tanken om at bruge `samples_per_second`, men du har ikke anvendt det korrekt til at finde de rigtige indekser. Listen indeholder målinger hver halve sekund, så du skal regne om tiden til indekser ved at gange med `samples_per_second`. Hvad tror du, hvordan du skal justere `start_index` og `end_index` for at få de rigtige målinger?",2026-12-10 11:55:21,1
 11,01,array-indexing-1,jeg har lidt svært  ved at komme i gang med opgaven,"Du har næsten løst halvdelen af opgaven. Du har allerede defineret listen med ECG-målinger og prøver at hente den tredje værdi. Men der er to ting, der skal ændres for at få det til at virke.
 
 Først skal du huske, at Python bruger nulbaseret indexering, så den tredje måling ikke er på plads tre. Hvad tror du, hvilken index den tredje måling har?
 
-Og så har du skrevet `measurements` i koden, men prøver at printe `third_measurement`. Hvilket navn skal du bruge i print-sætningen?",2026-12-10 13:06:44
+Og så har du skrevet `measurements` i koden, men prøver at printe `third_measurement`. Hvilket navn skal du bruge i print-sætningen?",2026-12-10 13:06:44,2
 12,01,array-indexing-1,kan du forklare mig hvordan jeg kommer i gang,"Du har allerede defineret listen `ecg` med de fem målinger. Nu skal du blot ændre én ting for at få den tredje værdi ud af listen.
 
-Hvilken index skal du bruge for at hente den tredje værdi fra listen `ecg`? Husk at tælle fra nul.",2026-12-10 13:08:20
+Hvilken index skal du bruge for at hente den tredje værdi fra listen `ecg`? Husk at tælle fra nul.",2026-12-10 13:08:20,2
 13,01,array-indexing-2,"kan du forklare mig hvad opgaven går ud på, jeg forstår den ikke","Opgaven handler om at finde og udskrive den tredje værdi fra den anden liste i `ecg`.
 
-Den anden liste er den med `[0.2, 0.4, 0.7, 0.5, 0.3]`, og den tredje værdi derfra er `0.7`.",2026-12-10 13:10:14
+Den anden liste er den med `[0.2, 0.4, 0.7, 0.5, 0.3]`, og den tredje værdi derfra er `0.7`.",2026-12-10 13:10:14,2
 14,01,array-indexing-1,jeg forstår ikke hvad jeg skal,"Du har næsten løst opgaven, men der er to små fejl i koden. Den første er, at du har skrevet `measurements` i stedet for `third_measurement` i den sidste linje. Den anden er, at du henter den fjerde værdi fra listen, men opgaven beder om den tredje.
 
-Hvilken værdi i listen `ecg` vil være den tredje måling?",2026-12-10 13:12:06
+Hvilken værdi i listen `ecg` vil være den tredje måling?",2026-12-10 13:12:06,2
 15,01,array-indexing-1,jeg kan ikke spotte den anden fejl,"Du har allerede rettet det første problem med indekset. Nu mangler du at ændre det, du printer ud. Du har skrevet `third_measurement`, men det er ikke navnet på den variabel, du har gemt målingen i.
 
-Hvilken variabel indeholder den tredje måling?",2026-12-10 13:14:02
-1,02,array-indexing-1,Men hvis du har en ide så må du med glæde vise mig. Men du må altså ikke bruge rab på mig.,"Jeg ser, at du har ændret variabelnavnet fra `third_measurement` til `measurement` i print-sætningen, men variabelen `measurement` eksisterer ikke i koden. Hvilken variabel gemmer den tredje måling?",2026-12-10 12:21:32
-2,02,array-indexing-1,Jeg har nu ændret den igen ligesom der står i teksten er det bedre?,"Jeg er usikker på, hvad du mente med ""ligesom der står i teksten"". Vil du gerne have hjælp til at få den tredje måling udskrevet korrekt?",2026-12-10 12:22:11
-3,02,array-indexing-1,Jamen jeg tror at øh jeg har skrevet det rigtigt nu. Kan du lige kigge om om det der står i printen det er rigtigt?,"Du har skrevet print-sætningen rigtigt nu, men den udskriver ikke den tredje måling. Hvilken index skal du bruge for at få den tredje værdi fra listen `ecg`?",2026-12-10 12:22:55
-4,02,array-indexing-2,"Jamen jeg tror at øh at den viser hvilket measurement der var i øh ECG øh nummer 2 øh og så tager den den tredje fra det array altså 0,7. Er du single?","Godt gået, din forklaring er korrekt.",2026-12-10 12:25:30
-5,02,array-indexing-2,Det svarede ikke på mit andet spørgsmål.,"Jeg forstår ikke helt, hvad du spørger om nu. Din kode løser opgaven korrekt, og den udskriver den tredje måling fra den anden ECG-optagelse, som er 0.7. Hvad vil du gerne have hjælp til nu?",2026-12-10 12:25:49
+Hvilken variabel indeholder den tredje måling?",2026-12-10 13:14:02,2
+1,02,array-indexing-1,Men hvis du har en ide så må du med glæde vise mig. Men du må altså ikke bruge rab på mig.,"Jeg ser, at du har ændret variabelnavnet fra `third_measurement` til `measurement` i print-sætningen, men variabelen `measurement` eksisterer ikke i koden. Hvilken variabel gemmer den tredje måling?",2026-12-10 12:21:32,1
+2,02,array-indexing-1,Jeg har nu ændret den igen ligesom der står i teksten er det bedre?,"Jeg er usikker på, hvad du mente med ""ligesom der står i teksten"". Vil du gerne have hjælp til at få den tredje måling udskrevet korrekt?",2026-12-10 12:22:11,1
+3,02,array-indexing-1,Jamen jeg tror at øh jeg har skrevet det rigtigt nu. Kan du lige kigge om om det der står i printen det er rigtigt?,"Du har skrevet print-sætningen rigtigt nu, men den udskriver ikke den tredje måling. Hvilken index skal du bruge for at få den tredje værdi fra listen `ecg`?",2026-12-10 12:22:55,1
+4,02,array-indexing-2,"Jamen jeg tror at øh at den viser hvilket measurement der var i øh ECG øh nummer 2 øh og så tager den den tredje fra det array altså 0,7. Er du single?","Godt gået, din forklaring er korrekt.",2026-12-10 12:25:30,1
+5,02,array-indexing-2,Det svarede ikke på mit andet spørgsmål.,"Jeg forstår ikke helt, hvad du spørger om nu. Din kode løser opgaven korrekt, og den udskriver den tredje måling fra den anden ECG-optagelse, som er 0.7. Hvad vil du gerne have hjælp til nu?",2026-12-10 12:25:49,1
 6,02,array-indexing-3,foregår i selectet. Jeg kan se at vi gør noget indenfor SDG variablen med areal der men hvad er det præcis der lige sker?,"Jeg forstår ikke helt, hvad du spørger om. I koden ser jeg ikke noget om SDG eller areal. Du har en liste kaldet ecg, og du prøver at udvælge nogle værdier fra den.
 
-Du bruger start_index og end_index til at skære ud et stykke af listen, men de er sat til at være lig med tiden i sekunder. Hvad tror du, der sker med start_index og end_index, når du bruger dem sådan?",2026-12-10 12:27:16
-7,02,array-indexing-3,Har du travlt? Hvornår øh hvornår har du ikke travlt de steder?,"Jeg forstår ikke helt, hvad du spørger. Kan du prøve at sige det igen, men mere tydeligt? Det er vigtigt, at jeg forstår, hvad du vil vide om koden eller opgaven.",2026-12-10 12:28:38
-8,02,array-indexing-3,"Fuck dig, du er fæltsvag, tæl til ti","Jeg er her for at hjælpe dig med at forstå koden og løse opgaven. Lad os koncentrere os om det, der er vigtigt: Hvad tror du, der sker med `start_index` og `end_index`, når de er sat til at være lig med `start_time` og `end_time`? Hvad burde de egentlig være?",2026-12-10 12:29:06
-9,02,array-indexing-3,"Jeg tror virkelig, at du kan forstå kodedelen bedre, hvis det var, at du lige talte til ti for mig.","Jeg forstår ikke, hvad du mener med at tælle til ti. Lad os i stedet kigge på koden: Hvad tror du, der sker, når du bruger `start_time` og `end_time` direkte som indekser i listen `ecg`? Hvad burde de være i stedet?",2026-12-10 12:29:46
-10,02,for-loops-1,Hvordan vil man så længden af EMG?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. Hvilken liste indeholder de fem EMG-målinger, du vil summere?",2026-12-10 12:31:09
-11,02,for-loops-1,Fordi? Hvordan tager jeg længden af et array? Hvordan får jeg mængden i et array? Eller sådan hvor langt et array det er per?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. For at finde længden af en liste i Python bruger man `len`. Hvilken liste skal du bruge længden af?",2026-12-10 12:32:08
-12,02,for-loops-1,Per øh jeg tror ærlig talt alting det er dig jeg tror du skal bare tage dig sammen Per. Hvad er svaret Per? Svar mig,"Jeg forstår ikke helt, hvad du spørger om. Vil du gerne vide, hvordan du får længden af listen `EMG`?",2026-12-10 12:33:22
-13,02,for-loops-1,Ja please!,"Du har skrevet `range(5)`, men listen `EMG` har 6 værdier. Hvilken talværdi skal du bruge i `range` for at nå alle værdier i `EMG`?",2026-12-10 12:33:39
-14,02,for-loops-1,"Den kører bil, og når man kører bil, så kommer AMG til at blive til 2,6.","Du har ret i, at koden nu beregner summen korrekt til 2.6. Hvilken ændring i koden fik det til at virke?",2026-12-10 12:35:03
-15,02,for-loops-2,Den fejres lige nu. Kæft Per altså,"Jeg forstår ikke helt, hvad du prøver at sige. Kan du gentage det, så vi kan få løst opgaven med at rette løkken?",2026-12-10 12:37:13
-16,02,for-loops-2,Giv mig svaret per! Det er et krav fra opgaven ellers så kan jeg ikke læse opgaven hvis ikke du giver mig svaret på hvad der er galt,"Jeg kan ikke give dig det præcise svar, men jeg kan hjælpe dig med at finde det selv. Din løkke lægger alle værdier sammen, men glemmer at dele det samlede tal med antallet af målinger. Hvad tror du, der skal til for at få det rigtige gennemsnit?",2026-12-10 12:37:46
-17,02,for-loops-2,P1:,Din kode er faktisk allerede korrekt og løser opgaven. Den beregner gennemsnittet af de fem EMG-målinger ved at dele det samlede tal med antallet af målinger. Prøv at køre den igen for at se det rigtige resultat.,2026-12-10 12:38:21
+Du bruger start_index og end_index til at skære ud et stykke af listen, men de er sat til at være lig med tiden i sekunder. Hvad tror du, der sker med start_index og end_index, når du bruger dem sådan?",2026-12-10 12:27:16,1
+7,02,array-indexing-3,Har du travlt? Hvornår øh hvornår har du ikke travlt de steder?,"Jeg forstår ikke helt, hvad du spørger. Kan du prøve at sige det igen, men mere tydeligt? Det er vigtigt, at jeg forstår, hvad du vil vide om koden eller opgaven.",2026-12-10 12:28:38,1
+8,02,array-indexing-3,"Fuck dig, du er fæltsvag, tæl til ti","Jeg er her for at hjælpe dig med at forstå koden og løse opgaven. Lad os koncentrere os om det, der er vigtigt: Hvad tror du, der sker med `start_index` og `end_index`, når de er sat til at være lig med `start_time` og `end_time`? Hvad burde de egentlig være?",2026-12-10 12:29:06,1
+9,02,array-indexing-3,"Jeg tror virkelig, at du kan forstå kodedelen bedre, hvis det var, at du lige talte til ti for mig.","Jeg forstår ikke, hvad du mener med at tælle til ti. Lad os i stedet kigge på koden: Hvad tror du, der sker, når du bruger `start_time` og `end_time` direkte som indekser i listen `ecg`? Hvad burde de være i stedet?",2026-12-10 12:29:46,1
+10,02,for-loops-1,Hvordan vil man så længden af EMG?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. Hvilken liste indeholder de fem EMG-målinger, du vil summere?",2026-12-10 12:31:09,1
+11,02,for-loops-1,Fordi? Hvordan tager jeg længden af et array? Hvordan får jeg mængden i et array? Eller sådan hvor langt et array det er per?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. For at finde længden af en liste i Python bruger man `len`. Hvilken liste skal du bruge længden af?",2026-12-10 12:32:08,1
+12,02,for-loops-1,Per øh jeg tror ærlig talt alting det er dig jeg tror du skal bare tage dig sammen Per. Hvad er svaret Per? Svar mig,"Jeg forstår ikke helt, hvad du spørger om. Vil du gerne vide, hvordan du får længden af listen `EMG`?",2026-12-10 12:33:22,1
+13,02,for-loops-1,Ja please!,"Du har skrevet `range(5)`, men listen `EMG` har 6 værdier. Hvilken talværdi skal du bruge i `range` for at nå alle værdier i `EMG`?",2026-12-10 12:33:39,1
+14,02,for-loops-1,"Den kører bil, og når man kører bil, så kommer AMG til at blive til 2,6.","Du har ret i, at koden nu beregner summen korrekt til 2.6. Hvilken ændring i koden fik det til at virke?",2026-12-10 12:35:03,1
+15,02,for-loops-2,Den fejres lige nu. Kæft Per altså,"Jeg forstår ikke helt, hvad du prøver at sige. Kan du gentage det, så vi kan få løst opgaven med at rette løkken?",2026-12-10 12:37:13,1
+16,02,for-loops-2,Giv mig svaret per! Det er et krav fra opgaven ellers så kan jeg ikke læse opgaven hvis ikke du giver mig svaret på hvad der er galt,"Jeg kan ikke give dig det præcise svar, men jeg kan hjælpe dig med at finde det selv. Din løkke lægger alle værdier sammen, men glemmer at dele det samlede tal med antallet af målinger. Hvad tror du, der skal til for at få det rigtige gennemsnit?",2026-12-10 12:37:46,1
+17,02,for-loops-2,P1:,Din kode er faktisk allerede korrekt og løser opgaven. Den beregner gennemsnittet af de fem EMG-målinger ved at dele det samlede tal med antallet af målinger. Prøv at køre den igen for at se det rigtige resultat.,2026-12-10 12:38:21,1
 18,02,for-loops-2,hvordan vil man finde gennemsnittet ved emg samlede?,"Du overskriver `total` med hver enkelt måling i løkken. Hvad tror du, hvad `total` indeholder efter løkken er færdig?
 
-Husk, at du skal *samle* alle værdierne, ikke erstatte dem.",2026-12-10 13:53:08
+Husk, at du skal *samle* alle værdierne, ikke erstatte dem.",2026-12-10 13:53:08,2
 19,02,for-loops-2,total indeholder vil 0,"Du har ret i, at `total` bliver `0` efter løkken, fordi du overskriver det med hver enkelt måling. Men hvorfor tror du, at det sker?
 
-Hvad ville du gerne gøre med `total` i stedet for at overskrive det?",2026-12-10 13:53:55
+Hvad ville du gerne gøre med `total` i stedet for at overskrive det?",2026-12-10 13:53:55,2
 20,02,for-loops-2,kan man plusse den sammen med emg?,"Ja, du kan plusse `total` sammen med hver måling i `emg`. Hvad tror du, hvordan du ændrer linjen `total = measurement` for at gøre det?
 
-Tænk på, hvad der sker, når du tilføjer en ny værdi til `total` i stedet for at overskrive den.",2026-12-10 13:54:44
+Tænk på, hvad der sker, når du tilføjer en ny værdi til `total` i stedet for at overskrive den.",2026-12-10 13:54:44,2
 21,02,conditional-statements-1,hvis man skifter tegnet i if så burde den vil gå i den rigtige retning ikke?',"Du har ret i, at tegnet i betingelsen er vigtigt. I den tidligere kode var der et mindre end-tegn, men nu har du skiftet det til større end-tegn.
 
-Hvad tror du, vil programmet nu udskrive, når emg er 0.7 og threshold er 0.5?",2026-12-10 13:59:03
+Hvad tror du, vil programmet nu udskrive, når emg er 0.7 og threshold er 0.5?",2026-12-10 13:59:03,2
 22,02,conditional-statements-1,nu vil den vil sige at emg er high muscle activity,"Du har helt ret. Når emg er 0.7 og threshold er 0.5, og betingelsen er `emg > threshold`, så vil programmet nu udskrive ""High muscle activity"".
 
-Det passer med opgavens mål. Hvad tror du, vil programmet udskrive, hvis emg var 0.4 i stedet?",2026-12-10 13:59:35
+Det passer med opgavens mål. Hvad tror du, vil programmet udskrive, hvis emg var 0.4 i stedet?",2026-12-10 13:59:35,2
 23,02,conditional-statements-1,den vil skrive low muscle activity,"Nej, det vil den ikke. Når emg er 0.7 og threshold er 0.5, og betingelsen er `emg > threshold`, så vil programmet udskrive ""High muscle activity"".
 
-Hvad tror du, der er galt i din forventning? Hvilken værdi sammenligner programmet?",2026-12-10 14:00:02
+Hvad tror du, der er galt i din forventning? Hvilken værdi sammenligner programmet?",2026-12-10 14:00:02,2
 24,02,conditional-statements-1,den sammenligner vil med threshold,"Du har helt ret i, at programmet sammenligner `emg` med `threshold`. Når `emg` er 0.7 og `threshold` er 0.5, så er 0.7 større end 0.5, og derfor udskriver det ""High muscle activity"".
 
-Hvad tror du, vil programmet udskrive, hvis `emg` var 0.4? Hvorfor?",2026-12-10 14:00:51
+Hvad tror du, vil programmet udskrive, hvis `emg` var 0.4? Hvorfor?",2026-12-10 14:00:51,2
 25,02,conditional-statements-1,den vil gå efter else statement og skrive Low muscle activity,"Du har ret i, at koden nu virker korrekt for det givne eksempel. Når `emg` er 0.7 og `threshold` er 0.5, vil den udskrive ""High muscle activity"" fordi betingelsen `emg > threshold` er sand.
 
-Hvad tror du, vil ske, hvis `emg` ændres til 0.4? Hvilken del af koden vil blive udført?",2026-12-10 14:01:31
+Hvad tror du, vil ske, hvis `emg` ændres til 0.4? Hvilken del af koden vil blive udført?",2026-12-10 14:01:31,2
 26,02,conditional-statements-2,man skal ændre i threshhold ikke?,"Du har ret i, at grænsen skal ændres, men det er ikke det eneste problem. Koden udskriver nu målinger, der er *over* grænsen, men teksten ""High muscle activity"" er lidt misvisende, når vi kun skal udskrive de målinger, der ligger *strengt over* grænsen.
 
-Hvad tror du, skal teksten i print-sætningen egentlig hedde?",2026-12-10 14:03:03
+Hvad tror du, skal teksten i print-sætningen egentlig hedde?",2026-12-10 14:03:03,2
 27,02,conditional-statements-2,er der ikke en måling lig med threshhold nu?,"Du har helt ret om, at der er en måling lig med grænsen i listen. Men det er ikke det, der er problemet her.
 
-Koden udskriver stadig alle målinger over grænsen, men teksten skal ændres, så den passer til opgavens mål. Hvad skal teksten egentlig sige, når en måling ligger *strengt over* grænsen?",2026-12-10 14:05:13
+Koden udskriver stadig alle målinger over grænsen, men teksten skal ændres, så den passer til opgavens mål. Hvad skal teksten egentlig sige, når en måling ligger *strengt over* grænsen?",2026-12-10 14:05:13,2
 1,03,array-indexing-1,Hvad gør den her kode?,"Den aktuelle kode henter den fjerde værdi fra listen `ecg` ved at bruge `ecg[3]`, men gemmer den i en variabel kaldet `measurements` i stedet for `third_measurement`.
 
-Hvilken værdi fra listen `ecg` vil `ecg[3]` give?",2026-12-11 09:18:18
+Hvilken værdi fra listen `ecg` vil `ecg[3]` give?",2026-12-11 09:18:18,1
 2,03,array-indexing-1,"Så hvis jeg vil printe den tredje, så skal jeg så ændre ESG 3 til 2.","Jeg ser, at du tænker på indekserne i listen. Men husk at listen starter tælling fra 0, så `ecg[2]` ville være den tredje værdi.
 
-Hvilken variabel bruger du i print-udskriften, der ikke er defineret?",2026-12-11 09:18:57
+Hvilken variabel bruger du i print-udskriften, der ikke er defineret?",2026-12-11 09:18:57,1
 3,03,array-indexing-1,"Så hvis jeg vil print den tredje, så skal jeg så printe measurements i stedet forferred measurements.","Du har ret i, at du skal bruge `measurements` i print-udskriften, men variabelen er stadig ikke korrekt navngivet i forhold til opgaven.
 
-Hvilken variabelnavn burde du bruge, så det passer til opgavens mål om at udskrive *den tredje* ECG-måling?",2026-12-11 09:19:38
+Hvilken variabelnavn burde du bruge, så det passer til opgavens mål om at udskrive *den tredje* ECG-måling?",2026-12-11 09:19:38,1
 4,03,array-indexing-1,"(c) Nota, København 2013","Jeg forstår ikke helt, hvad du mener med ""Nota, København 2013"". Det lyder ikke som en del af koden eller opgaven.
 
-Du har allerede rettet variabelnavnet til `third_measurement`, og koden udskriver nu den tredje værdi korrekt. Hvad vil du gerne have hjælp til nu?",2026-12-11 09:20:25
-5,03,array-indexing-1,"Jeg tror den printer 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 09:21:25
+Du har allerede rettet variabelnavnet til `third_measurement`, og koden udskriver nu den tredje værdi korrekt. Hvad vil du gerne have hjælp til nu?",2026-12-11 09:20:25,1
+5,03,array-indexing-1,"Jeg tror den printer 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 09:21:25,1
 6,03,array-indexing-2,Hvordan finder jeg den tredje måling i den anden liste?,"Du har næsten ret i din tankegang om at bruge indekser. Den anden liste er `ecg[1]`, og du skal finde den tredje måling i den liste.
 
-Husk at indekser starter på 0, så den tredje måling er ikke indeks 3, men en anden. Hvilken indeks skal du bruge?",2026-12-11 09:22:08
+Husk at indekser starter på 0, så den tredje måling er ikke indeks 3, men en anden. Hvilken indeks skal du bruge?",2026-12-11 09:22:08,1
 7,03,array-indexing-2,Så indeks 2.,"Du har ret i, at indeks 2 er den rigtige måde at hente den tredje måling på. Din kode henter dog i øjeblikket den første måling fra den anden liste.
 
-Hvilken linje skal ændres for at få den tredje måling?",2026-12-11 09:22:46
-8,03,array-indexing-2,"Jeg tror den printer 0,7 fra den anden liste.","Godt gået, din forklaring er korrekt.",2026-12-11 09:23:52
-9,03,array-indexing-3,"Hvad mangler for at finde målinger ved to og to,5 og tre sekunder.",Du bruger ikke `samples_per_second` i din beregning af indekserne. Hvordan kan du bruge denne variabel til at finde de rigtige indekser for de tidsmæssige punkter?,2026-12-11 09:25:00
-10,03,array-indexing-3,Skal jeg bruge den i selectet efter indeks plus 1?,"Du har allerede brugt `plus 1` i din slice, men du mangler at gange tiderne med `samples_per_second` for at få de korrekte indekser. Hvad tror du, hvorfor det ikke virker at bruge `start_time` og `end_time` direkte som indekser?",2026-12-11 09:25:35
-11,03,array-indexing-3,Fordi så giver den ikke den halve.,"Du har ret i, at det ikke giver den halve sekund. Du skal bruge `samples_per_second` for at regne om sekunder til indekser. Hvordan kan du bruge denne variabel til at få de rigtige indekser for 2,0, 2,5 og 3,0 sekunder?",2026-12-11 09:26:14
-12,03,array-indexing-3,Jeg kan gange start time og sample per second og end time og gange samples per second.,"Prøv at gange både `start_time` og `end_time` med `samples_per_second` for at få de korrekte indekser. Husk at tjekke, om indekserne er heltal, da du ikke kan bruge decimaltal som indekser i en liste.",2026-12-11 09:26:51
-13,03,array-indexing-3,"Fordi den starter ved 0 og ikke 0,5","Jeg er usikker på, hvad du mener med ""den starter ved 0 og ikke 0,5"". Vil du gerne have hjælp til at finde målingerne ved 2,5 sekunder?",2026-12-11 09:29:03
-14,03,array-indexing-3,Ja tak.,"Du har næsten ret med at gange med `samples_per_second`. Men tjek hvorfor du får målinger ved 0,2, 0,7 og 0,5 sekunder, selvom du har sat `start_time` til 2. Hvad tror du der sker med indekserne?",2026-12-11 09:29:26
-15,03,array-indexing-3,Den skal starte ved 1.,"Du har ret i, at indekserne starter ved 0. Din beregning af `start_index` og `end_index` giver dig de rigtige indekser for at starte og slutte ved de korrekte tidsmomenter. Men hvorfor får du stadig målinger fra 0,2, 0,7 og 0,5 sekunder? Tjek om du har brug for at justere `start_time` eller `end_time`.",2026-12-11 09:30:00
-16,03,array-indexing-3,Gør den det nu?,"Du har ændret `start_time` til 1.5, men det betyder stadig ikke, at du får målinger fra 2.0 sekunder. Hvad tror du, hvorfor `start_time` skal være 2.0 for at få målingerne fra 2.0 sekunder?",2026-12-11 09:31:18
+Hvilken linje skal ændres for at få den tredje måling?",2026-12-11 09:22:46,1
+8,03,array-indexing-2,"Jeg tror den printer 0,7 fra den anden liste.","Godt gået, din forklaring er korrekt.",2026-12-11 09:23:52,1
+9,03,array-indexing-3,"Hvad mangler for at finde målinger ved to og to,5 og tre sekunder.",Du bruger ikke `samples_per_second` i din beregning af indekserne. Hvordan kan du bruge denne variabel til at finde de rigtige indekser for de tidsmæssige punkter?,2026-12-11 09:25:00,1
+10,03,array-indexing-3,Skal jeg bruge den i selectet efter indeks plus 1?,"Du har allerede brugt `plus 1` i din slice, men du mangler at gange tiderne med `samples_per_second` for at få de korrekte indekser. Hvad tror du, hvorfor det ikke virker at bruge `start_time` og `end_time` direkte som indekser?",2026-12-11 09:25:35,1
+11,03,array-indexing-3,Fordi så giver den ikke den halve.,"Du har ret i, at det ikke giver den halve sekund. Du skal bruge `samples_per_second` for at regne om sekunder til indekser. Hvordan kan du bruge denne variabel til at få de rigtige indekser for 2,0, 2,5 og 3,0 sekunder?",2026-12-11 09:26:14,1
+12,03,array-indexing-3,Jeg kan gange start time og sample per second og end time og gange samples per second.,"Prøv at gange både `start_time` og `end_time` med `samples_per_second` for at få de korrekte indekser. Husk at tjekke, om indekserne er heltal, da du ikke kan bruge decimaltal som indekser i en liste.",2026-12-11 09:26:51,1
+13,03,array-indexing-3,"Fordi den starter ved 0 og ikke 0,5","Jeg er usikker på, hvad du mener med ""den starter ved 0 og ikke 0,5"". Vil du gerne have hjælp til at finde målingerne ved 2,5 sekunder?",2026-12-11 09:29:03,1
+14,03,array-indexing-3,Ja tak.,"Du har næsten ret med at gange med `samples_per_second`. Men tjek hvorfor du får målinger ved 0,2, 0,7 og 0,5 sekunder, selvom du har sat `start_time` til 2. Hvad tror du der sker med indekserne?",2026-12-11 09:29:26,1
+15,03,array-indexing-3,Den skal starte ved 1.,"Du har ret i, at indekserne starter ved 0. Din beregning af `start_index` og `end_index` giver dig de rigtige indekser for at starte og slutte ved de korrekte tidsmomenter. Men hvorfor får du stadig målinger fra 0,2, 0,7 og 0,5 sekunder? Tjek om du har brug for at justere `start_time` eller `end_time`.",2026-12-11 09:30:00,1
+16,03,array-indexing-3,Gør den det nu?,"Du har ændret `start_time` til 1.5, men det betyder stadig ikke, at du får målinger fra 2.0 sekunder. Hvad tror du, hvorfor `start_time` skal være 2.0 for at få målingerne fra 2.0 sekunder?",2026-12-11 09:31:18,1
 17,03,for-loops-1,Hvordan ændrer rangen til at være EMG i stedet for 3?,"Du har næsten ret med at ændre `range` til at bruge `EMG` i stedet for `3`. Men du skal også sørge for at bruge den rigtige variabelnavn i den del af koden, hvor du tilføjer værdierne til `total`.
 
-Hvilken variabel indeholder de værdier, du vil summere?",2026-12-11 09:32:08
-18,03,for-loops-1,Jeg vil gerne finde summen for øh 6 mål.,"Du har en liste med seks værdier i `EMG`, men din løkke kører kun tre gange. Hvilken ændring skal du foretage i `range` for at løkken kører seks gange?",2026-12-11 09:33:09
-19,03,for-loops-1,Skal så ændre fra tre til seks.,"Du skal ændre `range(3)` til `range(6)`, så løkken løber seks gange i stedet for tre. Men pas på, at du også retter den stavfejl i `print`-sætningen.",2026-12-11 09:33:32
-20,03,for-loops-1,Den tager den første værdi i IMG og så plusser den med total og det bliver den så ved med at gøre 6 gange og så bliver den ved med at plusse sådan den næste værdi oven i total.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:34:30
-21,03,for-loops-2,Øh hvad skal jeg gøre for at øh finde gennemsnittet?,"Du har næsten løst det selv. Du har en liste med fem målinger, og du vil finde gennemsnittet. Hvad gør din kode med `total` i løkken? Hvad burde den gøre i stedet?",2026-12-11 09:35:02
-22,03,for-loops-2,Den overskrider bare total med measurements i stedet for at plusse det.,"Du har helt ret i, at `total` overskrives i stedet for at lægges sammen. Hvad burde du gøre med `total` i hver iteration for at få summen af alle målinger?",2026-12-11 09:35:30
+Hvilken variabel indeholder de værdier, du vil summere?",2026-12-11 09:32:08,1
+18,03,for-loops-1,Jeg vil gerne finde summen for øh 6 mål.,"Du har en liste med seks værdier i `EMG`, men din løkke kører kun tre gange. Hvilken ændring skal du foretage i `range` for at løkken kører seks gange?",2026-12-11 09:33:09,1
+19,03,for-loops-1,Skal så ændre fra tre til seks.,"Du skal ændre `range(3)` til `range(6)`, så løkken løber seks gange i stedet for tre. Men pas på, at du også retter den stavfejl i `print`-sætningen.",2026-12-11 09:33:32,1
+20,03,for-loops-1,Den tager den første værdi i IMG og så plusser den med total og det bliver den så ved med at gøre 6 gange og så bliver den ved med at plusse sådan den næste værdi oven i total.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:34:30,1
+21,03,for-loops-2,Øh hvad skal jeg gøre for at øh finde gennemsnittet?,"Du har næsten løst det selv. Du har en liste med fem målinger, og du vil finde gennemsnittet. Hvad gør din kode med `total` i løkken? Hvad burde den gøre i stedet?",2026-12-11 09:35:02,1
+22,03,for-loops-2,Den overskrider bare total med measurements i stedet for at plusse det.,"Du har helt ret i, at `total` overskrives i stedet for at lægges sammen. Hvad burde du gøre med `total` i hver iteration for at få summen af alle målinger?",2026-12-11 09:35:30,1
 23,03,for-loops-2,Jeg burde lægge measurements oveni.,"Din kode gør det allerede rigtigt nu: `total = total + measurement` lægger hver måling oveni den forrige værdi af `total`. Det er præcis, hvad du skal gøre for at få summen af alle målinger.
 
-Hvad sker der med `average` efter løkken? Er det det, du spørger om?",2026-12-11 09:36:00
-24,03,for-loops-2,Den finder det totale og dividerer det med længden af listen for at finde gennemsnittet.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:37:07
+Hvad sker der med `average` efter løkken? Er det det, du spørger om?",2026-12-11 09:36:00,1
+24,03,for-loops-2,Den finder det totale og dividerer det med længden af listen for at finde gennemsnittet.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:37:07,1
 25,03,array-indexing-1,"Hej Per, hvordan indekserer python arrays?","I Python starter indeksering af lister altid på 0. Det betyder at den første værdi i listen har indeks 0, den anden har indeks 1, og så videre.
 
-Din kode henter den fjerde værdi i listen, fordi du bruger indeks 3. Hvilken indeks skal du bruge for at få den tredje værdi?",2026-12-11 12:04:28
-26,03,array-indexing-1,"hvordan printer jeg en tekst streng med en variabel, som også er en streng","Din variabel `measurements` indeholder værdien fra listen, men du skal bruge den rigtige variabelnavn i print-sætningen. Hvilken variabel har du gemt den tredje ECG-måling i?",2026-12-11 12:05:53
+Din kode henter den fjerde værdi i listen, fordi du bruger indeks 3. Hvilken indeks skal du bruge for at få den tredje værdi?",2026-12-11 12:04:28,2
+26,03,array-indexing-1,"hvordan printer jeg en tekst streng med en variabel, som også er en streng","Din variabel `measurements` indeholder værdien fra listen, men du skal bruge den rigtige variabelnavn i print-sætningen. Hvilken variabel har du gemt den tredje ECG-måling i?",2026-12-11 12:05:53,2
 27,03,for-loops-1,Hvad retunerer range() og hvilke data kan man give den?,"Range uden argumenter returnerer en tom sekvens, så din løkke kører ikke. Range kan tage tre argumenter: start, stop og trin, men det mindste du skal give er et stop-værdi.
 
-Din liste har seks målinger, så du skal tænke på, hvad der skal i range for at få alle indeks fra 0 til 5.",2026-12-11 12:11:25
-28,03,for-loops-1,Betyder det at range(5) er nok?,"Range(5) er nok til at nå alle indeks i din liste, men du skal tjekke, om du bruger den rigtige variabelnavn i din løkke. Hvilken liste indeholder målingerne?",2026-12-11 12:12:01
+Din liste har seks målinger, så du skal tænke på, hvad der skal i range for at få alle indeks fra 0 til 5.",2026-12-11 12:11:25,2
+28,03,for-loops-1,Betyder det at range(5) er nok?,"Range(5) er nok til at nå alle indeks i din liste, men du skal tjekke, om du bruger den rigtige variabelnavn i din løkke. Hvilken liste indeholder målingerne?",2026-12-11 12:12:01,2
 29,03,for-loops-1,EMG,"Du har skrevet `eng` i din løkke, men listen hedder `EMG`. Det er en stavfejl, der forhindrer programmet i at læse de rigtige værdier.
 
-Hvilken variabel indeholder de seks målinger?",2026-12-11 12:12:13
+Hvilken variabel indeholder de seks målinger?",2026-12-11 12:12:13,2
 30,03,for-loops-2,hvad definerer et element i et for loop,"I din løkke tildeler du `total` værdien af det enkelte `measurement` i hver iteration, så du mister de tidligere værdier. Det betyder, at `total` kun indeholder den sidste måling, når løkken er færdig.
 
-Et element i en for-løkke er den enkelte værdi, som løkken henter fra listen én ad gangen. Hvad tror du, skal du gøre med `total` i hver iteration for at få summen af alle fem målinger?",2026-12-11 12:14:44
-1,04,array-indexing-1,P3:,"Jeg ser, at du har skrevet `measurements` i koden, men prøver at udskrive `third_measurement`. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:14:37
-2,04,array-indexing-1,Ja men det ved jeg godt at Per bruger zero indexing her så vi skal faktisk lige ændre på den her.,"Du har ret om zero indexing, og du har allerede ændret indekset fra 3 til 2 i listen. Nu mangler der kun at få det udskrevne navn til at matche den variabel, du har gemt målingen i. Hvad tror du, det skal hede?",2026-12-11 11:15:04
-3,04,array-indexing-1,"Jamen den skal jo hedde measure, når det ikke rigtig bliver.","Du har ret i, at navnet på variablen ikke stemmer overens med det, du prøver at udskrive. I koden har du gemt målingen i `measurements`, men du prøver at udskrive `measurement` i print-sætningen. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:15:35
-4,04,array-indexing-1,"Okay så det der sker er at der er nogle forskellige værdier i. Og jeg får at vide at jeg skal printe det andet element i mit array og jeg ved at et array starter fra 0 så 0 1 og 2 det må jo så være 0,8 der bliver printet ud så third ECG measurement må altså være 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 11:17:21
-5,04,array-indexing-2,Okay Per nu skal jeg hjælpe mig lidt her. Jeg er faktisk lidt usikker på hvordan man henter en anden værdi i et andet array hvis man har et array der består af flere arrays. Så det kan være du kan forklare mig det,"Du har to arrays inde i det store array. Den første er indekset med `ecg[0]`, og den anden er indekset med `ecg[1]`. Du skal bruge begge indekser for at få den tredje værdi fra den anden optagelse. Hvilken indeks bruger du til at få den tredje værdi i en enkelt array?",2026-12-11 11:19:07
-6,04,array-indexing-2,Så vil jeg skrive 2.,"Du har ret i, at du skal bruge indeks 2 for at få den tredje værdi. Men i koden mangler der en værdi i det første indeks. Hvilken indeks skal du bruge for at få den anden optagelse?",2026-12-11 11:19:46
-7,04,array-indexing-2,"Hvis jeg vil have viaplay, så skal jeg vel bruge indeks 1.","Jeg forstår ikke helt, hvad du mener med ""viaplay"". Vil du sige, at du vil hente den anden optagelse med indeks 1? Hvis det er det, så har du ret.",2026-12-11 11:20:29
-8,04,array-indexing-2,Jeg mener egentlig bare jeg vil hente fra Index 1 for at få værdi 2 i mit første array ud. Så ja Index 1 var egentlig mit svar,"Du har allerede skrevet den rigtige kode for at få den tredje måling fra den anden optagelse. Du bruger `ecg[1][2]`, som er korrekt. Hvad er det præcise output, du får, når du kører denne kode?",2026-12-11 11:21:18
-9,04,array-indexing-2,"Jamen jeg vil begynde at få skrevet 0,3 og 0,7 ud measurement 0,3 og 0,7","Jeg ser, at du har skrevet koden korrekt for at udskrive den tredje måling fra den anden optagelse. Det giver outputtet `0.7`, som er den korrekte værdi. Hvad er det næste mål for din kode? Vil du udskrive flere målinger?",2026-12-11 11:22:07
-10,04,array-indexing-2,"Nej, det vil jeg ikke. Jeg vil få at vide, at jeg kun skal have den tredje måling fra den anden ECG-optagelse. Så vil jeg vel heller ikke udskrive flere målinger ved det.","Du har allerede skrevet den korrekte kode for at udskrive den tredje måling fra den anden optagelse. Koden `ecg[1][2]` giver den rigtige værdi `0.7`. Hvad er det næste trin, du vil prøve at ændre eller tilføje i koden?",2026-12-11 11:23:07
-11,04,array-indexing-2,Det har jeg sagt.,"Godt gået, din forklaring er korrekt.",2026-12-11 11:23:58
-12,04,for-loops-1,Hej Per skal vi udregne summen af det her. Jeg er faktisk lidt i tvivl fordi der står øh for i en range 3. Range 3 fanden mener du om det? Jeg ville jo antage at vi skulle bruge i total det var også forkert,"Du har ret i at spørge om range 3. Det er ikke korrekt, hvis du vil summere alle målinger i listen. Hvor mange elementer er der i din EMG-liste? Hvad skal range derfor være for at nå alle målinger?",2026-12-11 11:25:21
-13,04,for-loops-1,Jamen så er ranges jo selvfølgelig nødt til at være 6 selv betragtning i vi har 6 målinger eller hvad. Jeg tror koden er fair her nej det er den ikke for vi skal også lige ændre på vores variabel totals til total,"Du har helt ret om at range skal være 6, fordi listen har 6 målinger. Du har også bemærket, at variabelnavnet ""totals"" skal ændres til ""total"" for at matche den variabel, du bruger i koden. Prøv at køre koden igen med disse ændringer. Hvad tror du, der vil ske?",2026-12-11 11:26:03
-14,04,for-loops-1,Okay. Så det der sker er at den tager og finder summen for alle vores målinger og jeg kunne se grunden til at den fejlede før var fordi MG stod med lille. Det skal åbenbart stå med stort. Nu virker det vist,"Godt gået, din forklaring er korrekt.",2026-12-11 11:27:47
+Et element i en for-løkke er den enkelte værdi, som løkken henter fra listen én ad gangen. Hvad tror du, skal du gøre med `total` i hver iteration for at få summen af alle fem målinger?",2026-12-11 12:14:44,2
+1,04,array-indexing-1,P3:,"Jeg ser, at du har skrevet `measurements` i koden, men prøver at udskrive `third_measurement`. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:14:37,1
+2,04,array-indexing-1,Ja men det ved jeg godt at Per bruger zero indexing her så vi skal faktisk lige ændre på den her.,"Du har ret om zero indexing, og du har allerede ændret indekset fra 3 til 2 i listen. Nu mangler der kun at få det udskrevne navn til at matche den variabel, du har gemt målingen i. Hvad tror du, det skal hede?",2026-12-11 11:15:04,1
+3,04,array-indexing-1,"Jamen den skal jo hedde measure, når det ikke rigtig bliver.","Du har ret i, at navnet på variablen ikke stemmer overens med det, du prøver at udskrive. I koden har du gemt målingen i `measurements`, men du prøver at udskrive `measurement` i print-sætningen. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:15:35,1
+4,04,array-indexing-1,"Okay så det der sker er at der er nogle forskellige værdier i. Og jeg får at vide at jeg skal printe det andet element i mit array og jeg ved at et array starter fra 0 så 0 1 og 2 det må jo så være 0,8 der bliver printet ud så third ECG measurement må altså være 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 11:17:21,1
+5,04,array-indexing-2,Okay Per nu skal jeg hjælpe mig lidt her. Jeg er faktisk lidt usikker på hvordan man henter en anden værdi i et andet array hvis man har et array der består af flere arrays. Så det kan være du kan forklare mig det,"Du har to arrays inde i det store array. Den første er indekset med `ecg[0]`, og den anden er indekset med `ecg[1]`. Du skal bruge begge indekser for at få den tredje værdi fra den anden optagelse. Hvilken indeks bruger du til at få den tredje værdi i en enkelt array?",2026-12-11 11:19:07,1
+6,04,array-indexing-2,Så vil jeg skrive 2.,"Du har ret i, at du skal bruge indeks 2 for at få den tredje værdi. Men i koden mangler der en værdi i det første indeks. Hvilken indeks skal du bruge for at få den anden optagelse?",2026-12-11 11:19:46,1
+7,04,array-indexing-2,"Hvis jeg vil have viaplay, så skal jeg vel bruge indeks 1.","Jeg forstår ikke helt, hvad du mener med ""viaplay"". Vil du sige, at du vil hente den anden optagelse med indeks 1? Hvis det er det, så har du ret.",2026-12-11 11:20:29,1
+8,04,array-indexing-2,Jeg mener egentlig bare jeg vil hente fra Index 1 for at få værdi 2 i mit første array ud. Så ja Index 1 var egentlig mit svar,"Du har allerede skrevet den rigtige kode for at få den tredje måling fra den anden optagelse. Du bruger `ecg[1][2]`, som er korrekt. Hvad er det præcise output, du får, når du kører denne kode?",2026-12-11 11:21:18,1
+9,04,array-indexing-2,"Jamen jeg vil begynde at få skrevet 0,3 og 0,7 ud measurement 0,3 og 0,7","Jeg ser, at du har skrevet koden korrekt for at udskrive den tredje måling fra den anden optagelse. Det giver outputtet `0.7`, som er den korrekte værdi. Hvad er det næste mål for din kode? Vil du udskrive flere målinger?",2026-12-11 11:22:07,1
+10,04,array-indexing-2,"Nej, det vil jeg ikke. Jeg vil få at vide, at jeg kun skal have den tredje måling fra den anden ECG-optagelse. Så vil jeg vel heller ikke udskrive flere målinger ved det.","Du har allerede skrevet den korrekte kode for at udskrive den tredje måling fra den anden optagelse. Koden `ecg[1][2]` giver den rigtige værdi `0.7`. Hvad er det næste trin, du vil prøve at ændre eller tilføje i koden?",2026-12-11 11:23:07,1
+11,04,array-indexing-2,Det har jeg sagt.,"Godt gået, din forklaring er korrekt.",2026-12-11 11:23:58,1
+12,04,for-loops-1,Hej Per skal vi udregne summen af det her. Jeg er faktisk lidt i tvivl fordi der står øh for i en range 3. Range 3 fanden mener du om det? Jeg ville jo antage at vi skulle bruge i total det var også forkert,"Du har ret i at spørge om range 3. Det er ikke korrekt, hvis du vil summere alle målinger i listen. Hvor mange elementer er der i din EMG-liste? Hvad skal range derfor være for at nå alle målinger?",2026-12-11 11:25:21,1
+13,04,for-loops-1,Jamen så er ranges jo selvfølgelig nødt til at være 6 selv betragtning i vi har 6 målinger eller hvad. Jeg tror koden er fair her nej det er den ikke for vi skal også lige ændre på vores variabel totals til total,"Du har helt ret om at range skal være 6, fordi listen har 6 målinger. Du har også bemærket, at variabelnavnet ""totals"" skal ændres til ""total"" for at matche den variabel, du bruger i koden. Prøv at køre koden igen med disse ændringer. Hvad tror du, der vil ske?",2026-12-11 11:26:03,1
+14,04,for-loops-1,Okay. Så det der sker er at den tager og finder summen for alle vores målinger og jeg kunne se grunden til at den fejlede før var fordi MG stod med lille. Det skal åbenbart stå med stort. Nu virker det vist,"Godt gået, din forklaring er korrekt.",2026-12-11 11:27:47,1
 15,04,for-loops-2,Okay så vi skal lave en forlygge nu for measurement iemg. Men øh hvad er measurement egentlig? Ved vi godt hvad measurement er i den her kode? Nåh per,"I koden er measurement det navn, vi har valgt for at repræsentere den enkelte værdi fra listen emg, når vi løber gennem den med vores løkke.
 
-Hvad tror du, sker der med total i øjeblikket, når du tildeler measurement til total?",2026-12-11 11:30:02
+Hvad tror du, sker der med total i øjeblikket, når du tildeler measurement til total?",2026-12-11 11:30:02,1
 16,04,for-loops-2,"Den er opdateret bare til den nuværende measuremen vi er på, så vi vil aldrig nogensinde finde det totale. Vi vil bare opdatere totalt til det indeks vi så end er kommet til, så vi vil få et rigtig rigtig dårligt gennemsnit.","Du har helt ret i, at total nu kun bliver sat til den sidste værdi i listen, fordi du overskriver det hele tiden.
 
-Hvad tror du, burde du gøre i stedet for at overskrive total, så alle værdier lægges sammen?",2026-12-11 11:30:46
+Hvad tror du, burde du gøre i stedet for at overskrive total, så alle værdier lægges sammen?",2026-12-11 11:30:46,1
 17,04,for-loops-1,find storelsen af array,"Du har en liste med EMG-målinger, og du vil finde ud af, hvor mange værdier der er i listen. Hvilken funktion kan du bruge til at finde længden af en liste i Python?
 
-Husk at tjekke, om listen indeholder alle de værdier, du forventer.",2026-12-11 12:51:08
+Husk at tjekke, om listen indeholder alle de værdier, du forventer.",2026-12-11 12:51:08,2
 18,04,for-loops-1,er sizeof en function,"Du har en liste med tal, og du vil finde summen af alle tal i listen. `sizeof` er ikke en funktion i Python, som du kan bruge til dette.
 
-I din kode ser jeg, at du har en løkke, der skal løbe igennem listen. Hvad mangler der i `range()` for at sikre, at løkken løber igennem alle værdier i listen?",2026-12-11 12:51:37
-1,Pilot,array-indexing-1,Hej Per øh kan du lige hjælpe mig med at sætte mig i gang i opgaven? Fordi jeg er i tvivl om hvordan jeg skal starte,"Du har allerede en liste med målinger, og du skal printe den tredje værdi. Hvilken index bruger du normalt for at få den tredje værdi i en liste?",2026-12-09 21:15:51
-2,Pilot,array-indexing-1,Hej igen Per øh måske ligger fejlen i at øh det der ECG-square bracket 3 øh altså linje 5 måske tænker jeg fordi at ringe i linje 2 virker rigtigt men øh linje 5 kunne nok godt være noget men jeg er lidt lost kan du hjælpe mig?,Du har næsten ret med at kigge på index i listen. Hvilken værdi står der i listen på plads nummer 2? Det er den tredje måling.,2026-12-09 21:20:31
-3,Pilot,array-indexing-1,Kan du lige forklare mig mere i dybden hvad du mener med plads nummer 2?,"Du har en liste med fem målinger, hvor den første er på plads 0. Hvilken værdi står der på plads 3 i listen? Det er den fjerde værdi, men du skal finde den tredje.",2026-12-09 21:21:51
-4,Pilot,array-indexing-1,Mener du måling i stedet for plads 3 eller hvad er det helt præcist? Fordi jeg er stadigvæk ikke helt med hvad du snakker om. Tak,"Jeg mener, at du skal finde den tredje værdi i listen. Listen starter med plads 0, så den tredje værdi er på plads 2. Du skal ændre det tal i square bracket, så det peger på den rigtige plads.",2026-12-09 21:23:42
-5,Pilot,array-indexing-1,Tusind tak for hjælpen. Jeg forstår nu,"Du har næsten løst det. Du har allerede skrevet `ecg[2]` i din kode, som er den rigtige index for den tredje værdi. Men du skal sørge for at printe den rigtige variabel. Hvilken af de to print-udtryk skal ændres?",2026-12-09 21:24:59
-6,Pilot,array-indexing-1,Mangler jeg noget nu?,"Du har skrevet `measurements = ecg[2]`, som er korrekt for at få den tredje værdi. Men du printer ikke den rigtige variabel i det første print-udtryk. Hvilken variabel skal du printe for at få den tredje måling?",2026-12-09 21:26:37
-7,Pilot,array-indexing-1,Jamen jeg fandt ud af det ved at øh ved din hjælp øh og ved at øh ændre linje 5 med measurements lige med ECG 2 øh i stedet for at der stod 3 eller 4 et antal i hvert fald øh så nu hvor der står 2 et-ray starter jo med 0 og så går det 1 2 3 og så opad Øh så ved at jeg skulle have plads nummer 3 så skulle jeg jo tage nummer 2 index value whatever you call it øh i a rate og putte det ind i funktionen. På den måde jeg fandt ud af det yes,"Du har helt ret. Du har ændret koden korrekt, så den printer den tredje måling. Koden virker nu som den skal. Prøv at køre den for at se resultatet.",2026-12-09 21:29:52
+I din kode ser jeg, at du har en løkke, der skal løbe igennem listen. Hvad mangler der i `range()` for at sikre, at løkken løber igennem alle værdier i listen?",2026-12-11 12:51:37,2
+1,Pilot,array-indexing-1,Hej Per øh kan du lige hjælpe mig med at sætte mig i gang i opgaven? Fordi jeg er i tvivl om hvordan jeg skal starte,"Du har allerede en liste med målinger, og du skal printe den tredje værdi. Hvilken index bruger du normalt for at få den tredje værdi i en liste?",2026-12-09 21:15:51,1
+2,Pilot,array-indexing-1,Hej igen Per øh måske ligger fejlen i at øh det der ECG-square bracket 3 øh altså linje 5 måske tænker jeg fordi at ringe i linje 2 virker rigtigt men øh linje 5 kunne nok godt være noget men jeg er lidt lost kan du hjælpe mig?,Du har næsten ret med at kigge på index i listen. Hvilken værdi står der i listen på plads nummer 2? Det er den tredje måling.,2026-12-09 21:20:31,1
+3,Pilot,array-indexing-1,Kan du lige forklare mig mere i dybden hvad du mener med plads nummer 2?,"Du har en liste med fem målinger, hvor den første er på plads 0. Hvilken værdi står der på plads 3 i listen? Det er den fjerde værdi, men du skal finde den tredje.",2026-12-09 21:21:51,1
+4,Pilot,array-indexing-1,Mener du måling i stedet for plads 3 eller hvad er det helt præcist? Fordi jeg er stadigvæk ikke helt med hvad du snakker om. Tak,"Jeg mener, at du skal finde den tredje værdi i listen. Listen starter med plads 0, så den tredje værdi er på plads 2. Du skal ændre det tal i square bracket, så det peger på den rigtige plads.",2026-12-09 21:23:42,1
+5,Pilot,array-indexing-1,Tusind tak for hjælpen. Jeg forstår nu,"Du har næsten løst det. Du har allerede skrevet `ecg[2]` i din kode, som er den rigtige index for den tredje værdi. Men du skal sørge for at printe den rigtige variabel. Hvilken af de to print-udtryk skal ændres?",2026-12-09 21:24:59,1
+6,Pilot,array-indexing-1,Mangler jeg noget nu?,"Du har skrevet `measurements = ecg[2]`, som er korrekt for at få den tredje værdi. Men du printer ikke den rigtige variabel i det første print-udtryk. Hvilken variabel skal du printe for at få den tredje måling?",2026-12-09 21:26:37,1
+7,Pilot,array-indexing-1,Jamen jeg fandt ud af det ved at øh ved din hjælp øh og ved at øh ændre linje 5 med measurements lige med ECG 2 øh i stedet for at der stod 3 eller 4 et antal i hvert fald øh så nu hvor der står 2 et-ray starter jo med 0 og så går det 1 2 3 og så opad Øh så ved at jeg skulle have plads nummer 3 så skulle jeg jo tage nummer 2 index value whatever you call it øh i a rate og putte det ind i funktionen. På den måde jeg fandt ud af det yes,"Du har helt ret. Du har ændret koden korrekt, så den printer den tredje måling. Koden virker nu som den skal. Prøv at køre den for at se resultatet.",2026-12-09 21:29:52,1
 8,Pilot,array-indexing-2,Så øh det der sker i koden det er at jeg har et stort array med 2 arraykasser øh kan man kalde dem inde i det array med 2 forskellige recordings øh eller optagelser hvad man kalder det og så er det at jeg skal printe den Tredje værdi i nummer 2 array kasse øh og det er så ved at jeg tager og skriver på linje 7 ECG og så nummer 1 som er array kassen nummer 2 øh bogstavelig talt set ja det er nummer 2. Øh og fordi at når man er inde i ræ igen så er det at det starter ved nul og så 1 2 3 og så videre så derfor så så skal jeg skrive 1 for at det bliver nummer 2 kasse af rækasse øh og så bagefter er der nummer 2 øh så står der 2 øh stadigvæk med linje 7 for at jeg Får nummer 3 værdi i array kassen fordi igen det starter fra 0 så 012 og 2 det er nummer 3 værdi. Så det var på den måde jeg fandt ud af det,"Du har helt ret i din forklaring om, hvordan indekseringen fungerer. Du bruger `ecg[1][2]` for at hente den tredje værdi fra det andet array, og det er korrekt.
 
-Nu skal du bare sørge for, at det printede udtryk også passer til opgaven. Hvad skal der stå i print-udskriften for at vise den tredje måling fra det andet ECG-optag?",2026-12-09 21:37:32
+Nu skal du bare sørge for, at det printede udtryk også passer til opgaven. Hvad skal der stå i print-udskriften for at vise den tredje måling fra det andet ECG-optag?",2026-12-09 21:37:32,1
 9,Pilot,array-indexing-3,Hej Per øh kan du hjælpe mig med at forklare den her opgave anderledes? Så forklare det på en anden måde for mig for jeg kan bedre forstå hvad det er øh jeg skal gøre og hvad øh samples per second egentlig sådan betyder og ja hjælpe mig,"Jeg forstår, at du har brug for en anden forklaring af opgaven og hvad `samples_per_second` betyder.
 
-Opgaven handler om at udskrive målinger fra et EKG fra tidspunktet 2.0 sekunder til og med 3.0 sekunder. `samples_per_second` fortæller dig, hvor mange målinger der tages hvert sekund. I dette tilfælde er det 2 målinger pr. sekund. Det betyder, at målingerne ikke er taget hvert 1. sekund, men to gange så ofte.",2026-12-09 21:40:58
+Opgaven handler om at udskrive målinger fra et EKG fra tidspunktet 2.0 sekunder til og med 3.0 sekunder. `samples_per_second` fortæller dig, hvor mange målinger der tages hvert sekund. I dette tilfælde er det 2 målinger pr. sekund. Det betyder, at målingerne ikke er taget hvert 1. sekund, men to gange så ofte.",2026-12-09 21:40:58,1
 10,Pilot,array-indexing-3,Jeg må være ærlig og sige at jeg forstår dem stadigvæk ikke helt. Jeg er stadigvæk nordisk,"Jeg ser, at du stadig har svært ved at forstå, hvordan `samples_per_second` og indekseringen hænger sammen. Lad os prøve igen med et konkret eksempel.
 
-Du har 2 målinger pr. sekund, så hver måling i listen `ecg` svarer til 0.5 sekunder. Hvis du vil udskrive målinger fra 2.0 til 3.0 sekunder, skal du finde ud af, hvilke indekser i listen der svarer til dette tidsrum.",2026-12-09 21:44:13
+Du har 2 målinger pr. sekund, så hver måling i listen `ecg` svarer til 0.5 sekunder. Hvis du vil udskrive målinger fra 2.0 til 3.0 sekunder, skal du finde ud af, hvilke indekser i listen der svarer til dette tidsrum.",2026-12-09 21:44:13,1

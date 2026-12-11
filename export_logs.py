@@ -5,6 +5,8 @@ import csv
 from pathlib import Path
 from urllib.parse import quote
 
+from show_logs import _format_conversation
+
 # Paths
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "pear_logs.db"
@@ -12,6 +14,7 @@ EXPORT_DIR = BASE_DIR / "pear_exports"
 PARTICIPANT_IDS = ("01", "02", "03", "04")
 PARTICIPANT_IDS_SQL = ", ".join(f"'{user_id}'" for user_id in PARTICIPANT_IDS)
 RECENT_DATES_SQL = "date(created_at) BETWEEN date('now', '-1 day') AND date('now')"
+CONDITION_LABELS = {"1": "A", "2": "B", "3": "C"}
 
 EXPORT_DIR.mkdir(exist_ok=True)
 
@@ -55,9 +58,23 @@ data = {
         """)
     ]
 }
+conversation_events = [
+    dict(row) for row in connection.execute(f"""
+        SELECT event_id, user_id, event_type, details, created_at,
+               condition_id, submitted_code
+        FROM events
+        WHERE user_id IN ({PARTICIPANT_IDS_SQL})
+           OR lower(user_id) = 'pilot'
+        ORDER BY event_id
+    """)
+]
 if "exercise_id" not in conversation_columns:
     for conversation in data["conversations"]:
         conversation["exercise_id"] = None
+for conversation in data["conversations"]:
+    conversation["condition_id"] = _format_conversation(
+        conversation, conversation_events
+    )["Condition ID"]
 
 # Add code-run and transcription-analysis fields to event exports.
 for event in data["events"]:
@@ -109,6 +126,27 @@ for event in data["events"]:
             analysis.get("weighted_support_score") if is_hviske_analysis else None
         ),
     })
+    event["condition_label"] = CONDITION_LABELS.get(event["condition_id"])
+
+event_columns_first = (
+    "event_id",
+    "user_id",
+    "condition_id",
+    "condition_label",
+    "event_type",
+    "created_at",
+)
+data["events"] = [
+    {
+        **{key: event[key] for key in event_columns_first},
+        **{
+            key: value
+            for key, value in event.items()
+            if key not in event_columns_first
+        },
+    }
+    for event in data["events"]
+]
 
 question_counts = {}
 for conversation in data["conversations"]:
@@ -137,6 +175,17 @@ print(f"JSON exported: {json_path}")
 # Export each table to a CSV file
 # ----------------------------------
 
+def csv_row(row):
+    return {
+        key: (
+            json.dumps(value, ensure_ascii=False)
+            if isinstance(value, (dict, list))
+            else value
+        )
+        for key, value in row.items()
+    }
+
+
 for table_name, rows in data.items():
 
     csv_path = EXPORT_DIR / f"{table_name}.csv"
@@ -147,23 +196,31 @@ for table_name, rows in data.items():
         with open(csv_path, "w", newline="", encoding="utf-8-sig") as file:
             writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()
-            writer.writerows(
-                {
-                    key: (
-                        json.dumps(value, ensure_ascii=False)
-                        if isinstance(value, (dict, list))
-                        else value
-                    )
-                    for key, value in row.items()
-                }
-                for row in rows
-            )
+            writer.writerows(csv_row(row) for row in rows)
 
     else:
         print(f"No data in {table_name}, CSV not created.")
         continue
 
     print(f"CSV exported: {csv_path}")
+
+event_fieldnames = (
+    list(data["events"][0])
+    if data["events"]
+    else list(event_columns_first)
+)
+for condition_id, condition_label in CONDITION_LABELS.items():
+    rows = [
+        event
+        for event in data["events"]
+        if event["condition_id"] == condition_id
+    ]
+    csv_path = EXPORT_DIR / f"events_condition_{condition_label}.csv"
+    with open(csv_path, "w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(file, fieldnames=event_fieldnames)
+        writer.writeheader()
+        writer.writerows(csv_row(row) for row in rows)
+    print(f"Condition {condition_label} events exported: {csv_path}")
 
 
 # Export conversations separately by exercise ID as well as in the combined CSV.

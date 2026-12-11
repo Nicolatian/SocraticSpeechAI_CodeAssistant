@@ -1,61 +1,61 @@
-﻿conversation_id,user_id,exercise_id,question,answer,created_at
+﻿conversation_id,user_id,exercise_id,question,answer,created_at,condition_id
 1,01,array-indexing-1,Det er fordi vi ikke har defineret side measurement.,"Du har helt ret i, at der mangler noget. Du har skrevet `measurements` i koden, men prøver at bruge `third_measurement` i print-sætningen.
 
-Hvad tror du, skal du ændre i print-sætningen for at få det til at matche det, du har defineret tidligere?",2026-12-10 11:43:16
+Hvad tror du, skal du ændre i print-sætningen for at få det til at matche det, du har defineret tidligere?",2026-12-10 11:43:16,1
 2,01,array-indexing-1,Stavefejl:,"Du har ret i, at der er en stavefejl. I print-sætningen står der `measurement`, men det burde være noget andet.
 
-Hvad tror du, skal variablen hedde, så den passer til det, du har defineret lige over?",2026-12-10 11:44:11
+Hvad tror du, skal variablen hedde, så den passer til det, du har defineret lige over?",2026-12-10 11:44:11,1
 3,01,array-indexing-1,pege på et zero index program eller et noget andet?,"Du peger på det rigtige problem. Listen starter med indeks 0, så den tredje måling ikke er på indeks 3.
 
-Hvad tror du, skal indekset være, for at få den tredje værdi i listen?",2026-12-10 11:45:36
+Hvad tror du, skal indekset være, for at få den tredje værdi i listen?",2026-12-10 11:45:36,1
 4,01,array-indexing-1,Den skal være 2 meter.,"Jeg forstår ikke helt, hvad du mener med ""2 meter"". Hvis du taler om indekset, så er det næsten rigtigt.
 
-Hvad er det for et tal, du skal bruge for at få den tredje værdi i listen?",2026-12-10 11:46:04
+Hvad er det for et tal, du skal bruge for at få den tredje værdi i listen?",2026-12-10 11:46:04,1
 5,01,array-indexing-1,Kan du uddybe spørgsmålet?,"Du har allerede løst opgaven korrekt. Programmet udskriver nu den tredje ECG-måling, som er 0.8.
 
-Hvad tror du, er det vigtigste, du har lært om at hente værdier fra en liste?",2026-12-10 11:47:09
+Hvad tror du, er det vigtigste, du har lært om at hente værdier fra en liste?",2026-12-10 11:47:09,1
 11,01,array-indexing-1,jeg har lidt svært  ved at komme i gang med opgaven,"Du har næsten løst halvdelen af opgaven. Du har allerede defineret listen med ECG-målinger og prøver at hente den tredje værdi. Men der er to ting, der skal ændres for at få det til at virke.
 
 Først skal du huske, at Python bruger nulbaseret indexering, så den tredje måling ikke er på plads tre. Hvad tror du, hvilken index den tredje måling har?
 
-Og så har du skrevet `measurements` i koden, men prøver at printe `third_measurement`. Hvilket navn skal du bruge i print-sætningen?",2026-12-10 13:06:44
+Og så har du skrevet `measurements` i koden, men prøver at printe `third_measurement`. Hvilket navn skal du bruge i print-sætningen?",2026-12-10 13:06:44,2
 12,01,array-indexing-1,kan du forklare mig hvordan jeg kommer i gang,"Du har allerede defineret listen `ecg` med de fem målinger. Nu skal du blot ændre én ting for at få den tredje værdi ud af listen.
 
-Hvilken index skal du bruge for at hente den tredje værdi fra listen `ecg`? Husk at tælle fra nul.",2026-12-10 13:08:20
+Hvilken index skal du bruge for at hente den tredje værdi fra listen `ecg`? Husk at tælle fra nul.",2026-12-10 13:08:20,2
 14,01,array-indexing-1,jeg forstår ikke hvad jeg skal,"Du har næsten løst opgaven, men der er to små fejl i koden. Den første er, at du har skrevet `measurements` i stedet for `third_measurement` i den sidste linje. Den anden er, at du henter den fjerde værdi fra listen, men opgaven beder om den tredje.
 
-Hvilken værdi i listen `ecg` vil være den tredje måling?",2026-12-10 13:12:06
+Hvilken værdi i listen `ecg` vil være den tredje måling?",2026-12-10 13:12:06,2
 15,01,array-indexing-1,jeg kan ikke spotte den anden fejl,"Du har allerede rettet det første problem med indekset. Nu mangler du at ændre det, du printer ud. Du har skrevet `third_measurement`, men det er ikke navnet på den variabel, du har gemt målingen i.
 
-Hvilken variabel indeholder den tredje måling?",2026-12-10 13:14:02
-1,02,array-indexing-1,Men hvis du har en ide så må du med glæde vise mig. Men du må altså ikke bruge rab på mig.,"Jeg ser, at du har ændret variabelnavnet fra `third_measurement` til `measurement` i print-sætningen, men variabelen `measurement` eksisterer ikke i koden. Hvilken variabel gemmer den tredje måling?",2026-12-10 12:21:32
-2,02,array-indexing-1,Jeg har nu ændret den igen ligesom der står i teksten er det bedre?,"Jeg er usikker på, hvad du mente med ""ligesom der står i teksten"". Vil du gerne have hjælp til at få den tredje måling udskrevet korrekt?",2026-12-10 12:22:11
-3,02,array-indexing-1,Jamen jeg tror at øh jeg har skrevet det rigtigt nu. Kan du lige kigge om om det der står i printen det er rigtigt?,"Du har skrevet print-sætningen rigtigt nu, men den udskriver ikke den tredje måling. Hvilken index skal du bruge for at få den tredje værdi fra listen `ecg`?",2026-12-10 12:22:55
+Hvilken variabel indeholder den tredje måling?",2026-12-10 13:14:02,2
+1,02,array-indexing-1,Men hvis du har en ide så må du med glæde vise mig. Men du må altså ikke bruge rab på mig.,"Jeg ser, at du har ændret variabelnavnet fra `third_measurement` til `measurement` i print-sætningen, men variabelen `measurement` eksisterer ikke i koden. Hvilken variabel gemmer den tredje måling?",2026-12-10 12:21:32,1
+2,02,array-indexing-1,Jeg har nu ændret den igen ligesom der står i teksten er det bedre?,"Jeg er usikker på, hvad du mente med ""ligesom der står i teksten"". Vil du gerne have hjælp til at få den tredje måling udskrevet korrekt?",2026-12-10 12:22:11,1
+3,02,array-indexing-1,Jamen jeg tror at øh jeg har skrevet det rigtigt nu. Kan du lige kigge om om det der står i printen det er rigtigt?,"Du har skrevet print-sætningen rigtigt nu, men den udskriver ikke den tredje måling. Hvilken index skal du bruge for at få den tredje værdi fra listen `ecg`?",2026-12-10 12:22:55,1
 1,03,array-indexing-1,Hvad gør den her kode?,"Den aktuelle kode henter den fjerde værdi fra listen `ecg` ved at bruge `ecg[3]`, men gemmer den i en variabel kaldet `measurements` i stedet for `third_measurement`.
 
-Hvilken værdi fra listen `ecg` vil `ecg[3]` give?",2026-12-11 09:18:18
+Hvilken værdi fra listen `ecg` vil `ecg[3]` give?",2026-12-11 09:18:18,1
 2,03,array-indexing-1,"Så hvis jeg vil printe den tredje, så skal jeg så ændre ESG 3 til 2.","Jeg ser, at du tænker på indekserne i listen. Men husk at listen starter tælling fra 0, så `ecg[2]` ville være den tredje værdi.
 
-Hvilken variabel bruger du i print-udskriften, der ikke er defineret?",2026-12-11 09:18:57
+Hvilken variabel bruger du i print-udskriften, der ikke er defineret?",2026-12-11 09:18:57,1
 3,03,array-indexing-1,"Så hvis jeg vil print den tredje, så skal jeg så printe measurements i stedet forferred measurements.","Du har ret i, at du skal bruge `measurements` i print-udskriften, men variabelen er stadig ikke korrekt navngivet i forhold til opgaven.
 
-Hvilken variabelnavn burde du bruge, så det passer til opgavens mål om at udskrive *den tredje* ECG-måling?",2026-12-11 09:19:38
+Hvilken variabelnavn burde du bruge, så det passer til opgavens mål om at udskrive *den tredje* ECG-måling?",2026-12-11 09:19:38,1
 4,03,array-indexing-1,"(c) Nota, København 2013","Jeg forstår ikke helt, hvad du mener med ""Nota, København 2013"". Det lyder ikke som en del af koden eller opgaven.
 
-Du har allerede rettet variabelnavnet til `third_measurement`, og koden udskriver nu den tredje værdi korrekt. Hvad vil du gerne have hjælp til nu?",2026-12-11 09:20:25
-5,03,array-indexing-1,"Jeg tror den printer 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 09:21:25
+Du har allerede rettet variabelnavnet til `third_measurement`, og koden udskriver nu den tredje værdi korrekt. Hvad vil du gerne have hjælp til nu?",2026-12-11 09:20:25,1
+5,03,array-indexing-1,"Jeg tror den printer 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 09:21:25,1
 25,03,array-indexing-1,"Hej Per, hvordan indekserer python arrays?","I Python starter indeksering af lister altid på 0. Det betyder at den første værdi i listen har indeks 0, den anden har indeks 1, og så videre.
 
-Din kode henter den fjerde værdi i listen, fordi du bruger indeks 3. Hvilken indeks skal du bruge for at få den tredje værdi?",2026-12-11 12:04:28
-26,03,array-indexing-1,"hvordan printer jeg en tekst streng med en variabel, som også er en streng","Din variabel `measurements` indeholder værdien fra listen, men du skal bruge den rigtige variabelnavn i print-sætningen. Hvilken variabel har du gemt den tredje ECG-måling i?",2026-12-11 12:05:53
-1,04,array-indexing-1,P3:,"Jeg ser, at du har skrevet `measurements` i koden, men prøver at udskrive `third_measurement`. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:14:37
-2,04,array-indexing-1,Ja men det ved jeg godt at Per bruger zero indexing her så vi skal faktisk lige ændre på den her.,"Du har ret om zero indexing, og du har allerede ændret indekset fra 3 til 2 i listen. Nu mangler der kun at få det udskrevne navn til at matche den variabel, du har gemt målingen i. Hvad tror du, det skal hede?",2026-12-11 11:15:04
-3,04,array-indexing-1,"Jamen den skal jo hedde measure, når det ikke rigtig bliver.","Du har ret i, at navnet på variablen ikke stemmer overens med det, du prøver at udskrive. I koden har du gemt målingen i `measurements`, men du prøver at udskrive `measurement` i print-sætningen. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:15:35
-4,04,array-indexing-1,"Okay så det der sker er at der er nogle forskellige værdier i. Og jeg får at vide at jeg skal printe det andet element i mit array og jeg ved at et array starter fra 0 så 0 1 og 2 det må jo så være 0,8 der bliver printet ud så third ECG measurement må altså være 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 11:17:21
-1,Pilot,array-indexing-1,Hej Per øh kan du lige hjælpe mig med at sætte mig i gang i opgaven? Fordi jeg er i tvivl om hvordan jeg skal starte,"Du har allerede en liste med målinger, og du skal printe den tredje værdi. Hvilken index bruger du normalt for at få den tredje værdi i en liste?",2026-12-09 21:15:51
-2,Pilot,array-indexing-1,Hej igen Per øh måske ligger fejlen i at øh det der ECG-square bracket 3 øh altså linje 5 måske tænker jeg fordi at ringe i linje 2 virker rigtigt men øh linje 5 kunne nok godt være noget men jeg er lidt lost kan du hjælpe mig?,Du har næsten ret med at kigge på index i listen. Hvilken værdi står der i listen på plads nummer 2? Det er den tredje måling.,2026-12-09 21:20:31
-3,Pilot,array-indexing-1,Kan du lige forklare mig mere i dybden hvad du mener med plads nummer 2?,"Du har en liste med fem målinger, hvor den første er på plads 0. Hvilken værdi står der på plads 3 i listen? Det er den fjerde værdi, men du skal finde den tredje.",2026-12-09 21:21:51
-4,Pilot,array-indexing-1,Mener du måling i stedet for plads 3 eller hvad er det helt præcist? Fordi jeg er stadigvæk ikke helt med hvad du snakker om. Tak,"Jeg mener, at du skal finde den tredje værdi i listen. Listen starter med plads 0, så den tredje værdi er på plads 2. Du skal ændre det tal i square bracket, så det peger på den rigtige plads.",2026-12-09 21:23:42
-5,Pilot,array-indexing-1,Tusind tak for hjælpen. Jeg forstår nu,"Du har næsten løst det. Du har allerede skrevet `ecg[2]` i din kode, som er den rigtige index for den tredje værdi. Men du skal sørge for at printe den rigtige variabel. Hvilken af de to print-udtryk skal ændres?",2026-12-09 21:24:59
-6,Pilot,array-indexing-1,Mangler jeg noget nu?,"Du har skrevet `measurements = ecg[2]`, som er korrekt for at få den tredje værdi. Men du printer ikke den rigtige variabel i det første print-udtryk. Hvilken variabel skal du printe for at få den tredje måling?",2026-12-09 21:26:37
-7,Pilot,array-indexing-1,Jamen jeg fandt ud af det ved at øh ved din hjælp øh og ved at øh ændre linje 5 med measurements lige med ECG 2 øh i stedet for at der stod 3 eller 4 et antal i hvert fald øh så nu hvor der står 2 et-ray starter jo med 0 og så går det 1 2 3 og så opad Øh så ved at jeg skulle have plads nummer 3 så skulle jeg jo tage nummer 2 index value whatever you call it øh i a rate og putte det ind i funktionen. På den måde jeg fandt ud af det yes,"Du har helt ret. Du har ændret koden korrekt, så den printer den tredje måling. Koden virker nu som den skal. Prøv at køre den for at se resultatet.",2026-12-09 21:29:52
+Din kode henter den fjerde værdi i listen, fordi du bruger indeks 3. Hvilken indeks skal du bruge for at få den tredje værdi?",2026-12-11 12:04:28,2
+26,03,array-indexing-1,"hvordan printer jeg en tekst streng med en variabel, som også er en streng","Din variabel `measurements` indeholder værdien fra listen, men du skal bruge den rigtige variabelnavn i print-sætningen. Hvilken variabel har du gemt den tredje ECG-måling i?",2026-12-11 12:05:53,2
+1,04,array-indexing-1,P3:,"Jeg ser, at du har skrevet `measurements` i koden, men prøver at udskrive `third_measurement`. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:14:37,1
+2,04,array-indexing-1,Ja men det ved jeg godt at Per bruger zero indexing her så vi skal faktisk lige ændre på den her.,"Du har ret om zero indexing, og du har allerede ændret indekset fra 3 til 2 i listen. Nu mangler der kun at få det udskrevne navn til at matche den variabel, du har gemt målingen i. Hvad tror du, det skal hede?",2026-12-11 11:15:04,1
+3,04,array-indexing-1,"Jamen den skal jo hedde measure, når det ikke rigtig bliver.","Du har ret i, at navnet på variablen ikke stemmer overens med det, du prøver at udskrive. I koden har du gemt målingen i `measurements`, men du prøver at udskrive `measurement` i print-sætningen. Hvad tror du, der skal ændres for at få det til at virke?",2026-12-11 11:15:35,1
+4,04,array-indexing-1,"Okay så det der sker er at der er nogle forskellige værdier i. Og jeg får at vide at jeg skal printe det andet element i mit array og jeg ved at et array starter fra 0 så 0 1 og 2 det må jo så være 0,8 der bliver printet ud så third ECG measurement må altså være 0,8","Godt gået, din forklaring er korrekt.",2026-12-11 11:17:21,1
+1,Pilot,array-indexing-1,Hej Per øh kan du lige hjælpe mig med at sætte mig i gang i opgaven? Fordi jeg er i tvivl om hvordan jeg skal starte,"Du har allerede en liste med målinger, og du skal printe den tredje værdi. Hvilken index bruger du normalt for at få den tredje værdi i en liste?",2026-12-09 21:15:51,1
+2,Pilot,array-indexing-1,Hej igen Per øh måske ligger fejlen i at øh det der ECG-square bracket 3 øh altså linje 5 måske tænker jeg fordi at ringe i linje 2 virker rigtigt men øh linje 5 kunne nok godt være noget men jeg er lidt lost kan du hjælpe mig?,Du har næsten ret med at kigge på index i listen. Hvilken værdi står der i listen på plads nummer 2? Det er den tredje måling.,2026-12-09 21:20:31,1
+3,Pilot,array-indexing-1,Kan du lige forklare mig mere i dybden hvad du mener med plads nummer 2?,"Du har en liste med fem målinger, hvor den første er på plads 0. Hvilken værdi står der på plads 3 i listen? Det er den fjerde værdi, men du skal finde den tredje.",2026-12-09 21:21:51,1
+4,Pilot,array-indexing-1,Mener du måling i stedet for plads 3 eller hvad er det helt præcist? Fordi jeg er stadigvæk ikke helt med hvad du snakker om. Tak,"Jeg mener, at du skal finde den tredje værdi i listen. Listen starter med plads 0, så den tredje værdi er på plads 2. Du skal ændre det tal i square bracket, så det peger på den rigtige plads.",2026-12-09 21:23:42,1
+5,Pilot,array-indexing-1,Tusind tak for hjælpen. Jeg forstår nu,"Du har næsten løst det. Du har allerede skrevet `ecg[2]` i din kode, som er den rigtige index for den tredje værdi. Men du skal sørge for at printe den rigtige variabel. Hvilken af de to print-udtryk skal ændres?",2026-12-09 21:24:59,1
+6,Pilot,array-indexing-1,Mangler jeg noget nu?,"Du har skrevet `measurements = ecg[2]`, som er korrekt for at få den tredje værdi. Men du printer ikke den rigtige variabel i det første print-udtryk. Hvilken variabel skal du printe for at få den tredje måling?",2026-12-09 21:26:37,1
+7,Pilot,array-indexing-1,Jamen jeg fandt ud af det ved at øh ved din hjælp øh og ved at øh ændre linje 5 med measurements lige med ECG 2 øh i stedet for at der stod 3 eller 4 et antal i hvert fald øh så nu hvor der står 2 et-ray starter jo med 0 og så går det 1 2 3 og så opad Øh så ved at jeg skulle have plads nummer 3 så skulle jeg jo tage nummer 2 index value whatever you call it øh i a rate og putte det ind i funktionen. På den måde jeg fandt ud af det yes,"Du har helt ret. Du har ændret koden korrekt, så den printer den tredje måling. Koden virker nu som den skal. Prøv at køre den for at se resultatet.",2026-12-09 21:29:52,1

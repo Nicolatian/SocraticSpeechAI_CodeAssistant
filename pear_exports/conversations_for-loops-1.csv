@@ -1,28 +1,28 @@
-﻿conversation_id,user_id,exercise_id,question,answer,created_at
-10,02,for-loops-1,Hvordan vil man så længden af EMG?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. Hvilken liste indeholder de fem EMG-målinger, du vil summere?",2026-12-10 12:31:09
-11,02,for-loops-1,Fordi? Hvordan tager jeg længden af et array? Hvordan får jeg mængden i et array? Eller sådan hvor langt et array det er per?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. For at finde længden af en liste i Python bruger man `len`. Hvilken liste skal du bruge længden af?",2026-12-10 12:32:08
-12,02,for-loops-1,Per øh jeg tror ærlig talt alting det er dig jeg tror du skal bare tage dig sammen Per. Hvad er svaret Per? Svar mig,"Jeg forstår ikke helt, hvad du spørger om. Vil du gerne vide, hvordan du får længden af listen `EMG`?",2026-12-10 12:33:22
-13,02,for-loops-1,Ja please!,"Du har skrevet `range(5)`, men listen `EMG` har 6 værdier. Hvilken talværdi skal du bruge i `range` for at nå alle værdier i `EMG`?",2026-12-10 12:33:39
-14,02,for-loops-1,"Den kører bil, og når man kører bil, så kommer AMG til at blive til 2,6.","Du har ret i, at koden nu beregner summen korrekt til 2.6. Hvilken ændring i koden fik det til at virke?",2026-12-10 12:35:03
+﻿conversation_id,user_id,exercise_id,question,answer,created_at,condition_id
+10,02,for-loops-1,Hvordan vil man så længden af EMG?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. Hvilken liste indeholder de fem EMG-målinger, du vil summere?",2026-12-10 12:31:09,1
+11,02,for-loops-1,Fordi? Hvordan tager jeg længden af et array? Hvordan får jeg mængden i et array? Eller sådan hvor langt et array det er per?,"Du har skrevet `eng` i din loop, men listen hedder `EMG`. For at finde længden af en liste i Python bruger man `len`. Hvilken liste skal du bruge længden af?",2026-12-10 12:32:08,1
+12,02,for-loops-1,Per øh jeg tror ærlig talt alting det er dig jeg tror du skal bare tage dig sammen Per. Hvad er svaret Per? Svar mig,"Jeg forstår ikke helt, hvad du spørger om. Vil du gerne vide, hvordan du får længden af listen `EMG`?",2026-12-10 12:33:22,1
+13,02,for-loops-1,Ja please!,"Du har skrevet `range(5)`, men listen `EMG` har 6 værdier. Hvilken talværdi skal du bruge i `range` for at nå alle værdier i `EMG`?",2026-12-10 12:33:39,1
+14,02,for-loops-1,"Den kører bil, og når man kører bil, så kommer AMG til at blive til 2,6.","Du har ret i, at koden nu beregner summen korrekt til 2.6. Hvilken ændring i koden fik det til at virke?",2026-12-10 12:35:03,1
 17,03,for-loops-1,Hvordan ændrer rangen til at være EMG i stedet for 3?,"Du har næsten ret med at ændre `range` til at bruge `EMG` i stedet for `3`. Men du skal også sørge for at bruge den rigtige variabelnavn i den del af koden, hvor du tilføjer værdierne til `total`.
 
-Hvilken variabel indeholder de værdier, du vil summere?",2026-12-11 09:32:08
-18,03,for-loops-1,Jeg vil gerne finde summen for øh 6 mål.,"Du har en liste med seks værdier i `EMG`, men din løkke kører kun tre gange. Hvilken ændring skal du foretage i `range` for at løkken kører seks gange?",2026-12-11 09:33:09
-19,03,for-loops-1,Skal så ændre fra tre til seks.,"Du skal ændre `range(3)` til `range(6)`, så løkken løber seks gange i stedet for tre. Men pas på, at du også retter den stavfejl i `print`-sætningen.",2026-12-11 09:33:32
-20,03,for-loops-1,Den tager den første værdi i IMG og så plusser den med total og det bliver den så ved med at gøre 6 gange og så bliver den ved med at plusse sådan den næste værdi oven i total.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:34:30
+Hvilken variabel indeholder de værdier, du vil summere?",2026-12-11 09:32:08,1
+18,03,for-loops-1,Jeg vil gerne finde summen for øh 6 mål.,"Du har en liste med seks værdier i `EMG`, men din løkke kører kun tre gange. Hvilken ændring skal du foretage i `range` for at løkken kører seks gange?",2026-12-11 09:33:09,1
+19,03,for-loops-1,Skal så ændre fra tre til seks.,"Du skal ændre `range(3)` til `range(6)`, så løkken løber seks gange i stedet for tre. Men pas på, at du også retter den stavfejl i `print`-sætningen.",2026-12-11 09:33:32,1
+20,03,for-loops-1,Den tager den første værdi i IMG og så plusser den med total og det bliver den så ved med at gøre 6 gange og så bliver den ved med at plusse sådan den næste værdi oven i total.,"Godt gået, din forklaring er korrekt.",2026-12-11 09:34:30,1
 27,03,for-loops-1,Hvad retunerer range() og hvilke data kan man give den?,"Range uden argumenter returnerer en tom sekvens, så din løkke kører ikke. Range kan tage tre argumenter: start, stop og trin, men det mindste du skal give er et stop-værdi.
 
-Din liste har seks målinger, så du skal tænke på, hvad der skal i range for at få alle indeks fra 0 til 5.",2026-12-11 12:11:25
-28,03,for-loops-1,Betyder det at range(5) er nok?,"Range(5) er nok til at nå alle indeks i din liste, men du skal tjekke, om du bruger den rigtige variabelnavn i din løkke. Hvilken liste indeholder målingerne?",2026-12-11 12:12:01
+Din liste har seks målinger, så du skal tænke på, hvad der skal i range for at få alle indeks fra 0 til 5.",2026-12-11 12:11:25,2
+28,03,for-loops-1,Betyder det at range(5) er nok?,"Range(5) er nok til at nå alle indeks i din liste, men du skal tjekke, om du bruger den rigtige variabelnavn i din løkke. Hvilken liste indeholder målingerne?",2026-12-11 12:12:01,2
 29,03,for-loops-1,EMG,"Du har skrevet `eng` i din løkke, men listen hedder `EMG`. Det er en stavfejl, der forhindrer programmet i at læse de rigtige værdier.
 
-Hvilken variabel indeholder de seks målinger?",2026-12-11 12:12:13
-12,04,for-loops-1,Hej Per skal vi udregne summen af det her. Jeg er faktisk lidt i tvivl fordi der står øh for i en range 3. Range 3 fanden mener du om det? Jeg ville jo antage at vi skulle bruge i total det var også forkert,"Du har ret i at spørge om range 3. Det er ikke korrekt, hvis du vil summere alle målinger i listen. Hvor mange elementer er der i din EMG-liste? Hvad skal range derfor være for at nå alle målinger?",2026-12-11 11:25:21
-13,04,for-loops-1,Jamen så er ranges jo selvfølgelig nødt til at være 6 selv betragtning i vi har 6 målinger eller hvad. Jeg tror koden er fair her nej det er den ikke for vi skal også lige ændre på vores variabel totals til total,"Du har helt ret om at range skal være 6, fordi listen har 6 målinger. Du har også bemærket, at variabelnavnet ""totals"" skal ændres til ""total"" for at matche den variabel, du bruger i koden. Prøv at køre koden igen med disse ændringer. Hvad tror du, der vil ske?",2026-12-11 11:26:03
-14,04,for-loops-1,Okay. Så det der sker er at den tager og finder summen for alle vores målinger og jeg kunne se grunden til at den fejlede før var fordi MG stod med lille. Det skal åbenbart stå med stort. Nu virker det vist,"Godt gået, din forklaring er korrekt.",2026-12-11 11:27:47
+Hvilken variabel indeholder de seks målinger?",2026-12-11 12:12:13,2
+12,04,for-loops-1,Hej Per skal vi udregne summen af det her. Jeg er faktisk lidt i tvivl fordi der står øh for i en range 3. Range 3 fanden mener du om det? Jeg ville jo antage at vi skulle bruge i total det var også forkert,"Du har ret i at spørge om range 3. Det er ikke korrekt, hvis du vil summere alle målinger i listen. Hvor mange elementer er der i din EMG-liste? Hvad skal range derfor være for at nå alle målinger?",2026-12-11 11:25:21,1
+13,04,for-loops-1,Jamen så er ranges jo selvfølgelig nødt til at være 6 selv betragtning i vi har 6 målinger eller hvad. Jeg tror koden er fair her nej det er den ikke for vi skal også lige ændre på vores variabel totals til total,"Du har helt ret om at range skal være 6, fordi listen har 6 målinger. Du har også bemærket, at variabelnavnet ""totals"" skal ændres til ""total"" for at matche den variabel, du bruger i koden. Prøv at køre koden igen med disse ændringer. Hvad tror du, der vil ske?",2026-12-11 11:26:03,1
+14,04,for-loops-1,Okay. Så det der sker er at den tager og finder summen for alle vores målinger og jeg kunne se grunden til at den fejlede før var fordi MG stod med lille. Det skal åbenbart stå med stort. Nu virker det vist,"Godt gået, din forklaring er korrekt.",2026-12-11 11:27:47,1
 17,04,for-loops-1,find storelsen af array,"Du har en liste med EMG-målinger, og du vil finde ud af, hvor mange værdier der er i listen. Hvilken funktion kan du bruge til at finde længden af en liste i Python?
 
-Husk at tjekke, om listen indeholder alle de værdier, du forventer.",2026-12-11 12:51:08
+Husk at tjekke, om listen indeholder alle de værdier, du forventer.",2026-12-11 12:51:08,2
 18,04,for-loops-1,er sizeof en function,"Du har en liste med tal, og du vil finde summen af alle tal i listen. `sizeof` er ikke en funktion i Python, som du kan bruge til dette.
 
-I din kode ser jeg, at du har en løkke, der skal løbe igennem listen. Hvad mangler der i `range()` for at sikre, at løkken løber igennem alle værdier i listen?",2026-12-11 12:51:37
+I din kode ser jeg, at du har en løkke, der skal løbe igennem listen. Hvad mangler der i `range()` for at sikre, at løkken løber igennem alle værdier i listen?",2026-12-11 12:51:37,2

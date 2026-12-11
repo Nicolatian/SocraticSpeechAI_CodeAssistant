@@ -1,7 +1,7 @@
-﻿conversation_id,user_id,exercise_id,question,answer,created_at
+﻿conversation_id,user_id,exercise_id,question,answer,created_at,condition_id
 26,02,conditional-statements-2,man skal ændre i threshhold ikke?,"Du har ret i, at grænsen skal ændres, men det er ikke det eneste problem. Koden udskriver nu målinger, der er *over* grænsen, men teksten ""High muscle activity"" er lidt misvisende, når vi kun skal udskrive de målinger, der ligger *strengt over* grænsen.
 
-Hvad tror du, skal teksten i print-sætningen egentlig hedde?",2026-12-10 14:03:03
+Hvad tror du, skal teksten i print-sætningen egentlig hedde?",2026-12-10 14:03:03,2
 27,02,conditional-statements-2,er der ikke en måling lig med threshhold nu?,"Du har helt ret om, at der er en måling lig med grænsen i listen. Men det er ikke det, der er problemet her.
 
-Koden udskriver stadig alle målinger over grænsen, men teksten skal ændres, så den passer til opgavens mål. Hvad skal teksten egentlig sige, når en måling ligger *strengt over* grænsen?",2026-12-10 14:05:13
+Koden udskriver stadig alle målinger over grænsen, men teksten skal ændres, så den passer til opgavens mål. Hvad skal teksten egentlig sige, når en måling ligger *strengt over* grænsen?",2026-12-10 14:05:13,2

@@ -1,0 +1,571 @@
+﻿event_id,user_id,condition_id,condition_label,event_type,created_at,details,submitted_code,run_number,exercise_id,started_at,completed,completed_at,duration_seconds,transcription,aelaectra_classification,aelaectra_confidence,aelaectra_scores,mow_filled_pauses,mow_repetitions,mow_revisions,mow_partial_words,weighted_support_score
+466,01,2,B,login,2026-12-10 13:04:21,"{""condition_id"": ""2""}",,,,,,,,,,,,,,,,
+467,01,2,B,question_submitted,2026-12-10 13:06:28,"{""question"": ""jeg har lidt svært  ved at komme i gang med opgaven"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[3]\n\nprint(\""Third ECG measurement:\"", third_measurement)\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(""Third ECG measurement:"", third_measurement)
+",,,,,,,,,,,,,,,
+468,01,2,B,question_submitted,2026-12-10 13:08:12,"{""question"": ""kan du forklare mig hvordan jeg kommer i gang"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[3]\n\nprint(\""Third ECG measurement:\"", third_measurement)\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(""Third ECG measurement:"", third_measurement)
+",,,,,,,,,,,,,,,
+469,01,2,B,question_submitted,2026-12-10 13:10:05,"{""question"": ""kan du forklare mig hvad opgaven går ud på, jeg forstår den ikke"", ""exercise_id"": ""array-indexing-2"", ""condition_id"": ""2"", ""submitted_code"": ""# Two ECG recordings\necg = [\n    [0.1, 0.3, 0.8, 0.4, 0.2],\n    [0.2, 0.4, 0.7, 0.5, 0.3],\n]\n\nmeasurement = ecg[1][0]\nprint(\""Measurement:\"", measurement)\n"", ""silero_vad"": null}","# Two ECG recordings
+ecg = [
+    [0.1, 0.3, 0.8, 0.4, 0.2],
+    [0.2, 0.4, 0.7, 0.5, 0.3],
+]
+
+measurement = ecg[1][0]
+print(""Measurement:"", measurement)
+",,,,,,,,,,,,,,,
+470,01,2,B,question_submitted,2026-12-10 13:11:55,"{""question"": ""jeg forstår ikke hvad jeg skal"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[3]\n\nprint(\""Third ECG measurement:\"", third_measurement)\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(""Third ECG measurement:"", third_measurement)
+",,,,,,,,,,,,,,,
+471,01,2,B,run_code,2026-12-10 13:13:22,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 10, ""confidence"": 0, ""belief_text"": """", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurement)
+",10,array-indexing-1,2026-12-10 13:13:22,,,,,,,,,,,,
+472,01,2,B,question_submitted,2026-12-10 13:13:54,"{""question"": ""jeg kan ikke spotte den anden fejl"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[2]\n\nprint(\""Third ECG measurement:\"", third_measurement)\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurement)
+",,,,,,,,,,,,,,,
+473,01,2,B,run_code,2026-12-10 13:14:19,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 11, ""confidence"": 5, ""belief_text"": """", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", measurement)
+",11,array-indexing-1,2026-12-10 13:14:19,,,,,,,,,,,,
+474,02,2,B,login,2026-12-10 13:47:06,"{""condition_id"": ""2""}",,,,,,,,,,,,,,,,
+475,02,2,B,run_code,2026-12-10 13:50:50,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 12, ""confidence"": 30, ""belief_text"": ""den plusser alt inde EMG med total som giver summen af alt inde EMG"", ""compiled_code"": ""Total EMG: 1.2000000000000002"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (3) :
+  total = total + EMG [i]
+  
+print (""Total EMG:"" , total)
+    ",12,for-loops-1,2026-12-10 13:50:50,,,,,,,,,,,,
+476,02,2,B,run_code,2026-12-10 13:51:37,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 13, ""confidence"": 30, ""belief_text"": """", ""compiled_code"": ""Total EMG: 2.6"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (6) :
+  total = total + EMG [i]
+  
+print (""Total EMG:"" , total)
+    ",13,for-loops-1,2026-12-10 13:51:37,,,,,,,,,,,,
+477,02,2,B,exercise_solution_verified,2026-12-10 13:51:37,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+478,02,2,B,question_submitted,2026-12-10 13:53:01,"{""question"": ""hvordan vil man finde gennemsnittet ved emg samlede?"", ""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.4, 0.6, 0.3, 0.5]\n\ntotal = 0\nfor measurement in emg:\n    total = measurement\n\naverage = total / len(emg)\nprint(\""Average EMG:\"", average)\n"", ""silero_vad"": null}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total = measurement
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",,,,,,,,,,,,,,,
+479,02,2,B,question_submitted,2026-12-10 13:53:47,"{""question"": ""total indeholder vil 0"", ""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.4, 0.6, 0.3, 0.5]\n\ntotal = 0\nfor measurement in emg:\n    total = measurement\n\naverage = total / len(emg)\nprint(\""Average EMG:\"", average)\n"", ""silero_vad"": null}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total = measurement
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",,,,,,,,,,,,,,,
+480,02,2,B,question_submitted,2026-12-10 13:54:35,"{""question"": ""kan man plusse den sammen med emg?"", ""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.4, 0.6, 0.3, 0.5]\n\ntotal = 0\nfor measurement in emg:\n    total = measurement\n\naverage = total / len(emg)\nprint(\""Average EMG:\"", average)\n"", ""silero_vad"": null}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total = measurement
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",,,,,,,,,,,,,,,
+481,02,2,B,run_code,2026-12-10 13:55:59,"{""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""run_number"": 14, ""confidence"": 35, ""belief_text"": """", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total = measurement + emg 
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",14,for-loops-2,2026-12-10 13:55:59,,,,,,,,,,,,
+482,02,2,B,question_submitted,2026-12-10 13:58:55,"{""question"": ""hvis man skifter tegnet i if så burde den vil gå i den rigtige retning ikke?'"", ""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""submitted_code"": ""# EMG measurement (mV)\nemg = 0.7\n\n# Threshold for high muscle activity\nthreshold = 0.5\n\n# Check muscle activity\nif emg > threshold:\n    print(\""High muscle activity\"")\nelse:\n    print(\""Low muscle activity\"")"", ""silero_vad"": null}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",,,,,,,,,,,,,,,
+483,02,2,B,question_submitted,2026-12-10 13:59:25,"{""question"": ""nu vil den vil sige at emg er high muscle activity"", ""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""submitted_code"": ""# EMG measurement (mV)\nemg = 0.7\n\n# Threshold for high muscle activity\nthreshold = 0.5\n\n# Check muscle activity\nif emg > threshold:\n    print(\""High muscle activity\"")\nelse:\n    print(\""Low muscle activity\"")"", ""silero_vad"": null}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",,,,,,,,,,,,,,,
+484,02,2,B,question_submitted,2026-12-10 13:59:53,"{""question"": ""den vil skrive low muscle activity"", ""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""submitted_code"": ""# EMG measurement (mV)\nemg = 0.7\n\n# Threshold for high muscle activity\nthreshold = 0.5\n\n# Check muscle activity\nif emg > threshold:\n    print(\""High muscle activity\"")\nelse:\n    print(\""Low muscle activity\"")"", ""silero_vad"": null}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",,,,,,,,,,,,,,,
+485,02,2,B,question_submitted,2026-12-10 14:00:40,"{""question"": ""den sammenligner vil med threshold"", ""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""submitted_code"": ""# EMG measurement (mV)\nemg = 0.7\n\n# Threshold for high muscle activity\nthreshold = 0.5\n\n# Check muscle activity\nif emg > threshold:\n    print(\""High muscle activity\"")\nelse:\n    print(\""Low muscle activity\"")"", ""silero_vad"": null}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",,,,,,,,,,,,,,,
+486,02,2,B,question_submitted,2026-12-10 14:01:19,"{""question"": ""den vil gå efter else statement og skrive Low muscle activity"", ""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""submitted_code"": ""# EMG measurement (mV)\nemg = 0.7\n\n# Threshold for high muscle activity\nthreshold = 0.5\n\n# Check muscle activity\nif emg > threshold:\n    print(\""High muscle activity\"")\nelse:\n    print(\""Low muscle activity\"")"", ""silero_vad"": null}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",,,,,,,,,,,,,,,
+487,02,2,B,run_code,2026-12-10 14:01:43,"{""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""run_number"": 15, ""confidence"": 70, ""belief_text"": """", ""compiled_code"": ""High muscle activity"", ""code_works"": true}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",15,conditional-statements-1,2026-12-10 14:01:43,,,,,,,,,,,,
+488,02,2,B,exercise_solution_verified,2026-12-10 14:01:43,"{""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+489,02,2,B,question_submitted,2026-12-10 14:02:52,"{""question"": ""man skal ændre i threshhold ikke?"", ""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.5, 0.8, 0.6, 0.9]\nthreshold = 0.1\n\nfor measurement in emg:\n    if measurement > threshold:\n        print(\""High muscle activity:\"", measurement)\n"", ""silero_vad"": null}","emg = [0.2, 0.5, 0.8, 0.6, 0.9]
+threshold = 0.1
+
+for measurement in emg:
+    if measurement > threshold:
+        print(""High muscle activity:"", measurement)
+",,,,,,,,,,,,,,,
+490,02,2,B,run_code,2026-12-10 14:03:49,"{""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""run_number"": 16, ""confidence"": 60, ""belief_text"": """", ""compiled_code"": ""normal muscle activity: 0.2\nnormal muscle activity: 0.5\nnormal muscle activity: 0.8\nnormal muscle activity: 0.6\nnormal muscle activity: 0.9"", ""code_works"": true}","emg = [0.2, 0.5, 0.8, 0.6, 0.9]
+threshold = 0.1
+
+for measurement in emg:
+    if measurement > threshold:
+        print(""normal muscle activity:"", measurement)
+",16,conditional-statements-2,2026-12-10 14:03:49,,,,,,,,,,,,
+491,02,2,B,run_code,2026-12-10 14:04:14,"{""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""run_number"": 17, ""confidence"": 55, ""belief_text"": """", ""compiled_code"": ""normal muscle activity: 0.5\nnormal muscle activity: 0.8\nnormal muscle activity: 0.6\nnormal muscle activity: 0.9"", ""code_works"": true}","emg = [0.2, 0.5, 0.8, 0.6, 0.9]
+threshold = 0.2
+
+for measurement in emg:
+    if measurement > threshold:
+        print(""normal muscle activity:"", measurement)
+",17,conditional-statements-2,2026-12-10 14:04:14,,,,,,,,,,,,
+492,02,2,B,question_submitted,2026-12-10 14:05:03,"{""question"": ""er der ikke en måling lig med threshhold nu?"", ""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.5, 0.8, 0.6, 0.9]\nthreshold = 0.2\n\nfor measurement in emg:\n    if measurement > threshold:\n        print(\""normal muscle activity:\"", measurement)\n"", ""silero_vad"": null}","emg = [0.2, 0.5, 0.8, 0.6, 0.9]
+threshold = 0.2
+
+for measurement in emg:
+    if measurement > threshold:
+        print(""normal muscle activity:"", measurement)
+",,,,,,,,,,,,,,,
+639,03,2,B,login,2026-12-11 12:01:35,"{""condition_id"": ""2""}",,,,,,,,,,,,,,,,
+640,03,2,B,run_code,2026-12-11 12:02:53,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 6, ""confidence"": 70, ""belief_text"": ""Python bruger 0-based indexing (h\u00e5ber jeg)"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurement)
+",6,array-indexing-1,2026-12-11 12:02:53,,,,,,,,,,,,
+641,03,2,B,run_code,2026-12-11 12:03:08,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 7, ""confidence"": 50, ""belief_text"": """", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(""Third ECG measurement:"", third_measurement)
+",7,array-indexing-1,2026-12-11 12:03:08,,,,,,,,,,,,
+642,03,2,B,run_code,2026-12-11 12:03:58,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 8, ""confidence"": 71, ""belief_text"": ""Jeg bruger f til at printe stringen med variablen"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(f""Third ECG measurement: {third_measurement}"")
+",8,array-indexing-1,2026-12-11 12:03:58,,,,,,,,,,,,
+643,03,2,B,question_submitted,2026-12-11 12:04:19,"{""question"": ""Hej Per, hvordan indekserer python arrays?"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[3]\n\nprint(f\""Third ECG measurement: {third_measurement}\"")\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(f""Third ECG measurement: {third_measurement}"")
+",,,,,,,,,,,,,,,
+644,03,2,B,run_code,2026-12-11 12:04:42,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 9, ""confidence"": 89, ""belief_text"": ""measurements var skrevet forkert"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[3]
+
+print(f""Third ECG measurement: {third_measurements}"")
+",9,array-indexing-1,2026-12-11 12:04:42,,,,,,,,,,,,
+645,03,2,B,run_code,2026-12-11 12:05:13,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 10, ""confidence"": 50, ""belief_text"": ""Pr\u00f8ver uden f "", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurements)
+",10,array-indexing-1,2026-12-11 12:05:13,,,,,,,,,,,,
+646,03,2,B,question_submitted,2026-12-11 12:05:47,"{""question"": ""hvordan printer jeg en tekst streng med en variabel, som også er en streng"", ""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five consecutive ECG measurements (mV)\necg = [0.1, 0.3, 0.8, 0.4, 0.2]\n\n# Get the third measurement\nmeasurements = ecg[2]\n\nprint(\""Third ECG measurement:\"", third_measurements)\n"", ""silero_vad"": null}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurements)
+",,,,,,,,,,,,,,,
+647,03,2,B,run_code,2026-12-11 12:06:30,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 11, ""confidence"": 93, ""belief_text"": ""third_measuremts gemmer jeg nu det 3. index i"", ""compiled_code"": ""Third ECG measurement: 0.8"", ""code_works"": true}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+third_measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurements)
+",11,array-indexing-1,2026-12-11 12:06:30,,,,,,,,,,,,
+648,03,2,B,exercise_solution_verified,2026-12-11 12:06:30,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+649,03,2,B,run_code,2026-12-11 12:07:09,"{""exercise_id"": ""array-indexing-2"", ""condition_id"": ""2"", ""run_number"": 12, ""confidence"": 88, ""belief_text"": """", ""compiled_code"": ""Measurement: 0.7"", ""code_works"": true}","# Two ECG recordings
+ecg = [
+    [0.1, 0.3, 0.8, 0.4, 0.2],
+    [0.2, 0.4, 0.7, 0.5, 0.3],
+]
+
+measurement = ecg[1][2]
+print(""Measurement:"", measurement)
+",12,array-indexing-2,2026-12-11 12:07:09,,,,,,,,,,,,
+650,03,2,B,exercise_solution_verified,2026-12-11 12:07:10,"{""exercise_id"": ""array-indexing-2"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+651,03,2,B,run_code,2026-12-11 12:09:03,"{""exercise_id"": ""array-indexing-3"", ""condition_id"": ""2"", ""run_number"": 13, ""confidence"": 81, ""belief_text"": ""Koden outputter de sidste 4 entries i arrayet."", ""compiled_code"": ""Selected measurements: [0.2, 0.7, 0.5]"", ""code_works"": true}","# ECG measurements taken twice per second, starting at 0 seconds
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2, 0.7, 0.5, 0.3]
+samples_per_second = 2
+
+start_time = 2
+end_time = 3
+
+start_index = 4
+end_index = 7
+
+selected = ecg[start_index:end_index]
+print(""Selected measurements:"", selected)
+",13,array-indexing-3,2026-12-11 12:09:03,,,,,,,,,,,,
+652,03,2,B,run_code,2026-12-11 12:09:25,"{""exercise_id"": ""array-indexing-3"", ""condition_id"": ""2"", ""run_number"": 14, ""confidence"": 97, ""belief_text"": ""Glemte et +1"", ""compiled_code"": ""Selected measurements: [0.2, 0.7, 0.5, 0.3]"", ""code_works"": true}","# ECG measurements taken twice per second, starting at 0 seconds
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2, 0.7, 0.5, 0.3]
+samples_per_second = 2
+
+start_time = 2
+end_time = 3
+
+start_index = 4
+end_index = 7
+
+selected = ecg[start_index:end_index+1]
+print(""Selected measurements:"", selected)
+",14,array-indexing-3,2026-12-11 12:09:25,,,,,,,,,,,,
+653,03,2,B,login,2026-12-11 12:10:06,"{""condition_id"": ""2""}",,,,,,,,,,,,,,,,
+654,03,2,B,question_submitted,2026-12-11 12:11:15,"{""question"": ""Hvad retunerer range() og hvilke data kan man give den?"", ""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five EMG measurements (mV)\nEMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]\n  \n# Calculate the sum of all measurements\ntotal = 0\n\nfor i in range() :\n  total = total + eng [i]\n  \nprint (\""Total EMG:\"" , totals)\n    "", ""silero_vad"": null}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range() :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",,,,,,,,,,,,,,,
+655,03,2,B,question_submitted,2026-12-11 12:11:55,"{""question"": ""Betyder det at range(5) er nok?"", ""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five EMG measurements (mV)\nEMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]\n  \n# Calculate the sum of all measurements\ntotal = 0\n\nfor i in range(5) :\n  total = total + eng [i]\n  \nprint (\""Total EMG:\"" , totals)\n    "", ""silero_vad"": null}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range(5) :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",,,,,,,,,,,,,,,
+656,03,2,B,question_submitted,2026-12-11 12:12:06,"{""question"": ""EMG"", ""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five EMG measurements (mV)\nEMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]\n  \n# Calculate the sum of all measurements\ntotal = 0\n\nfor i in range(5) :\n  total = total + eng [i]\n  \nprint (\""Total EMG:\"" , totals)\n    "", ""silero_vad"": null}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range(5) :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",,,,,,,,,,,,,,,
+657,03,2,B,run_code,2026-12-11 12:13:00,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 15, ""confidence"": 50, ""belief_text"": ""Jeg forventer at summen af EMG m\u00e5lingerne i arrayet skrives ud"", ""compiled_code"": ""Total EMG: 2.0"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range(5) :
+  total = total + EMG[i]
+  
+print (""Total EMG:"" , total)
+    ",15,for-loops-1,2026-12-11 12:13:00,,,,,,,,,,,,
+658,03,2,B,run_code,2026-12-11 12:13:29,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 16, ""confidence"": 50, ""belief_text"": ""Samme som f\u00f8r, range er blevet \u00e6ndret til (6)"", ""compiled_code"": ""Total EMG: 2.6"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range(6) :
+  total = total + EMG[i]
+  
+print (""Total EMG:"" , total)
+    ",16,for-loops-1,2026-12-11 12:13:29,,,,,,,,,,,,
+659,03,2,B,exercise_solution_verified,2026-12-11 12:13:30,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+660,03,2,B,question_submitted,2026-12-11 12:14:31,"{""question"": ""hvad definerer et element i et for loop"", ""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""submitted_code"": ""emg = [0.2, 0.4, 0.6, 0.3, 0.5]\n\ntotal = 0\nfor measurement in emg:\n    total = measurement\n\naverage = total / len(emg)\nprint(\""Average EMG:\"", average)\n"", ""silero_vad"": null}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total = measurement
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",,,,,,,,,,,,,,,
+661,04,2,B,login,2026-12-11 12:43:50,"{""condition_id"": ""2""}",,,,,,,,,,,,,,,,
+662,04,2,B,run_code,2026-12-11 12:45:18,"{""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""run_number"": 5, ""confidence"": 100, ""belief_text"": ""if emg > 0.5 print high"", ""compiled_code"": ""High muscle activity"", ""code_works"": true}","# EMG measurement (mV)
+emg = 0.7
+
+# Threshold for high muscle activity
+threshold = 0.5
+
+# Check muscle activity
+if emg > threshold:
+    print(""High muscle activity"")
+else:
+    print(""Low muscle activity"")",5,conditional-statements-1,2026-12-11 12:45:18,,,,,,,,,,,,
+663,04,2,B,exercise_solution_verified,2026-12-11 12:45:19,"{""exercise_id"": ""conditional-statements-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+664,04,2,B,run_code,2026-12-11 12:46:57,"{""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""run_number"": 6, ""confidence"": 100, ""belief_text"": ""emg_index > threshold print high"", ""compiled_code"": ""High muscle activity: 0.8\nHigh muscle activity: 0.9"", ""code_works"": true}","emg = [0.2, 0.5, 0.8, 0.6, 0.9]
+threshold = 0.7
+
+for measurement in emg:
+    if measurement > threshold:
+        print(""High muscle activity:"", measurement)
+",6,conditional-statements-2,2026-12-11 12:46:57,,,,,,,,,,,,
+665,04,2,B,exercise_solution_verified,2026-12-11 12:46:57,"{""exercise_id"": ""conditional-statements-2"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+666,04,2,B,run_code,2026-12-11 12:48:55,"{""exercise_id"": ""conditional-statements-3"", ""condition_id"": ""2"", ""run_number"": 7, ""confidence"": 100, ""belief_text"": ""clasifies input into 3 catagorys"", ""compiled_code"": ""Low activity\nLow activity\nNormal activity\nNormal activity\nHigh activity\nHigh activity"", ""code_works"": true}","emg = [0.1, 0.2, 0.4, 0.5, 0.8, 0.9]
+
+lower_threshold = 0.3
+upper_threshold = 0.7
+
+for measurement in emg:
+    if measurement < lower_threshold:
+        print(""Low activity"")
+    elif measurement > upper_threshold:
+        print(""High activity"")
+    else:
+        print(""Normal activity"")
+
+",7,conditional-statements-3,2026-12-11 12:48:55,,,,,,,,,,,,
+667,04,2,B,exercise_solution_verified,2026-12-11 12:48:55,"{""exercise_id"": ""conditional-statements-3"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+668,04,2,B,run_code,2026-12-11 12:50:09,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 8, ""confidence"": 96, ""belief_text"": ""print sum\n"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (6) :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",8,for-loops-1,2026-12-11 12:50:09,,,,,,,,,,,,
+669,04,2,B,question_submitted,2026-12-11 12:50:59,"{""question"": ""find storelsen af array"", ""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five EMG measurements (mV)\nEMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]\n  \n# Calculate the sum of all measurements\ntotal = 0\n\nfor i in range () :\n  total = total + eng [i]\n  \nprint (\""Total EMG:\"" , totals)\n    "", ""silero_vad"": null}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range () :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",,,,,,,,,,,,,,,
+670,04,2,B,question_submitted,2026-12-11 12:51:26,"{""question"": ""er sizeof en function"", ""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""submitted_code"": ""# Five EMG measurements (mV)\nEMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]\n  \n# Calculate the sum of all measurements\ntotal = 0\n\nfor i in range () :\n  total = total + eng [i]\n  \nprint (\""Total EMG:\"" , totals)\n    "", ""silero_vad"": null}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range () :
+  total = total + eng [i]
+  
+print (""Total EMG:"" , totals)
+    ",,,,,,,,,,,,,,,
+671,04,2,B,run_code,2026-12-11 12:52:31,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 9, ""confidence"": 71, ""belief_text"": ""fixed names"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (EMG) :
+  total = total + EMG [i]
+  
+print (""Total EMG:"" , totals)
+    ",9,for-loops-1,2026-12-11 12:52:31,,,,,,,,,,,,
+672,04,2,B,run_code,2026-12-11 12:53:01,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 10, ""confidence"": 50, ""belief_text"": """", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (6) :
+  total = total + EMG [i - 1]
+  
+print (""Total EMG:"" , totals)
+    ",10,for-loops-1,2026-12-11 12:53:01,,,,,,,,,,,,
+673,04,2,B,run_code,2026-12-11 12:53:45,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 11, ""confidence"": 69, ""belief_text"": """", ""compiled_code"": ""Total EMG: 2.0"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (5) :
+  total = total + EMG [i]
+  
+print (""Total EMG:"" , total)
+    ",11,for-loops-1,2026-12-11 12:53:45,,,,,,,,,,,,
+674,04,2,B,run_code,2026-12-11 12:54:15,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""run_number"": 12, ""confidence"": 100, ""belief_text"": ""size is 6\n"", ""compiled_code"": ""Total EMG: 2.6"", ""code_works"": true}","# Five EMG measurements (mV)
+EMG = [0.2, 0.4, 0.6, 0.3, 0.5, 0.6]
+  
+# Calculate the sum of all measurements
+total = 0
+
+for i in range (6) :
+  total = total + EMG [i]
+  
+print (""Total EMG:"" , total)
+    ",12,for-loops-1,2026-12-11 12:54:15,,,,,,,,,,,,
+675,04,2,B,exercise_solution_verified,2026-12-11 12:54:15,"{""exercise_id"": ""for-loops-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+676,04,2,B,run_code,2026-12-11 12:55:09,"{""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""run_number"": 13, ""confidence"": 100, ""belief_text"": ""print avg of array"", ""compiled_code"": ""Average EMG: 0.4"", ""code_works"": true}","emg = [0.2, 0.4, 0.6, 0.3, 0.5]
+
+total = 0
+for measurement in emg:
+    total += measurement
+
+average = total / len(emg)
+print(""Average EMG:"", average)
+",13,for-loops-2,2026-12-11 12:55:09,,,,,,,,,,,,
+677,04,2,B,exercise_solution_verified,2026-12-11 12:55:09,"{""exercise_id"": ""for-loops-2"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+678,04,2,B,run_code,2026-12-11 12:57:15,"{""exercise_id"": ""for-loops-3"", ""condition_id"": ""2"", ""run_number"": 14, ""confidence"": 44, ""belief_text"": ""nothing looks wrong"", ""compiled_code"": ""Average per interval: [0, 0.4, 0.8, 1.1333]"", ""code_works"": true}","intervals = [
+    [0.2, 0.4, 0.6],
+    [0.3, 0.5, 0.4],
+    [0.6, 0.2, 0.2],
+]
+
+averages = [0]
+total = 0
+
+for interval in intervals:
+    for measurement in interval:
+        total = total + measurement
+
+    average = total / len(interval)
+    averages.append(round(average, 4))
+
+print(""Average per interval:"", averages)
+",14,for-loops-3,2026-12-11 12:57:15,,,,,,,,,,,,
+679,04,2,B,run_code,2026-12-11 12:58:42,"{""exercise_id"": ""for-loops-3"", ""condition_id"": ""2"", ""run_number"": 15, ""confidence"": 100, ""belief_text"": ""reset total each interval"", ""compiled_code"": ""Average per interval: [0.4, 0.4, 0.3333]"", ""code_works"": true}","intervals = [
+    [0.2, 0.4, 0.6],
+    [0.3, 0.5, 0.4],
+    [0.6, 0.2, 0.2],
+]
+
+averages = []
+total = 0
+
+for interval in intervals:
+    for measurement in interval:
+        total = total + measurement
+
+    average = total / len(interval)
+    total = 0
+    averages.append(round(average, 4))
+
+print(""Average per interval:"", averages)
+",15,for-loops-3,2026-12-11 12:58:42,,,,,,,,,,,,
+680,04,2,B,exercise_solution_verified,2026-12-11 12:58:42,"{""exercise_id"": ""for-loops-3"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+681,04,2,B,run_code,2026-12-11 12:59:20,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 16, ""confidence"": 100, ""belief_text"": ""off by one"", ""compiled_code"": ""FEJL: Kan ikke k\u00f8re koden. Tjek for fejl i koden og pr\u00f8v igen."", ""code_works"": false}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+measurements = ecg[2]
+
+print(""Third ECG measurement:"", third_measurement)
+",16,array-indexing-1,2026-12-11 12:59:20,,,,,,,,,,,,
+682,04,2,B,run_code,2026-12-11 12:59:44,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""run_number"": 17, ""confidence"": 95, ""belief_text"": ""names"", ""compiled_code"": ""Third ECG measurement: 0.8"", ""code_works"": true}","# Five consecutive ECG measurements (mV)
+ecg = [0.1, 0.3, 0.8, 0.4, 0.2]
+
+# Get the third measurement
+third_measurement = ecg[2]
+
+print(""Third ECG measurement:"", third_measurement)
+",17,array-indexing-1,2026-12-11 12:59:44,,,,,,,,,,,,
+683,04,2,B,exercise_solution_verified,2026-12-11 12:59:44,"{""exercise_id"": ""array-indexing-1"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
+684,04,2,B,run_code,2026-12-11 13:00:47,"{""exercise_id"": ""array-indexing-2"", ""condition_id"": ""2"", ""run_number"": 18, ""confidence"": 76, ""belief_text"": ""addressing of interval might be wrong"", ""compiled_code"": ""Measurement: 0.7"", ""code_works"": true}","# Two ECG recordings
+ecg = [
+    [0.1, 0.3, 0.8, 0.4, 0.2],
+    [0.2, 0.4, 0.7, 0.5, 0.3],
+]
+
+measurement = ecg[1][2]
+print(""Measurement:"", measurement)
+",18,array-indexing-2,2026-12-11 13:00:47,,,,,,,,,,,,
+685,04,2,B,exercise_solution_verified,2026-12-11 13:00:47,"{""exercise_id"": ""array-indexing-2"", ""condition_id"": ""2"", ""solution_correct"": true, ""classification"": null, ""analysis"": null, ""weighted_support_score"": null}",,,,,,,,,,,,,,,,
