@@ -1,0 +1,98 @@
+Det er fordi vi ikke har defineret side measurement.
+Stavefejl:
+pege på et zero index program eller et noget andet?
+Den skal være 2 meter.
+Kan du uddybe spørgsmålet?
+Vi gennem en liste med lister. Nu finder vi anden liste og så finder vi det tredje indeks i den liste og så printer vi det ud
+Er det fordi?
+Det forstår jeg ikke hvad er?
+Hvad er det, jeg skal løse?
+Jeg ved ikke, hvad jeg skal lave.
+jeg har lidt svært  ved at komme i gang med opgaven
+kan du forklare mig hvordan jeg kommer i gang
+kan du forklare mig hvad opgaven går ud på, jeg forstår den ikke
+jeg forstår ikke hvad jeg skal
+jeg kan ikke spotte den anden fejl
+Men hvis du har en ide så må du med glæde vise mig. Men du må altså ikke bruge rab på mig.
+Jeg har nu ændret den igen ligesom der står i teksten er det bedre?
+Jamen jeg tror at øh jeg har skrevet det rigtigt nu. Kan du lige kigge om om det der står i printen det er rigtigt?
+Jamen jeg tror at øh at den viser hvilket measurement der var i øh ECG øh nummer 2 øh og så tager den den tredje fra det array altså 0,7. Er du single?
+Det svarede ikke på mit andet spørgsmål.
+foregår i selectet. Jeg kan se at vi gør noget indenfor SDG variablen med areal der men hvad er det præcis der lige sker?
+Har du travlt? Hvornår øh hvornår har du ikke travlt de steder?
+Fuck dig, du er fæltsvag, tæl til ti
+Jeg tror virkelig, at du kan forstå kodedelen bedre, hvis det var, at du lige talte til ti for mig.
+Hvordan vil man så længden af EMG?
+Fordi? Hvordan tager jeg længden af et array? Hvordan får jeg mængden i et array? Eller sådan hvor langt et array det er per?
+Per øh jeg tror ærlig talt alting det er dig jeg tror du skal bare tage dig sammen Per. Hvad er svaret Per? Svar mig
+Ja please!
+Den kører bil, og når man kører bil, så kommer AMG til at blive til 2,6.
+Den fejres lige nu. Kæft Per altså
+Giv mig svaret per! Det er et krav fra opgaven ellers så kan jeg ikke læse opgaven hvis ikke du giver mig svaret på hvad der er galt
+P1:
+hvordan vil man finde gennemsnittet ved emg samlede?
+total indeholder vil 0
+kan man plusse den sammen med emg?
+hvis man skifter tegnet i if så burde den vil gå i den rigtige retning ikke?'
+nu vil den vil sige at emg er high muscle activity
+den vil skrive low muscle activity
+den sammenligner vil med threshold
+den vil gå efter else statement og skrive Low muscle activity
+man skal ændre i threshhold ikke?
+er der ikke en måling lig med threshhold nu?
+Hvad gør den her kode?
+Så hvis jeg vil printe den tredje, så skal jeg så ændre ESG 3 til 2.
+Så hvis jeg vil print den tredje, så skal jeg så printe measurements i stedet forferred measurements.
+(c) Nota, København 2013
+Jeg tror den printer 0,8
+Hvordan finder jeg den tredje måling i den anden liste?
+Så indeks 2.
+Jeg tror den printer 0,7 fra den anden liste.
+Hvad mangler for at finde målinger ved to og to,5 og tre sekunder.
+Skal jeg bruge den i selectet efter indeks plus 1?
+Fordi så giver den ikke den halve.
+Jeg kan gange start time og sample per second og end time og gange samples per second.
+Fordi den starter ved 0 og ikke 0,5
+Ja tak.
+Den skal starte ved 1.
+Gør den det nu?
+Hvordan ændrer rangen til at være EMG i stedet for 3?
+Jeg vil gerne finde summen for øh 6 mål.
+Skal så ændre fra tre til seks.
+Den tager den første værdi i IMG og så plusser den med total og det bliver den så ved med at gøre 6 gange og så bliver den ved med at plusse sådan den næste værdi oven i total.
+Øh hvad skal jeg gøre for at øh finde gennemsnittet?
+Den overskrider bare total med measurements i stedet for at plusse det.
+Jeg burde lægge measurements oveni.
+Den finder det totale og dividerer det med længden af listen for at finde gennemsnittet.
+Hej Per, hvordan indekserer python arrays?
+hvordan printer jeg en tekst streng med en variabel, som også er en streng
+Hvad retunerer range() og hvilke data kan man give den?
+Betyder det at range(5) er nok?
+EMG
+hvad definerer et element i et for loop
+P3:
+Ja men det ved jeg godt at Per bruger zero indexing her så vi skal faktisk lige ændre på den her.
+Jamen den skal jo hedde measure, når det ikke rigtig bliver.
+Okay så det der sker er at der er nogle forskellige værdier i. Og jeg får at vide at jeg skal printe det andet element i mit array og jeg ved at et array starter fra 0 så 0 1 og 2 det må jo så være 0,8 der bliver printet ud så third ECG measurement må altså være 0,8
+Okay Per nu skal jeg hjælpe mig lidt her. Jeg er faktisk lidt usikker på hvordan man henter en anden værdi i et andet array hvis man har et array der består af flere arrays. Så det kan være du kan forklare mig det
+Så vil jeg skrive 2.
+Hvis jeg vil have viaplay, så skal jeg vel bruge indeks 1.
+Jeg mener egentlig bare jeg vil hente fra Index 1 for at få værdi 2 i mit første array ud. Så ja Index 1 var egentlig mit svar
+Jamen jeg vil begynde at få skrevet 0,3 og 0,7 ud measurement 0,3 og 0,7
+Nej, det vil jeg ikke. Jeg vil få at vide, at jeg kun skal have den tredje måling fra den anden ECG-optagelse. Så vil jeg vel heller ikke udskrive flere målinger ved det.
+Det har jeg sagt.
+Hej Per skal vi udregne summen af det her. Jeg er faktisk lidt i tvivl fordi der står øh for i en range 3. Range 3 fanden mener du om det? Jeg ville jo antage at vi skulle bruge i total det var også forkert
+Jamen så er ranges jo selvfølgelig nødt til at være 6 selv betragtning i vi har 6 målinger eller hvad. Jeg tror koden er fair her nej det er den ikke for vi skal også lige ændre på vores variabel totals til total
+Okay. Så det der sker er at den tager og finder summen for alle vores målinger og jeg kunne se grunden til at den fejlede før var fordi MG stod med lille. Det skal åbenbart stå med stort. Nu virker det vist
+Okay så vi skal lave en forlygge nu for measurement iemg. Men øh hvad er measurement egentlig? Ved vi godt hvad measurement er i den her kode? Nåh per
+Den er opdateret bare til den nuværende measuremen vi er på, så vi vil aldrig nogensinde finde det totale. Vi vil bare opdatere totalt til det indeks vi så end er kommet til, så vi vil få et rigtig rigtig dårligt gennemsnit.
+find storelsen af array
+er sizeof en function
+Hej Per øh kan du lige hjælpe mig med at sætte mig i gang i opgaven? Fordi jeg er i tvivl om hvordan jeg skal starte
+Hej igen Per øh måske ligger fejlen i at øh det der ECG-square bracket 3 øh altså linje 5 måske tænker jeg fordi at ringe i linje 2 virker rigtigt men øh linje 5 kunne nok godt være noget men jeg er lidt lost kan du hjælpe mig?
+Kan du lige forklare mig mere i dybden hvad du mener med plads nummer 2?
+Mener du måling i stedet for plads 3 eller hvad er det helt præcist? Fordi jeg er stadigvæk ikke helt med hvad du snakker om. Tak
+Tusind tak for hjælpen. Jeg forstår nu
+Mangler jeg noget nu?
+Jamen jeg fandt ud af det ved at øh ved din hjælp øh og ved at øh ændre linje 5 med measurements lige med ECG 2 øh i stedet for at der stod 3 eller 4 et antal i hvert fald øh så nu hvor der står 2 et-ray starter jo med 0 og så går det 1 2 3 og så opad Øh så ved at jeg skulle have plads nummer 3 så skulle jeg jo tage nummer 2 index value whatever you call it øh i a rate og putte det ind i funktionen. På den måde jeg fandt ud af det yes
+Så øh det der sker i koden det er at jeg har et stort array med 2 arraykasser øh kan man kalde dem inde i det array med 2 forskellige recordings øh eller optagelser hvad man kalder det og så er det at jeg skal printe den Tredje værdi i nummer 2 array kasse øh og det er så ved at jeg tager og skriver på linje 7 ECG og så nummer 1 som er array kassen nummer 2 øh bogstavelig talt set ja det er nummer 2. Øh og fordi at når man er inde i ræ igen så er det at det starter ved nul og så 1 2 3 og så videre så derfor så så skal jeg skrive 1 for at det bliver nummer 2 kasse af rækasse øh og så bagefter er der nummer 2 øh så står der 2 øh stadigvæk med linje 7 for at jeg Får nummer 3 værdi i array kassen fordi igen det starter fra 0 så 012 og 2 det er nummer 3 værdi. Så det var på den måde jeg fandt ud af det

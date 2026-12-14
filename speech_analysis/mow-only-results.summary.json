@@ -1,0 +1,49 @@
+{
+  "created_at": "2026-12-14T09:45:32.362996+00:00",
+  "input": "/workspace/speech_analysis/mow_benchmark_examples.txt",
+  "examples": 98,
+  "mow_model_dir": "/models/mow-disfluency",
+  "mow_execution_provider": "CPUExecutionProvider",
+  "onnx_available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "gpu_execution_providers_available": [],
+  "mow_model_load_seconds": 0.2746699861017987,
+  "mow_latency_ms": {
+    "mean": 13.427925443428816,
+    "median": 11.809359944891185,
+    "p95": 24.001777986995876,
+    "min": 6.068905000574887,
+    "max": 68.08683194685727
+  },
+  "mow_process_cpu_ms": {
+    "mean": 272.41231575510216,
+    "median": 237.90904800000055,
+    "p95": 474.8131519999994,
+    "min": 120.12734400000014,
+    "max": 1370.9879520000002
+  },
+  "mow_system_cpu_percent": {
+    "mean": 99.8037676564119,
+    "median": 100.0,
+    "p95": 100.0,
+    "min": 80.76923032836801,
+    "max": 100.0
+  },
+  "mow_system_memory_used_mb": {
+    "mean": 64290.160634566324,
+    "median": 64289.60546875,
+    "p95": 64291.7578125,
+    "min": 64289.171875,
+    "max": 64294.359375
+  },
+  "full_system_included": false,
+  "full_system_url": null,
+  "full_system_first_request_ms": null,
+  "full_system_latency_ms": null,
+  "full_system_benchmark_process_cpu_ms": null,
+  "full_system_system_cpu_percent": null,
+  "full_system_system_memory_used_mb": null,
+  "resource_measurement_note": "CPU percent and memory-used values are whole-host snapshots and include unrelated processes; benchmark-process CPU/RSS excludes the separately running app/model-server processes."
+}

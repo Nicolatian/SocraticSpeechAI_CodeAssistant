@@ -10,3 +10,4 @@ scikit-learn
 transformers==4.57.1
 accelerate
 onnxruntime
+psutil

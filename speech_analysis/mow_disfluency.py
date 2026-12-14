@@ -8,13 +8,18 @@ MODEL_DIR = Path("/models/mow-disfluency")
 
 class MowDisfluency:
 
-    def __init__(self):
+    def __init__(
+        self,
+        model_dir=MODEL_DIR,
+        execution_provider="CPUExecutionProvider",
+    ):
         print("Loading Mów...")
 
-        model_path = MODEL_DIR / "DisfluencyClassifier.onnx"
-        labels_path = MODEL_DIR / "label_map.json"
-        tokenizer_path = MODEL_DIR / "tokenizer.json"
-        tokenizer_config_path = MODEL_DIR / "tokenizer_config.json"
+        model_dir = Path(model_dir)
+        model_path = model_dir / "DisfluencyClassifier.onnx"
+        labels_path = model_dir / "label_map.json"
+        tokenizer_path = model_dir / "tokenizer.json"
+        tokenizer_config_path = model_dir / "tokenizer_config.json"
         missing_files = [
             path.name
             for path in (
@@ -27,7 +32,14 @@ class MowDisfluency:
         ]
         if missing_files:
             raise FileNotFoundError(
-                f"Mów model files missing from {MODEL_DIR}: {', '.join(missing_files)}"
+                f"Mów model files missing from {model_dir}: {', '.join(missing_files)}"
+            )
+
+        available_providers = ort.get_available_providers()
+        if execution_provider not in available_providers:
+            raise RuntimeError(
+                f"ONNX Runtime provider {execution_provider!r} is unavailable. "
+                f"Available providers: {', '.join(available_providers)}"
             )
 
         with open(tokenizer_config_path, encoding="utf-8") as file:
@@ -43,10 +55,14 @@ class MowDisfluency:
             model_max_length=tokenizer_config["model_max_length"]
         )
 
-        self.model = ort.InferenceSession(
-            str(model_path),
-            providers=["CPUExecutionProvider"]
-        )
+        providers = [execution_provider]
+        if (
+            execution_provider != "CPUExecutionProvider"
+            and "CPUExecutionProvider" in available_providers
+        ):
+            providers.append("CPUExecutionProvider")
+        self.model = ort.InferenceSession(str(model_path), providers=providers)
+        self.execution_provider = self.model.get_providers()[0]
 
         with open(labels_path, encoding="utf-8") as file:
             raw_labels = json.load(file)
@@ -65,11 +81,11 @@ class MowDisfluency:
 
         print("Mów ready.")
 
-    def analyse(self, transcript):
-
+    def analyse_detailed(self, transcript):
         inputs = self.tokenizer(
             transcript,
             return_tensors="np",
+            return_offsets_mapping=True,
             truncation=True,
             max_length=512
         )
@@ -82,6 +98,7 @@ class MowDisfluency:
 
         logits = self.model.run(None, feeds)[0]
         predictions = np.argmax(logits, axis=-1)[0]
+        offsets = inputs["offset_mapping"][0]
 
         counts = {
             "O": 0,
@@ -90,20 +107,34 @@ class MowDisfluency:
             "RV": 0,
             "PW": 0
         }
+        tokens = []
 
-        for prediction in predictions:
+        for prediction, (start, end) in zip(predictions, offsets):
+            if end <= start:
+                continue
             label = self.labels.get(int(prediction), "O")
-
             if label in counts:
                 counts[label] += 1
+            tokens.append({
+                "text": transcript[int(start):int(end)],
+                "label": label,
+                "start": int(start),
+                "end": int(end),
+            })
 
         return {
-            "fluent": counts["O"],
-            "fillers": counts["FP"],
-            "repetitions": counts["RP"],
-            "revisions": counts["RV"],
-            "partial_words": counts["PW"]
+            "counts": {
+                "fluent": counts["O"],
+                "fillers": counts["FP"],
+                "repetitions": counts["RP"],
+                "revisions": counts["RV"],
+                "partial_words": counts["PW"]
+            },
+            "tokens": tokens,
         }
+
+    def analyse(self, transcript):
+        return self.analyse_detailed(transcript)["counts"]
 
 
 if __name__ == "__main__":

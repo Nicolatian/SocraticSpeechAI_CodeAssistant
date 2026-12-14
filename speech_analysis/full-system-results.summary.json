@@ -1,0 +1,73 @@
+{
+  "created_at": "2026-12-14T10:01:31.187397+00:00",
+  "input": "/workspace/speech_analysis/mow_benchmark_examples.txt",
+  "examples": 98,
+  "mow_model_dir": "/models/mow-disfluency",
+  "mow_execution_provider": "CPUExecutionProvider",
+  "onnx_available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "gpu_execution_providers_available": [],
+  "mow_model_load_seconds": 0.39647903095465153,
+  "mow_latency_ms": {
+    "mean": 17.975415023547427,
+    "median": 14.4709765445441,
+    "p95": 39.94070889893919,
+    "min": 7.37932207994163,
+    "max": 80.89942089281976
+  },
+  "mow_process_cpu_ms": {
+    "mean": 324.7504137142858,
+    "median": 272.68411199999986,
+    "p95": 719.4023200000004,
+    "min": 136.3682879999999,
+    "max": 1543.0542399999965
+  },
+  "mow_system_cpu_percent": {
+    "mean": 93.18775003446015,
+    "median": 94.11764770333743,
+    "p95": 97.77777782376901,
+    "min": 58.20895528078024,
+    "max": 98.88888870952306
+  },
+  "mow_system_memory_used_mb": {
+    "mean": 98502.67673788265,
+    "median": 98499.412109375,
+    "p95": 98624.7578125,
+    "min": 97805.3515625,
+    "max": 98665.0078125
+  },
+  "full_system_included": true,
+  "full_system_url": "http://127.0.0.1:8001",
+  "full_system_first_request_ms": 7830.660224892199,
+  "full_system_latency_ms": {
+    "mean": 7594.119316682087,
+    "median": 7207.079801533837,
+    "p95": 12635.030634934083,
+    "min": 3392.7130709635094,
+    "max": 14694.097461993806
+  },
+  "full_system_benchmark_process_cpu_ms": {
+    "mean": 230.6988413061224,
+    "median": 236.09304800000163,
+    "p95": 243.42102399999987,
+    "min": 74.78812800000156,
+    "max": 247.77699199999992
+  },
+  "full_system_system_cpu_percent": {
+    "mean": 7.705322793045236,
+    "median": 7.085719678769847,
+    "p95": 10.866556836019234,
+    "min": 6.398914518236037,
+    "max": 12.245185863099584
+  },
+  "full_system_system_memory_used_mb": {
+    "mean": 98510.0886080995,
+    "median": 98499.80078125,
+    "p95": 98624.7578125,
+    "min": 98475.9140625,
+    "max": 98663.70703125
+  },
+  "resource_measurement_note": "CPU percent and memory-used values are whole-host snapshots and include unrelated processes; benchmark-process CPU/RSS excludes the separately running app/model-server processes."
+}
